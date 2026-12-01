@@ -117,9 +117,10 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 2. Offer the user `/diff` for taste calls before the review.
 3. **Independent review in a fresh context.** Not the built-in `/review`: it runs in this
    session, sees the reasoning that produced the code, and can edit. Until the reviewer from
-   `opencode-components#1` exists, start a `general` subagent told it must not edit, giving it
-   the base ref, the plan path and the built-in review's focus (bugs first, whole files, only
-   changed code, certain findings only).
+   `opencode-components#1` exists, start an `explore` subagent (it cannot edit files). Run
+   `git diff <base>...HEAD` yourself and paste the output into its prompt, since it may not be
+   able to run shell. Also give it the plan path and the built-in review's focus (bugs first,
+   whole files, only changed code, certain findings only).
 4. Report findings together with the deviations from the notes.
 
 ## Optional, after Inspect
@@ -149,3 +150,5 @@ in `references/techniques.md`). Grade the quiz when the user takes it.
   plan with the project, copy it in when the run ends (ask first in a work repo).
 - Unverified: whether the desktop browser pane opens HTML from `~/.opencode/plan/`. If it won't,
   give the path.
+- There is no run map pane: the `todo` list is the only live view of where a run is. Keep it
+  current when the activity changes, or the user loses track of the run.

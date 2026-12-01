@@ -54,7 +54,7 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
  │  4  Inspect: find what went wrong                   │ back to step 2  │
  │       checks (shell) → /diff (your taste calls)     │ and to you      │
  │         → reviewer in a fresh context ◄── your choice above           │
- │           (interim: general subagent told not to edit,                │
+ │           (interim: read-only explore subagent, diff pasted in,       │
  │            until issue #1; not the built-in /review)                  │
  │                                                                       │
  │  5  Optional: close your own gap                                      │
@@ -72,7 +72,7 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
 | 1-2 Survey, Chart | Harness: the Plan agent can't change code (it writes only in `~/.opencode/plan/`), `explore` subagents, `question`. You: `/btw` |
 | Plan → Build | You: Shift+Tab. The skill only refuses to build in Plan |
 | 3 Build | Harness: a fresh `general` subagent context. Skill text: its brief (notes, conservative deviations, real check output). You: `/goal`, optional |
-| 4 Inspect | Skill text: run the checks, don't trust the builder. You: `/diff`. Harness: the reviewer's fresh context; "must not edit" is only an instruction until issue #1 |
+| 4 Inspect | Skill text: run the checks, don't trust the builder. You: `/diff`. Harness: the reviewer's fresh context, and `explore` can't edit |
 | 5 Optional | Skill text only; skipped unless you ask |
 | Todo list, plan state, resume | Skill text only |
 
@@ -82,8 +82,8 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
   doesn't, the agent gives the file path.
 - Unverified: moving a builder's child session into its worktree with `session.move`. Builders
   get the worktree path and use it for every file path and as the shell `workdir` instead.
-- The reviewer is interim: a `general` subagent told not to edit, which it could still do. The
-  read-only reviewer is planned in
+- The reviewer is interim: an `explore` subagent, which can't edit, given the diff in its
+  prompt because it may not be able to run shell. The proper reviewer is planned in
   [issue #1](https://github.com/Tyler-Reagan/opencode-components/issues/1). The built-in
   `/review` isn't used because it runs in the current session, with full context and edit rights.
 - No pane shows the run map; the todo list is the only view of where a run is.
