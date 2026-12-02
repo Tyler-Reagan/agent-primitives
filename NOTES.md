@@ -14,7 +14,19 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
 
 ## Recent
 
-*(nothing yet)*
+- **2026-12-01, hermes-components pivot: Hermes → always-on assistant, coding workflow moved here
+  (first full OpenCode run).** Survey was two parallel `explore` subagents (Hermes's intended use
+  plus the live setup; every component classified), which turned up what the prompt didn't name:
+  `pathfinder` live in 7 platform toolsets, `research/` referenced from this repo, and a recorded
+  "attended only" want the pivot reversed. One `question` form of five settled the whole scope;
+  every decision went to its recommended option. A fresh `general` builder ran the plan in about
+  5 minutes with all acceptance checks passing and its deviations logged; the independent
+  `explore` review found two small doc errors, fixed before the push.
+  - Gateway restart and the pushing `sync-skills` were held for Inspect and done on Tyler's OK;
+    keeping the outward steps out of the builder worked → **watching**.
+  - Tyler wants the quiz as its own skill he runs himself, outside any flow → **patched**
+    (`skills/quiz/`, new; `pathfinder` 0.2.0 no longer offers it). This supersedes the inherited
+    "automatic quiz on completion" idea below.
 
 ## Inherited from hermes-components (Hermes era, to 2026-11-30)
 
@@ -31,7 +43,8 @@ Not exercised yet: the quiz before merge (declined on the portfolio redesign, an
 - **Worker profile for Hermes panes:** a stripped Hermes profile (no memory, no self-improvement
   review, no cron/computer_use) for workers, so a brief isn't the only thing stopping them
   from editing Tyler's skills.
-- **Automatic quiz on completion:** the change quiz offered when a task finishes, without asking.
+- **Automatic quiz on completion** *(superseded 2026-12-01: the quiz is a standalone skill Tyler
+  runs himself, `skills/quiz/`)*: the change quiz offered when a task finishes, without asking.
   Leads, untested: Hermes's `/goal` judge already decides after each turn whether a goal is done;
   Jev could make the same cheap check.
 

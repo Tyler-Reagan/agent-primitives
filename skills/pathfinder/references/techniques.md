@@ -41,6 +41,5 @@ live probe, not by reading.
 
 | Technique | Prompt | In OpenCode |
 |---|---|---|
-| Quiz on the diff | "Give me an HTML report on the [X] diff — context, intuition, what was done — with a quiz at the bottom that I must pass." (Thariq's) | HTML beside the plan; grade the answers in chat |
 | Buy-in doc | "Package the prototype, the spec, and the implementation notes into a single doc I can drop in Slack to get buy-in on shipping [X]. Lead with the demo." (Thariq's) | One HTML or Markdown file |
 | ELI5 | "Explain like I'm someone who knows nothing about this topic, using a HTML artifact with big pictures and few words." (not from Thariq's `unknowns/` set) | One HTML page |

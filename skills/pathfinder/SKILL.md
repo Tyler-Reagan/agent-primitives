@@ -4,7 +4,7 @@ description: Runs one task end to end on Thariq Shihipar's "find your unknowns" 
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
-  version: "0.1.0"
+  version: "0.2.0"
   opencode/autoinvoke: false
 ---
 
@@ -28,7 +28,7 @@ MAP-MAKING (Plan agent: reads the code, cannot change it)
 WALKING
   Build    a fresh context builds from the plan alone
   Inspect  checks, the user's own look, an independent review
-  Optional close the user's own gap (quiz, buy-in doc, ELI5)
+  Optional close the user's own gap (buy-in doc, ELI5)
 ```
 
 **You decide the route** (Thariq: let the agent be intelligent). The stages are a shared
@@ -46,8 +46,8 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 - **Where we are:** keep the `todo` list as the run's map. One item per stage you intend to visit,
   named by stage and technique (`Survey · blindspot pass`); add, skip or reorder items as the
   route changes. Chat replies carry no status lines.
-- **Optional steps:** one line with the default, which is skip ("Optional: quiz on the diff. Say
-  'quiz' to run it."). Any other reply moves on. Never a gate on merging or calling it done.
+- **Optional steps:** one line with the default, which is skip ("Optional: an ELI5 page. Say
+  'eli5' to run it."). Any other reply moves on. Never a gate on merging or calling it done.
 - **Drift:** when a message is outside the task, ask whether to end the run or answer it as an
   aside. Don't silently continue or drop it.
 - **Exit:** set the plan's `status: ended`, then "Pathfinder: off. From here I'm unguided." with
@@ -125,8 +125,9 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 
 ## Optional, after Inspect
 
-Each offered in one line and skipped unless taken up: quiz on the diff, buy-in doc, ELI5 (prompts
-in `references/techniques.md`). Grade the quiz when the user takes it.
+Each offered in one line and skipped unless taken up: buy-in doc, ELI5 (prompts in
+`references/techniques.md`). The quiz on the diff is a separate skill the user runs themselves
+(`@quiz`); don't offer or run it from a run.
 
 ## Rules
 

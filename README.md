@@ -9,6 +9,7 @@ built-ins (`opencode plugin list --builtin`, the built-in commands `/init`, `/re
 | Path | What |
 |---|---|
 | `skills/pathfinder/` | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop (draft) |
+| `skills/quiz/` | Quiz before merge: an HTML report on a diff with a quiz you must pass; run it yourself with `@quiz [target]` |
 | `NOTES.md` | Rolling feedback from real use (includes the Hermes-era entries, inherited 2026-12-01) |
 | `WANTS.md` | What Tyler values in the coding workflow, in his words (moved from hermes-components) |
 | `RESEARCH.md` | Findings and sources behind the workflow: why MAGI was dropped, the field, Thariq's loop |
@@ -31,5 +32,5 @@ don't create a second file):
 }
 ```
 
-`pathfinder` hides itself from the model's skill list (`opencode/autoinvoke: false`), so it only
-runs when you load it: `@pathfinder <task>`.
+`pathfinder` and `quiz` hide themselves from the model's skill list (`opencode/autoinvoke: false`),
+so they only run when you load them: `@pathfinder <task>`, `@quiz [target]`.

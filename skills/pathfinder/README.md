@@ -58,7 +58,7 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
  │            until issue #1; not the built-in /review)                  │
  │                                                                       │
  │  5  Optional: close your own gap                                      │
- │       quiz on the diff · buy-in doc · ELI5 page                       │
+ │       buy-in doc · ELI5 page                                          │
  └───────────────────────────────────────────────────────────────────────┘
    underneath: todo list = where the run is
                plan front matter pathfinder: {status, task} = the state
@@ -73,7 +73,7 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
 | Plan → Build | You: Shift+Tab. The skill only refuses to build in Plan |
 | 3 Build | Harness: a fresh `general` subagent context. Skill text: its brief (notes, conservative deviations, real check output). You: `/goal`, optional |
 | 4 Inspect | Skill text: run the checks, don't trust the builder. You: `/diff`. Harness: the reviewer's fresh context, and `explore` can't edit |
-| 5 Optional | Skill text only; skipped unless you ask |
+| 5 Optional | Skill text only; skipped unless you ask. The quiz on the diff is its own skill, [`@quiz`](../quiz/SKILL.md), run whenever you want |
 | Todo list, plan state, resume | Skill text only |
 
 ## Known gaps
