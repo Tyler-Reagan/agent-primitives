@@ -46,7 +46,7 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
  │  3  Build: from the map alone                                         │
  │      general subagent given only the plan path                        │
  │        → a fresh context is the test that the map stands alone        │
- │      subagent model field when the plan names another model           │
+ │      Code Mode agent(): model, schema'd report, checks run by script  │
  │      worktree per builder when parallel                               │
  │      notes file: deviations, conservative choice                      │
  │      /goal (optional): judge holds it to the acceptance checks        │
@@ -71,7 +71,7 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
 |---|---|
 | 1-2 Survey, Chart | Harness: the Plan agent can't change code (it writes only in `~/.opencode/plan/`), `explore` subagents, `question`. You: `/btw` |
 | Plan → Build | You: Shift+Tab. The skill only refuses to build in Plan |
-| 3 Build | Harness: a fresh `general` subagent context. Skill text: its brief (notes, conservative deviations, real check output). You: `/goal`, optional |
+| 3 Build | Harness: a fresh `general` context, via Code Mode `agent()` when `experimental.codemode_agents` is on (typed report, checks run by the script), else the `subagent` tool. Skill text: its brief (notes, conservative deviations). You: `/goal`, optional |
 | 4 Inspect | Skill text: run the checks, don't trust the builder. This repo: `/deslop`. You: `/diff`. Harness command: `/review`, in this session |
 | 5 Optional | Skill text only; skipped unless you ask. The quiz on the diff is its own skill, [`@quiz`](../quiz/SKILL.md), run whenever you want |
 | Session title, plan Route, resume | Skill text (title via Code Mode `opencode.session.rename`); the plan file is the state |
@@ -81,7 +81,7 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
 - Pages live in `<workspace>/opencode-pages/` because the desktop browser pane refuses files
   outside the workspace or inside hidden folders; `~/.opencode/plan/` is both. The Plan agent
   needs an edit rule for the folder (see the [repo README](../../README.md#install)).
-- The TUI `/diff` has no comments; taste calls go back in chat. The built-in `/review` runs in
+- Taste calls: the desktop Review pane takes inline comments; the TUI `/diff` has none, so they go back in chat. The built-in `/review` runs in
   the current session and can edit, so a run that needs a read-only review takes it while still
   on Plan.
 - Unverified: moving a builder's child session into its worktree with `session.move`. Builders

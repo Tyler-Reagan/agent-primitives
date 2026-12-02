@@ -105,13 +105,24 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 
 ## Walking: Build
 
-- **From the plan alone:** start a `general` subagent whose prompt is the plan path, the notes
-  path and the Build rules below, not this conversation. A gap in the plan then surfaces as a
-  deviation instead of being filled from memory. Parallel builders: `references/parallel-build.md`.
-- **Builder model:** use the model the plan names. When it differs from the session's, start the
-  builder with the `subagent` tool's `model` field (`provider/model#variant`). A model the user
-  settled in the plan counts as the explicit request that field's description asks for. Look up the
-  exact ID with `opencode.models` (IDs are provider-specific, e.g. `claude-agent/sonnet#medium`).
+- **From the plan alone:** start a `general` builder whose prompt is the plan path, the notes path
+  and the Build rules below, not this conversation. A gap in the plan then surfaces as a deviation
+  instead of being filled from memory. Parallel builders: `references/parallel-build.md`.
+- **Prefer Code Mode `agent()`** when it exists (`typeof agent === "function"` in `execute`; it
+  needs `experimental.codemode_agents`). One script starts the builder with
+  `agent(prompt, { model, effort, label, retries: 1, schema })`, then runs the plan's acceptance
+  checks itself with `tools.shell` and returns both, so the checks are evidence, not the builder's
+  word. The schema asks for `{ deviations: [{ decision, chose, why }], commits: [sha],
+  unfinished: [string] }`; prose goes to the notes file. On failing checks, start one more
+  `agent()` with the failures and the notes path to fix them, then re-run the checks. If
+  `agents.start()` exists, use one worker for both turns instead, so the fix keeps the build's
+  context. The plan sets up the workflow, so this counts as the user asking for agents.
+- **Fallback, `subagent`:** when `agent()` is absent, start the builder with the `subagent` tool and
+  run the checks yourself when its report arrives.
+- **Builder model:** use the model the plan names, via `agent()`'s `model` and `effort` or
+  `subagent`'s `model` (`provider/model#variant`). A model the user settled in the plan counts as
+  the explicit request `subagent`'s description asks for. Look up the exact ID with
+  `opencode.models` (IDs are provider-specific, e.g. `claude-agent/sonnet`).
 - **Build rules for the builder:** keep `<plan>-notes.md`; on an edge case that forces a deviation,
   pick the conservative option, log it under "Deviations", and keep going; run the plan's
   acceptance checks and paste real output; commit only if the plan says so; never push.
@@ -120,16 +131,18 @@ The user must always know whether Pathfinder is guiding them, where they are, an
   session's own model, counts only tool output, file contents and command output as evidence, and
   pauses after three stalled rounds, after fifty, or on Esc. It's the user's command to run.
 - If a builder dies (rate limit, crash), check its commits and notes before re-running; finish
-  the tail yourself rather than waiting.
+  the tail yourself rather than waiting. `agent()`'s `retries` covers crashes, not usage or rate
+  limits; after a rate limit no further `agent()` calls start in that script.
 
 ## Walking: Inspect
 
 1. Rule-based checks first: lint, build, tests, the plan's acceptance checks. Run them yourself;
    don't take the builder's word.
 2. `/deslop` on the change, then re-run the checks it could have broken.
-3. Offer the user `/diff` for taste calls before the review: the git viewer's `d` switches scope
-   (All, Committed, Uncommitted, Last turn) and `m` marks a file reviewed. The TUI diff has no
-   comments; their reactions come back in chat.
+3. Offer the user a look for taste calls before the review. In the desktop app, the Review pane,
+   where inline comments go straight to the agent. In the TUI, `/diff`: `d` switches scope (All,
+   Committed, Uncommitted, Last turn) and `m` marks a file reviewed, with no comments, so their
+   reactions come back in chat.
 4. **`/review` is the independent read.** Give it the plan path and the notes path in the same
    message, so it checks the decisions and the deviations, not only the code. It runs in this
    session and can edit; if a run needs it read-only, run it while the session is still on Plan.

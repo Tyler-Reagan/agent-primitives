@@ -68,6 +68,13 @@ Plans themselves stay in `~/.opencode/plan/`.
 
 No agents are shipped yet, so nothing links into `~/.config/opencode/agents/`.
 
+Optional but recommended: turn on Code Mode agents, so Pathfinder's builder returns a typed report
+and its acceptance checks run in the same script (it falls back to the `subagent` tool without it):
+
+```jsonc
+{ "experimental": { "codemode_agents": true } }
+```
+
 Optional reference for page-making: `git clone https://github.com/ThariqS/html-effectiveness
 ~/Projects/reference-repos/html-effectiveness`. Both skills point at it, and read it only when they
 are about to write a page.
