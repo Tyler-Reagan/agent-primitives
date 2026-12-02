@@ -20,7 +20,7 @@ Use in Build when the plan is built by more than one builder.
    `<plan>-notes-<name>.md` and pastes real check output; a check it couldn't run is reported,
    not faked.
 6. **Start builders together:** several `subagent` calls in one response, each with the `model` field
-   when the plan names one; `Promise.allSettled` in Code Mode when you need a structured report.
+   when the plan names one. `subagent` is a direct tool, not callable from Code Mode.
 7. **Verify each branch yourself** when its report arrives, then let the user look at the result
    (taste calls) before the independent review. Nothing merges without the user.
 8. **Own dev-server port and dependency install per worktree.** Before reporting, stop the

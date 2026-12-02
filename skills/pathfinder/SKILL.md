@@ -109,7 +109,9 @@ The user must always know whether Pathfinder is guiding them, where they are, an
   path and the Build rules below, not this conversation. A gap in the plan then surfaces as a
   deviation instead of being filled from memory. Parallel builders: `references/parallel-build.md`.
 - **Builder model:** use the model the plan names. When it differs from the session's, start the
-  builder with the `subagent` tool's `model` field (`provider/model#variant`).
+  builder with the `subagent` tool's `model` field (`provider/model#variant`). A model the user
+  settled in the plan counts as the explicit request that field's description asks for. Look up the
+  exact ID with `opencode.models` (IDs are provider-specific, e.g. `claude-agent/sonnet#medium`).
 - **Build rules for the builder:** keep `<plan>-notes.md`; on an edge case that forces a deviation,
   pick the conservative option, log it under "Deviations", and keep going; run the plan's
   acceptance checks and paste real output; commit only if the plan says so; never push.
