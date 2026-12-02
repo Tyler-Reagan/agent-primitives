@@ -24,6 +24,10 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
     Later the same day: `codemode_agents` isn't opt-in-only, so `experimental.codemode_agents: true`
     turned `agent()` and `llm()` on live (no `agents.start()` in this release). Build now prefers
     `agent()` so the script runs the checks → **patched** (`pathfinder` Build).
+  - Model routing removed from Build: no plan-named model, effort, retries or report schema; the
+    builder inherits the session's model. Tyler wants to explore dedicated agent routing options on
+    their own, so using Pathfinder for that, and before routing has been explored, was unnecessary
+    complexity and risk → **patched** (`pathfinder` Build, `parallel-build.md`; reverses plan D3).
   - `explore` **can** run shell; its prompt asks it to behave read-only, the harness only blocks
     its edit tools. The "paste the diff because it can't run shell" workaround was wrong.
   - Built-in `/review` runs in the current session with the session's agent, so it can edit; V1 ran
