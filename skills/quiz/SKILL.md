@@ -4,7 +4,7 @@ description: Checks that the user understands a change before they merge it - an
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
-  version: "0.1.0"
+  version: "0.2.0"
   opencode/autoinvoke: false
 ---
 
@@ -33,8 +33,10 @@ done until you actually are". Never start it yourself or offer it.
 
 ## 2. The report
 
-One HTML file, `~/.opencode/plan/YYYY-MM-DD_HHMMSS-quiz-<slug>.html` (writable from the Plan
-agent too). Short text, diagrams where they explain more than prose, real names from the diff.
+One HTML file, `<workspace>/opencode-pages/YYYY-MM-DD_HHMMSS-quiz-<slug>.html` (create the folder if
+missing; it is gitignored globally). Short text, diagrams where they explain more than prose, real
+names from the diff. Open `unknowns/11` in `~/Projects/reference-repos/html-effectiveness` for the
+shape of a quiz page; copy its structure, not its look.
 
 1. **Context:** what problem this change answers and where it sits in the system.
 2. **Intuition:** the idea behind the approach, and the alternatives it didn't take.

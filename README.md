@@ -8,8 +8,9 @@ built-ins (`opencode plugin list --builtin`, the built-in commands `/init`, `/re
 
 | Path | What |
 |---|---|
-| `skills/pathfinder/` | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop (draft) |
+| `skills/pathfinder/` | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop (0.3.0, V2-native) |
 | `skills/quiz/` | Quiz before merge: an HTML report on a diff with a quiz you must pass; run it yourself with `@quiz [target]` |
+| `commands/deslop.md` | Slop pass on a diff: OpenCode's own `rmslop` command, adapted to any repo; run it as `/deslop [target]` |
 | `NOTES.md` | Rolling feedback from real use (includes the Hermes-era entries, inherited 2026-12-01) |
 | `WANTS.md` | What Tyler values in the coding workflow, in his words (moved from hermes-components) |
 | `RESEARCH.md` | Findings and sources behind the workflow: why MAGI was dropped, the field, Thariq's loop |
@@ -34,3 +35,39 @@ don't create a second file):
 
 `pathfinder` and `quiz` hide themselves from the model's skill list (`opencode/autoinvoke: false`),
 so they only run when you load them: `@pathfinder <task>`, `@quiz [target]`.
+
+Commands can't be discovered from a config path, so link the command in:
+
+```sh
+ln -sf ~/Projects/opencode-components/commands/deslop.md ~/.config/opencode/commands/deslop.md
+```
+
+Two one-time settings go with them:
+
+```sh
+# Pages the agents write for you are never committed, in any repo.
+echo 'opencode-pages/' >> ~/.config/git/ignore
+```
+
+```jsonc
+// ~/.config/opencode/opencode.json — the Plan agent may write pages, nothing else
+{
+  "agents": {
+    "plan": {
+      "permissions": [
+        { "action": "edit", "resource": "**/opencode-pages/**", "effect": "allow" }
+      ]
+    }
+  }
+}
+```
+
+Pathfinder and Quiz write HTML to `<workspace>/opencode-pages/` because the desktop browser pane
+refuses files outside the workspace or inside hidden folders, which rules out `~/.opencode/plan/`.
+Plans themselves stay in `~/.opencode/plan/`.
+
+No agents are shipped yet, so nothing links into `~/.config/opencode/agents/`.
+
+Optional reference for page-making: `git clone https://github.com/ThariqS/html-effectiveness
+~/Projects/reference-repos/html-effectiveness`. Both skills point at it, and read it only when they
+are about to write a page.

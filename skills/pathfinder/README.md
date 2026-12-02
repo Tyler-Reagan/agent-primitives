@@ -5,8 +5,9 @@ is the map, the codebase is the territory, and the gap between them is your unkn
 didn't know to ask for. Pathfinder closes that gap before the build and checks it after. Facts
 are the agent's to find; decisions are yours. This OpenCode variant leans on boundaries the
 harness already enforces rather than on bookkeeping: map-making happens in the Plan agent, which
-can't change the code; the build and the review each run in a fresh subagent context that didn't
-produce what it works on; and decisions reach you through the `question` tool.
+can't change the code; the build runs in a fresh subagent context that didn't produce the map; the
+checks and the review are native commands, `/deslop` and `/review`, run on the finished code; and
+decisions reach you through the `question` tool.
 
 ## Usage
 
@@ -29,40 +30,39 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
  ┌─ MAP-MAKING ── Plan agent: can read the code, cannot change it ───────┐
  │                                                                       │
  │  1  Survey: find what you don't know you don't know                   │
- │       explore subagents ── read the code in parallel, return facts    │
- │       HTML pages ──────── browser pane (desktop) ── you react         │
- │       /btw ────────────── your side questions, kept out of the run    │
+ │      explore subagents ── read the code in parallel, return facts     │
+ │      pages ───────────── HTML to react to; MD/Mermaid otherwise       │
+ │      /btw ────────────── your side questions, kept out of the run     │
  │                                                                       │
  │  2  Chart: settle the route                                           │
- │       question tool ───── forms, recommended option first             │
- │       plan file ───────── decisions + defaults = the contract         │
- │       ~/.opencode/plan/ ─ plan, mocks and notes all live here         │
+ │      question tool ───── forms, recommended option first              │
+ │      plan file ───────── Route + decisions + defaults = contract      │
+ │      ~/.opencode/plan/ ─ plan and notes; pages go elsewhere           │
  │                                                                       │
- └──────────── YOU switch Plan → Build (Shift+Tab) ──────────────────────┘
-                 "the map is good enough to walk"
-                          │
+ └──── YOU switch Plan → Build (Shift+Tab) ──────────────────────────────┘
+                  "the map is good enough to walk"
+                           │
  ┌─ WALKING ──────────────▼──────────────────────────────────────────────┐
  │  3  Build: from the map alone                                         │
- │       general subagent given only the plan path                       │
- │         → a fresh context is the test that the map stands alone       │
- │       Code Mode agent() when the plan names another model             │
- │       worktree per builder when parallel                              │
- │       notes file: deviations, conservative choice ──┐                 │
- │       /goal (optional): judge holds it to the       │ a deviation     │
- │         acceptance checks, evidence only            │ that changes a  │
- │                                                     │ decision goes   │
- │  4  Inspect: find what went wrong                   │ back to step 2  │
- │       checks (shell) → /diff (your taste calls)     │ and to you      │
- │         → reviewer in a fresh context ◄── your choice above           │
- │           (interim: read-only explore subagent, diff pasted in,       │
- │            until issue #1; not the built-in /review)                  │
+ │      general subagent given only the plan path                        │
+ │        → a fresh context is the test that the map stands alone        │
+ │      subagent model field when the plan names another model           │
+ │      worktree per builder when parallel                               │
+ │      notes file: deviations, conservative choice                      │
+ │      /goal (optional): judge holds it to the acceptance checks        │
+ │                                                                       │
+ │  4  Inspect: find what went wrong                                     │
+ │      checks (shell) → /deslop → /diff (your taste calls)              │
+ │        → /review (built-in, in this session)                          │
+ │      a deviation that changes a decision goes back to step 2,         │
+ │        and to you                                                     │
  │                                                                       │
  │  5  Optional: close your own gap                                      │
- │       buy-in doc · ELI5 page                                          │
+ │      buy-in doc · ELI5 page                                           │
  └───────────────────────────────────────────────────────────────────────┘
-   underneath: todo list = where the run is
+   underneath: session title + plan Route = where the run is
                plan front matter pathfinder: {status, task} = the state
-               plan file or session search = picking a run back up
+               newest plan file with status: on = picking a run back up
 ```
 
 ## What holds each part
@@ -72,21 +72,23 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
 | 1-2 Survey, Chart | Harness: the Plan agent can't change code (it writes only in `~/.opencode/plan/`), `explore` subagents, `question`. You: `/btw` |
 | Plan → Build | You: Shift+Tab. The skill only refuses to build in Plan |
 | 3 Build | Harness: a fresh `general` subagent context. Skill text: its brief (notes, conservative deviations, real check output). You: `/goal`, optional |
-| 4 Inspect | Skill text: run the checks, don't trust the builder. You: `/diff`. Harness: the reviewer's fresh context, and `explore` can't edit |
+| 4 Inspect | Skill text: run the checks, don't trust the builder. This repo: `/deslop`. You: `/diff`. Harness command: `/review`, in this session |
 | 5 Optional | Skill text only; skipped unless you ask. The quiz on the diff is its own skill, [`@quiz`](../quiz/SKILL.md), run whenever you want |
-| Todo list, plan state, resume | Skill text only |
+| Session title, plan Route, resume | Skill text (title via Code Mode `opencode.session.rename`); the plan file is the state |
 
 ## Known gaps
 
-- Unverified: whether the desktop browser pane opens HTML from `~/.opencode/plan/`. If it
-  doesn't, the agent gives the file path.
+- Pages live in `<workspace>/opencode-pages/` because the desktop browser pane refuses files
+  outside the workspace or inside hidden folders; `~/.opencode/plan/` is both. The Plan agent
+  needs an edit rule for the folder (see the [repo README](../../README.md#install)).
+- The TUI `/diff` has no comments; taste calls go back in chat. The built-in `/review` runs in
+  the current session and can edit, so a run that needs a read-only review takes it while still
+  on Plan.
 - Unverified: moving a builder's child session into its worktree with `session.move`. Builders
   get the worktree path and use it for every file path and as the shell `workdir` instead.
-- The reviewer is interim: an `explore` subagent, which can't edit, given the diff in its
-  prompt because it may not be able to run shell. The proper reviewer is planned in
-  [issue #1](https://github.com/Tyler-Reagan/opencode-components/issues/1). The built-in
-  `/review` isn't used because it runs in the current session, with full context and edit rights.
-- No pane shows the run map; the todo list is the only view of where a run is.
+- Unverified: whether the TUI renders `todowrite`. The skill doesn't rely on it, or on session
+  search: both are off by default in some builds.
+- No pane shows the run map; the session title and the plan's Route are the only views.
 - The plan lives outside the repo; copy it in at the end to keep it with the project.
 
 ## Files

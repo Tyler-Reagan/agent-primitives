@@ -14,6 +14,36 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
 
 ## Recent
 
+- **2026-12-01, V2 compatibility review of `pathfinder` 0.2.0 and `quiz` 0.1.0 (no run; a reading
+  pass over docs and source, then a plan).** Checked every harness claim the skills make against
+  the V2 docs and `anomalyco/opencode` `dev` (2.4.3), plus this session's own tool catalog. What the
+  pass found:
+  - Three things the skills lean on are off by default: `todowrite` is experimental (the TUI may
+    not render it), session search needs the `sqlite_fts` flag, and Code Mode `agent(prompt,
+    {model})` needs `codemode_agents`. The `subagent` tool's `model` field is the reliable route.
+  - `explore` **can** run shell; its prompt asks it to behave read-only, the harness only blocks
+    its edit tools. The "paste the diff because it can't run shell" workaround was wrong.
+  - Built-in `/review` runs in the current session with the session's agent, so it can edit; V1 ran
+    it as a subtask. That is acceptable here, so the interim `explore` reviewer and issue #1 are
+    dropped rather than replaced with a custom command.
+  - `/goal`'s judge does accept only evidence (tool output, file contents, command output), so the
+    skill's claim held, but it runs on the session's own model and pauses after 3 stalled rounds.
+  - `/diff` in the TUI is a git viewer with `d` for scope and `m` to mark reviewed, and no comments.
+  - The desktop browser pane refuses files outside the workspace and inside hidden folders, so the
+    pages both skills wrote to `~/.opencode/plan/` could never have been shown. Pages move to
+    `opencode-pages/`.
+  - Thariq's HTML gallery is worth having as a reference but not worth a config `references` entry:
+    a one-line pointer in `techniques.md` costs nothing until a page is made. Markdown copies of its
+    pages would teach nothing HTML-specific.
+
+  Led to: **patched** (`pathfinder` 0.3.0: session title + plan Route instead of a todo list, plan
+  files instead of session search, `/deslop` and `/review` in Inspect, pages in `opencode-pages/`;
+  `quiz` 0.2.0: report location; `commands/deslop.md` new, adapted from OpenCode's `rmslop`;
+  repo README: install steps). Also **watching**: no plugin yet. A plugin's only uncovered feature
+  is pinned instructions that survive compaction (`instructions.entry.put`); everything else is
+  held by the plan file, the Plan agent and symlinks. If a long run is compacted and then drifts
+  from its plan, that marker is the first plugin worth writing, and nothing else.
+
 - **2026-12-01, hermes-components pivot: Hermes → always-on assistant, coding workflow moved here
   (first full OpenCode run).** Survey was two parallel `explore` subagents (Hermes's intended use
   plus the live setup; every component classified), which turned up what the prompt didn't name:
