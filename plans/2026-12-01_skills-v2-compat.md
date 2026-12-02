@@ -1,6 +1,6 @@
 ---
 pathfinder:
-  status: on
+  status: ended
   task: "Refine pathfinder and quiz for maximum compatibility with OpenCode V2's native features"
 ---
 
@@ -200,5 +200,5 @@ uncovered feature"). Move "automatic quiz on completion" nothing — already sup
 
 ## End of run
 
-Set `status: ended` here once the build and its checks pass; add the NOTES entry (step 8) after the
-build, from what actually happened, not from this plan.
+Built and checked in `bbb3482`; the NOTES entry is written. Only the live-TUI checks in
+Verification are outstanding (no `opencode` binary on this shell's PATH).
