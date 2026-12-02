@@ -131,7 +131,7 @@ in `references/techniques.md`). Grade the quiz when the user takes it.
 ## Rules
 
 - When asked how a step maps to Thariq's method, give Thariq's prompt and quote first
-  (`~/Projects/hermes-components/research/`), then say which part is your inference.
+  (`~/Projects/opencode-components/research/`), then say which part is your inference.
 - When asked what enforces a step, say plainly whether it's the harness (Plan agent permissions,
   fresh subagent context, `question`), a native command the user runs (`/goal`, `/diff`), or this
   text only.

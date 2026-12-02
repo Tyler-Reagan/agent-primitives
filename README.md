@@ -9,11 +9,16 @@ built-ins (`opencode plugin list --builtin`, the built-in commands `/init`, `/re
 | Path | What |
 |---|---|
 | `skills/pathfinder/` | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop (draft) |
-| `NOTES.md` | Rolling feedback from real use |
+| `NOTES.md` | Rolling feedback from real use (includes the Hermes-era entries, inherited 2026-12-01) |
+| `WANTS.md` | What Tyler values in the coding workflow, in his words (moved from hermes-components) |
+| `RESEARCH.md` | Findings and sources behind the workflow: why MAGI was dropped, the field, Thariq's loop |
+| `research/` | Raw extracts, transcripts and posts behind `RESEARCH.md`, incl. Thariq's exact prompts |
 
-Sibling repos: `hermes-components` (Hermes) and `claude-components` (Claude Code). Pathfinder
-started there; this is the OpenCode variant, rebuilt around OpenCode's own agents rather than
-ported step for step.
+Sibling repos: `claude-components` (Claude Code, which has the `pathfinder-cc` variant) and
+`hermes-components` (Hermes, now Tyler's always-on personal assistant, not a coding harness).
+Pathfinder started in Hermes; that variant was retired on 2026-12-01 (git history in
+hermes-components keeps it). This is the OpenCode variant, rebuilt around OpenCode's own agents
+rather than ported step for step, and the coding workflow's research and wants live here now.
 
 ## Install
 

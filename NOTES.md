@@ -15,3 +15,92 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
 ## Recent
 
 *(nothing yet)*
+
+## Inherited from hermes-components (Hermes era, to 2026-11-30)
+
+Moved here on 2026-12-01 when coding left Hermes. Skill names in these entries are the Hermes
+ones (`pathfinder`, `pane-agent-orchestration`, `unknowns`, …); the Hermes copies are archived and
+git history in hermes-components keeps them.
+
+Not exercised yet: the quiz before merge (declined on the portfolio redesign, and again on the pathfinder-cc port).
+
+### Ideas
+
+- **Assumption register:** a tool the agent calls to log an assumption as it goes, with the list
+  shown at the end of the task. Thariq built this as a Claude Code mod.
+- **Worker profile for Hermes panes:** a stripped Hermes profile (no memory, no self-improvement
+  review, no cron/computer_use) for workers, so a brief isn't the only thing stopping them
+  from editing Tyler's skills.
+- **Automatic quiz on completion:** the change quiz offered when a task finishes, without asking.
+  Leads, untested: Hermes's `/goal` judge already decides after each turn whether a goal is done;
+  Jev could make the same cheap check.
+
+### Recent
+
+- **2026-11-30, jev-routing port → adopt jev-model-router instead (no PR; #39–#41 closed).**
+  Survey changed the task. Two headless probes settled the open question in minutes (a
+  `turn.step` rewrite moves the main session's model; `$.session.usage` exposes 5h/7d quota),
+  and a delegated prior-art search found six public Jev routers for Claude Code. One of them
+  (davila7's jev-model-router) already did the job with safer defaults, so the run ended as
+  "install it" and no code was written. A delegated audit then listed its four send paths for
+  the work machine.
+  - The prior-art search came after the probes, the capability map and the first interview
+    form; run first, it would have saved most of the Survey → **idea** (Survey: search for
+    existing implementations before probing or charting a build).
+  - The main session built a throwaway HTML page itself without loading `claude-design`, and
+    side-panel rendering was misjudged as broken → **patched** (`claude-design`: delegate
+    throwaway pages, judge them inline).
+  - General preferences had crept into the `pathfinder` skill → **patched** (streamlined to
+    0.2.1; delegated).
+  - Subagent research reports included unverified claims (star counts, an arXiv paper);
+    spot-checking the claims the decision rested on was cheap and held up → **watching**.
+
+- **2026-11-30, pathfinder-hermes dogfood: jev-manager → pathfinder-cc (PR #42, draft).**
+  First end-to-end run with the plugin enabled, on a real port. The loop held: run log + run map,
+  the per-turn reminder, resume across two async subagent interrupts (builder + reviewer), the
+  interview with clarify-timeout pause/restore, and offer/skip-by-default all worked as designed.
+  Build went to a fresh builder from the plan alone; Inspect ran rule checks then an independent
+  reviewer, which caught a real bug (a stale `.cursor-plugin` manifest still pointing at the
+  renamed plugin).
+  - Writing the plan body with a full-file write raced the plugin's live front-matter append
+    ("modified since last read" + a clobber risk) → **patched** (`pathfinder` skill: write the
+    body with `patch`, or re-read first).
+  - The builder ran on `option: claude` and burned the Claude 5-hour subscription, dying at ~85%
+    and forcing a local finish on DeepSeek → **watching** (Build should pick a builder model off
+    the rate-limited subscription, or the attended agent finishes on failure).
+  - The reminder + pending-offer line re-inject every turn while an offer is open (D5, by design);
+    token cost real but acceptable → **watching**.
+  - The quiz was declined a second time → **watching** (feeds the "automatic quiz on completion"
+    idea).
+
+- **2026-11-29, portfolio redesign: unknowns → plan → Herdr multi-agent build (PR #7, shipped).**
+  The loop's first full run: HTML directions and hero studies → decisions-first plan (D1–D7) →
+  hand-written kickoff → Hermes lead (Opus) in Herdr with routed workers (A, B1 Claude Code
+  Opus; B2 Hermes DeepSeek V4 Pro at $0.09; C reviewer Hermes Sonnet) → review 21/0/2 → two
+  rounds of Tyler's taste calls → merge. It ran 78 min, about 45 of them stalled. The spec held: the
+  builders' notes logged their deviations and C caught the real ones (duplicate CTAs, misaligned
+  columns, a wrong "Newest" label).
+  - The Hermes terminal tool's shell isn't a child of the Herdr pane, so `HERDR_*` never reach it
+    and `env_passthrough` can't help. Explicit pane IDs work → **patched**
+    (`pane-agent-orchestration` step 1). The lead and I lost ~10 min to this.
+  - The kickoff's Claude Code allowlist had no read-only shell, so A and B1 blocked at the first
+    `cat` and sat for ~45 min until Tyler picked auto mode → **patched**
+    (`pane-agent-orchestration` pre-flight).
+  - The watchdog only read `agent list`, so it never flagged the stall: the lead was idle
+    waiting on Tyler, which isn't `blocked` → **patched** (`pane-agent-orchestration`
+    `references/step-away-watchdog.md`: tail every pane, the lead's included).
+  - Hermes's background self-improvement review edited `dogfood` inside the reviewer's
+    session despite the brief. Tyler kept the change → **idea** (worker profile).
+  - There was no "Tyler looks" checkpoint before the review, so taste calls came after it and
+    cost two extra rounds → **patched** (`pane-agent-orchestration` step 8).
+  - The test browser timed out on every call because ~10 stale tabs had left the working tab
+    backgrounded → **patched** (`dogfood` browser recipes).
+  - Driving the lead with computer control was clumsy. `herdr pane run` from outside the
+    pane was the clean pilot channel → **watching**.
+
+- **2026-11-29, agent-setup audit (blindspot pass, HTML map, interview).** The three worked
+  together. `clarify` blocks before a `::preview` renders → **patched** (`unknowns`: end the turn
+  on the preview). Stale memory notes nearly made a question unfair → **patched** (`unknowns`:
+  check facts live). Archiving `CuaDriver.app` broke `computer_use`, caught only by re-testing
+  afterwards → **patched** (`agent-setup-audit` pitfalls). Symlinking skills in hid them from the
+  curator → **patched** (`agent-setup-audit`, `AGENTS.md`).

@@ -2,7 +2,7 @@
 
 Thariq Shihipar's prompts from `github.com/ThariqS/html-effectiveness`, folder `unknowns/`, with
 the project details replaced by `[X]`. The full verbatim set, with sources, is in
-`~/Projects/hermes-components/research/thariq-prompts.md`. Use a prompt as the brief for what you
+`~/Projects/opencode-components/research/thariq-prompts.md`. Use a prompt as the brief for what you
 do; you don't have to paste it.
 
 The OpenCode column says where each technique runs. It's a default, not a rule.
