@@ -17,7 +17,8 @@ ported step for step.
 
 ## Install
 
-Add the skills folder as a skill source in the global config (`~/.config/opencode/opencode.jsonc`):
+Add the skills folder as a skill source in the global config (`~/.config/opencode/opencode.json`, or `opencode.jsonc` if that's the one you have;
+don't create a second file):
 
 ```jsonc
 {
