@@ -95,7 +95,7 @@ The user must always know whether Pathfinder is guiding them, where they are, an
   reaching for to meet a presumed expectation; drop weak ones rather than pad the list.
 - **The plan is the contract**, written so a builder with no conversation could follow it: the
   Route first; then the Decisions table (#, decision, recommended, alternatives, why, settled by);
-  then unknowns still to verify, steps (files, verification, model), and acceptance checks. Every
+  then unknowns still to verify, steps (files, verification), and acceptance checks. Every
   decision has a default that stands. Once a plan has roughly three or more decisions, a
   decisions-first page in `opencode-pages/` is worth making; below that the Markdown plan alone.
 - **Mention `/btw`** once if the user starts asking side questions: it answers from the session's
@@ -109,20 +109,14 @@ The user must always know whether Pathfinder is guiding them, where they are, an
   and the Build rules below, not this conversation. A gap in the plan then surfaces as a deviation
   instead of being filled from memory. Parallel builders: `references/parallel-build.md`.
 - **Prefer Code Mode `agent()`** when it exists (`typeof agent === "function"` in `execute`; it
-  needs `experimental.codemode_agents`). One script starts the builder with
-  `agent(prompt, { model, effort, label, retries: 1, schema })`, then runs the plan's acceptance
-  checks itself with `tools.shell` and returns both, so the checks are evidence, not the builder's
-  word. The schema asks for `{ deviations: [{ decision, chose, why }], commits: [sha],
-  unfinished: [string] }`; prose goes to the notes file. On failing checks, start one more
-  `agent()` with the failures and the notes path to fix them, then re-run the checks. If
+  needs `experimental.codemode_agents`). One script starts the builder with `agent(prompt)`, then
+  runs the plan's acceptance checks itself with `tools.shell` and returns both, so the checks are
+  evidence, not the builder's word. Pass no model or effort: the builder inherits the session's.
+  On failing checks, start one more `agent()` with the failures and the notes path to fix them, then re-run the checks. If
   `agents.start()` exists, use one worker for both turns instead, so the fix keeps the build's
   context. The plan sets up the workflow, so this counts as the user asking for agents.
 - **Fallback, `subagent`:** when `agent()` is absent, start the builder with the `subagent` tool and
   run the checks yourself when its report arrives.
-- **Builder model:** use the model the plan names, via `agent()`'s `model` and `effort` or
-  `subagent`'s `model` (`provider/model#variant`). A model the user settled in the plan counts as
-  the explicit request `subagent`'s description asks for. Look up the exact ID with
-  `opencode.models` (IDs are provider-specific, e.g. `claude-agent/sonnet`).
 - **Build rules for the builder:** keep `<plan>-notes.md`; on an edge case that forces a deviation,
   pick the conservative option, log it under "Deviations", and keep going; run the plan's
   acceptance checks and paste real output; commit only if the plan says so; never push.
@@ -131,8 +125,8 @@ The user must always know whether Pathfinder is guiding them, where they are, an
   session's own model, counts only tool output, file contents and command output as evidence, and
   pauses after three stalled rounds, after fifty, or on Esc. It's the user's command to run.
 - If a builder dies (rate limit, crash), check its commits and notes before re-running; finish
-  the tail yourself rather than waiting. `agent()`'s `retries` covers crashes, not usage or rate
-  limits; after a rate limit no further `agent()` calls start in that script.
+  the tail yourself rather than waiting. After a rate limit, no further `agent()` calls start in
+  that script.
 
 ## Walking: Inspect
 

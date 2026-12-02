@@ -23,7 +23,7 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
     {model})` needs `codemode_agents`. The `subagent` tool's `model` field is the reliable route.
     Later the same day: `codemode_agents` isn't opt-in-only, so `experimental.codemode_agents: true`
     turned `agent()` and `llm()` on live (no `agents.start()` in this release). Build now prefers
-    `agent()` for its schema, retries and script-run checks → **patched** (`pathfinder` Build).
+    `agent()` so the script runs the checks → **patched** (`pathfinder` Build).
   - `explore` **can** run shell; its prompt asks it to behave read-only, the harness only blocks
     its edit tools. The "paste the diff because it can't run shell" workaround was wrong.
   - Built-in `/review` runs in the current session with the session's agent, so it can edit; V1 ran
