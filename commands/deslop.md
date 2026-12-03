@@ -26,5 +26,4 @@ This includes:
 - Any other style that is inconsistent with the file
 - Unnecessary emoji usage
 
-Report at the end with a concise list of what you removed or shortened (including removed comments),
-not a vague 1-3 sentence summary.
+Report at the end with a concise list of what you removed or shortened.
