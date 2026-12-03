@@ -10,6 +10,7 @@ built-ins (`opencode plugin list --builtin`, the built-in commands `/init`, `/re
 |---|---|
 | `skills/pathfinder/` | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop (0.3.0, V2-native) |
 | `skills/quiz/` | Quiz before merge: an HTML report on a diff with a quiz you must pass; run it yourself with `@quiz [target]` |
+| `keyboard-doctor` (not here) | ZMK/QMK firmware skills, loaded from `~/Projects/claude-components/plugins/keyboard-doctor/skills` as a second `skills` entry (one source for both harnesses) |
 | `commands/deslop.md` | Slop pass on a diff: OpenCode's own `rmslop` command, adapted to any repo; run it as `/deslop [target]` |
 | `NOTES.md` | Rolling feedback from real use (includes the Hermes-era entries, inherited 2026-12-01) |
 | `WANTS.md` | What Tyler values in the coding workflow, in his words (moved from hermes-components) |
