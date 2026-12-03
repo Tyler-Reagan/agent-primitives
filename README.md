@@ -45,7 +45,8 @@ Commands can't be discovered from a config path, so they're linked into
 ~/Projects/opencode-components/install.sh             # walk through and pick
 ~/Projects/opencode-components/install.sh deslop      # or name them; --all for every one
 ~/Projects/opencode-components/install.sh --list      # what's in the repo, what's installed
-~/Projects/opencode-components/uninstall.sh           # same walkthrough, for removing
+~/Projects/opencode-components/install.sh --cursor deslop   # link into ~/.cursor/commands (Cursor and cursor-agent)
+~/Projects/opencode-components/uninstall.sh           # same walkthrough, for removing (--cursor works here too)
 ```
 
 The links point back at the checkout, so `git pull` updates installed commands; rerun the

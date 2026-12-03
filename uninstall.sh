@@ -15,10 +15,11 @@ With no arguments on a terminal, walks you through picking which commands to rem
   command ...   remove these (deslop, /deslop and deslop.md all work)
   -a, --all     remove every command this repo installed
   -l, --list    show the installed commands, then exit
+  --cursor      use Cursor's commands folder instead (shared by cursor-agent)
   -h, --help    show this help
 
 Folder: $DEST_DIR
-(set OPENCODE_COMMANDS_DIR to use another folder)
+(set OPENCODE_COMMANDS_DIR, or CURSOR_COMMANDS_DIR with --cursor, to use another folder)
 EOF
 }
 
@@ -26,6 +27,7 @@ ALL=0 LIST=0 WANT=()
 while [ $# -gt 0 ]; do
   case $1 in
     -a|--all) ALL=1 ;;
+    --cursor) DEST_DIR=$CURSOR_DIR ;;
     -l|--list) LIST=1 ;;
     -h|--help) usage; exit 0 ;;
     -*) die "Unknown option: $1 (see --help)" ;;

@@ -4,6 +4,8 @@ REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SRC_DIR="$REPO_DIR/commands"
 SRC_DIR_REAL=$(cd "$SRC_DIR" 2>/dev/null && pwd -P)
 DEST_DIR="${OPENCODE_COMMANDS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode/commands}"
+# Cursor and cursor-agent (its CLI) both read user commands from here.
+CURSOR_DIR="${CURSOR_COMMANDS_DIR:-$HOME/.cursor/commands}"
 
 if [ -t 1 ]; then
   B=$'\033[1m' D=$'\033[2m' R=$'\033[31m' G=$'\033[32m' Y=$'\033[33m' N=$'\033[0m'
