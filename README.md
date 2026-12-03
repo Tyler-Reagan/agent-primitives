@@ -12,6 +12,7 @@ built-ins (`opencode plugin list --builtin`, the built-in commands `/init`, `/re
 | `skills/quiz/` | Quiz before merge: an HTML report on a diff with a quiz you must pass; run it yourself with `@quiz [target]` |
 | `keyboard-doctor` (not here) | ZMK/QMK firmware skills, loaded from `~/Projects/claude-components/plugins/keyboard-doctor/skills` as a second `skills` entry (one source for both harnesses) |
 | `commands/deslop.md` | Slop pass on a diff: OpenCode's own `rmslop` command, adapted to any repo; run it as `/deslop [target]` |
+| `install.sh`, `uninstall.sh` | Link or unlink this repo's commands in OpenCode, chosen from a menu or by name (`lib/common.sh` holds what they share) |
 | `NOTES.md` | Rolling feedback from real use (includes the Hermes-era entries, inherited 2026-12-01) |
 | `WANTS.md` | What Tyler values in the coding workflow, in his words (moved from hermes-components) |
 | `RESEARCH.md` | Findings and sources behind the workflow: why MAGI was dropped, the field, Thariq's loop |
@@ -37,11 +38,20 @@ don't create a second file):
 `pathfinder` and `quiz` hide themselves from the model's skill list (`opencode/autoinvoke: false`),
 so they only run when you load them: `@pathfinder <task>`, `@quiz [target]`.
 
-Commands can't be discovered from a config path, so link the command in:
+Commands can't be discovered from a config path, so they're linked into
+`~/.config/opencode/commands/`. Run the installer and pick which ones you want:
 
 ```sh
-ln -sf ~/Projects/opencode-components/commands/deslop.md ~/.config/opencode/commands/deslop.md
+~/Projects/opencode-components/install.sh             # walk through and pick
+~/Projects/opencode-components/install.sh deslop      # or name them; --all for every one
+~/Projects/opencode-components/install.sh --list      # what's in the repo, what's installed
+~/Projects/opencode-components/uninstall.sh           # same walkthrough, for removing
 ```
+
+The links point back at the checkout, so `git pull` updates installed commands; rerun the
+installer only to pick up new ones. Neither script touches a file it didn't link: if another file
+already has a command's name, `install.sh` skips it unless you pass `--force`, which backs it up
+first. Any new `commands/*.md` shows up in both scripts with no edits to them.
 
 Two one-time settings go with them:
 
