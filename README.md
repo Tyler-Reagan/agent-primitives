@@ -12,7 +12,8 @@ built-ins (`opencode plugin list --builtin`, the built-in commands `/init`, `/re
 | `skills/quiz/` | Quiz before merge: an HTML report on a diff with a quiz you must pass; run it yourself with `@quiz [target]` |
 | `keyboard-doctor` (not here) | ZMK/QMK firmware skills, loaded from `~/Projects/claude-components/plugins/keyboard-doctor/skills` as a second `skills` entry (one source for both harnesses) |
 | `commands/deslop.md` | Slop pass on a diff: OpenCode's own `rmslop` command, adapted to any repo; run it as `/deslop [target]` |
-| `install.sh`, `uninstall.sh` | Link or unlink this repo's commands in OpenCode, chosen from a menu or by name (`lib/common.sh` holds what they share) |
+| `agy/` | Antigravity (`agy` CLI & App) versions of `pathfinder` and `deslop` as skills, with [agy/README.md](agy/README.md) |
+| `install.sh`, `uninstall.sh` | Link or unlink this repo's commands (OpenCode, `--cursor`) and Antigravity skills (`--agy`), chosen from a menu or by name (`lib/common.sh` holds what they share) |
 | `NOTES.md` | Rolling feedback from real use (includes the Hermes-era entries, inherited 2026-12-01) |
 | `WANTS.md` | What Tyler values in the coding workflow, in his words (moved from hermes-components) |
 | `RESEARCH.md` | Findings and sources behind the workflow: why MAGI was dropped, the field, Thariq's loop |
@@ -46,7 +47,8 @@ Commands can't be discovered from a config path, so they're linked into
 ~/Projects/opencode-components/install.sh deslop      # or name them; --all for every one
 ~/Projects/opencode-components/install.sh --list      # what's in the repo, what's installed
 ~/Projects/opencode-components/install.sh --cursor deslop   # link into ~/.cursor/commands (Cursor and cursor-agent)
-~/Projects/opencode-components/uninstall.sh           # same walkthrough, for removing (--cursor works here too)
+~/Projects/opencode-components/install.sh --agy --all       # link agy/skills/* into ~/.gemini/config/skills (agy CLI and App)
+~/Projects/opencode-components/uninstall.sh                 # same walkthrough, for removing (--cursor and --agy work here too)
 ```
 
 The links point back at the checkout, so `git pull` updates installed commands; rerun the
