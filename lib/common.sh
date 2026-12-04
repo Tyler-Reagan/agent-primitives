@@ -1,11 +1,40 @@
 # Shared by install.sh and uninstall.sh. Kept to bash 3.2, which is what macOS ships as /bin/bash.
 
 REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-SRC_DIR="$REPO_DIR/commands"
-SRC_DIR_REAL=$(cd "$SRC_DIR" 2>/dev/null && pwd -P)
-DEST_DIR="${OPENCODE_COMMANDS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode/commands}"
+OPENCODE_SRC_DIR="$REPO_DIR/commands"
+OPENCODE_DIR="${OPENCODE_COMMANDS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode/commands}"
 # Cursor and cursor-agent (its CLI) both read user commands from here.
 CURSOR_DIR="${CURSOR_COMMANDS_DIR:-$HOME/.cursor/commands}"
+# Both Antigravity CLI (agy) and Antigravity App read global skills from here.
+AGY_SRC_DIR="$REPO_DIR/agy/skills"
+AGY_DIR="${AGY_SKILLS_DIR:-$HOME/.gemini/config/skills}"
+
+use_target() {
+  TARGET=$1
+  case $TARGET in
+    opencode)
+      ITEM_KIND=command
+      TARGET_LABEL="OpenCode commands"
+      SRC_DIR=$OPENCODE_SRC_DIR
+      DEST_DIR=$OPENCODE_DIR
+      ;;
+    cursor)
+      ITEM_KIND=command
+      TARGET_LABEL="Cursor commands"
+      SRC_DIR=$OPENCODE_SRC_DIR
+      DEST_DIR=$CURSOR_DIR
+      ;;
+    agy)
+      ITEM_KIND=skill
+      TARGET_LABEL="Antigravity skills"
+      SRC_DIR=$AGY_SRC_DIR
+      DEST_DIR=$AGY_DIR
+      ;;
+  esac
+  SRC_DIR_REAL=$(cd "$SRC_DIR" 2>/dev/null && pwd -P)
+}
+
+use_target opencode
 
 if [ -t 1 ]; then
   B=$'\033[1m' D=$'\033[2m' R=$'\033[31m' G=$'\033[32m' Y=$'\033[33m' N=$'\033[0m'
@@ -17,8 +46,26 @@ say()  { printf '%s\n' "$*"; }
 warn() { printf '%s%s%s\n' "$Y" "$*" "$N" >&2; }
 die()  { printf '%s%s%s\n' "$R" "$*" "$N" >&2; exit 1; }
 
-# Accept a command as typed: /deslop, deslop.md and deslop are the same command.
-normalize() { local n=${1#/}; printf '%s' "${n%.md}"; }
+# Accept a name as typed: /deslop, deslop.md, deslop/ and deslop are the same item.
+normalize() { local n=${1#/}; n=${n%/}; printf '%s' "${n%.md}"; }
+
+src_path_of() {
+  if [ "$ITEM_KIND" = skill ]; then printf '%s/%s' "$SRC_DIR" "$1"
+  else printf '%s/%s.md' "$SRC_DIR" "$1"
+  fi
+}
+
+dest_path_of() {
+  if [ "$ITEM_KIND" = skill ]; then printf '%s/%s' "$DEST_DIR" "$1"
+  else printf '%s/%s.md' "$DEST_DIR" "$1"
+  fi
+}
+
+desc_file_of() {
+  if [ "$ITEM_KIND" = skill ]; then printf '%s/%s/SKILL.md' "$1" "$2"
+  else printf '%s/%s.md' "$1" "$2"
+  fi
+}
 
 contains() {
   local needle=$1 x; shift
@@ -27,15 +74,39 @@ contains() {
 }
 
 description_of() {
-  awk 'NR==1 && $0!="---" {exit} NR>1 && $0=="---" {exit}
-       /^description:/ {sub(/^description:[ \t]*/, ""); print; exit}' "$1" 2>/dev/null
+  awk '
+    NR==1 && $0!="---" { exit }
+    NR>1 && $0=="---" { if (in_desc) print out; exit }
+    in_desc {
+      if ($0 ~ /^[ \t]+/) {
+        sub(/^[ \t]+/, "")
+        out = (out == "" ? $0 : out " " $0)
+        next
+      } else {
+        print out
+        exit
+      }
+    }
+    /^description:[ \t]*/ {
+      val = $0
+      sub(/^description:[ \t]*/, "", val)
+      if (val == "" || val ~ /^[>|][+-]?$/) {
+        in_desc = 1
+        out = ""
+        next
+      }
+      print val
+      exit
+    }
+  ' "$1" 2>/dev/null
 }
 
-# True if $1 is a symlink into this repo's commands/, even if its target has since been deleted.
+# True if $1 is a symlink into this repo's active source dir, even if its target has since been deleted.
 is_ours() {
   [ -L "$1" ] || return 1
   local t d
   t=$(readlink "$1")
+  t=${t%/}
   case $t in /*) ;; *) t="$(dirname "$1")/$t" ;; esac
   d=$(cd "$(dirname "$t")" 2>/dev/null && pwd -P) || d=$(dirname "$t")
   [ "$d" = "$SRC_DIR_REAL" ]
@@ -43,7 +114,8 @@ is_ours() {
 
 # installed | missing | conflict (something else already sits at the destination)
 status_of() {
-  local dest="$DEST_DIR/$1.md"
+  local dest
+  dest=$(dest_path_of "$1")
   if is_ours "$dest"; then echo installed
   elif [ -e "$dest" ] || [ -L "$dest" ]; then echo conflict
   else echo missing
@@ -53,19 +125,33 @@ status_of() {
 repo_commands() {
   CMD_NAMES=()
   local f
-  for f in "$SRC_DIR"/*.md; do
-    [ -f "$f" ] || continue
-    f=${f##*/}; CMD_NAMES+=("${f%.md}")
-  done
+  if [ "$ITEM_KIND" = skill ]; then
+    for f in "$SRC_DIR"/*/SKILL.md; do
+      [ -f "$f" ] || continue
+      f=${f%/SKILL.md}; CMD_NAMES+=("${f##*/}")
+    done
+  else
+    for f in "$SRC_DIR"/*.md; do
+      [ -f "$f" ] || continue
+      f=${f##*/}; CMD_NAMES+=("${f%.md}")
+    done
+  fi
 }
 
 linked_commands() {
   LINK_NAMES=()
   local f
-  for f in "$DEST_DIR"/*.md; do
-    is_ours "$f" || continue
-    f=${f##*/}; LINK_NAMES+=("${f%.md}")
-  done
+  if [ "$ITEM_KIND" = skill ]; then
+    for f in "$DEST_DIR"/*; do
+      is_ours "$f" || continue
+      LINK_NAMES+=("${f##*/}")
+    done
+  else
+    for f in "$DEST_DIR"/*.md; do
+      is_ours "$f" || continue
+      f=${f##*/}; LINK_NAMES+=("${f%.md}")
+    done
+  fi
 }
 
 interactive() { [ -t 0 ] && [ -t 1 ]; }
