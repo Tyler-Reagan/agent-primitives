@@ -15,11 +15,12 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
 ## Recent
 
 - **2026-12-04, `@pathfinder` ran the Claude Code variant instead of this one (a bug report, then a
-  plan and build).** On a Claude model, OpenCode's `claude-agent` provider runs Claude Code's own
-  skill discovery, which sees the installed `pathfinder-cc` plugin (triggers "pathfinder run"). This
-  skill carried `opencode/autoinvoke: false`, so it was missing from the model's skill list
-  (`SkillInstructions.load` filters on it). The `@` popup lists it and a picked mention injects it,
-  but typed text injects nothing, so the Claude Code variant won. Smaller rubs found on the way:
+  plan and build).** This skill carried `opencode/autoinvoke: false`, so it was missing from the
+  model's skill list (`SkillInstructions.load` filters on it). The `@` popup lists it and a picked
+  mention injects it, but typed text injects nothing, so the agent grepped the disk and found the
+  `pathfinder-cc` plugin's SKILL.md instead. (An earlier draft of this entry blamed Claude Code's
+  own skill discovery; that was an inference, and the session's skill list, with the plugin
+  installed, never showed `pathfinder-cc`.) Smaller rubs found on the way:
   - The Markdown plan can't be shown in the browser pane (hidden folder outside the workspace).
     Settled: embed its Route and decisions in the decisions-first page, keep the plan in place.
   - The repo paths in the docs still said `~/Projects/`; it lives in `~/src/github.com/` now. The
@@ -28,10 +29,9 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
   - Entry was wordy; the title and Route now come first and decisions go through `question`.
 
   Led to: **patched** (`pathfinder` 0.4.0: dropped `autoinvoke: false`, harness guard at the top of
-  the OpenCode, `agy` and `pathfinder-cc` variants, prerequisite check, plan-preview rule, paths;
-  repo README). Also **watching**: whether Claude Code's guard fires in a live `claude-agent`
-  session. Only a fresh session on a Claude model shows it: `@pathfinder <task>` should print the
-  OpenCode entry line, and typed text alone should make the Claude Code variant defer.
+  the OpenCode and `agy` variants, prerequisite check, plan-preview rule, paths; repo README).
+  `pathfinder-cc` stays as-is by choice. Also **watching**: in a fresh session on a Claude model,
+  typed `@pathfinder <task>` should now load this skill and print its entry line.
 
 - **2026-12-01, V2 compatibility review of `pathfinder` 0.2.0 and `quiz` 0.1.0 (no run; a reading
   pass over docs and source, then a plan).** Checked every harness claim the skills make against
