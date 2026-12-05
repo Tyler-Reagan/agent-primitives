@@ -5,6 +5,7 @@ license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
   version: "0.4.0"
+  opencode/autoinvoke: false
 ---
 
 # Pathfinder (OpenCode)

@@ -86,9 +86,10 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
 - The Markdown plan can't be previewed in the browser pane (hidden folder outside the workspace).
   A decisions-first page embeds its Route and decisions instead.
 - Typed `@pathfinder` text (as opposed to an `@` pick from the popup) loads nothing by itself. The
-  skill is in the model's skill list so it can still be found by name; without that, an agent can
-  fall back to grepping the disk and find the `pathfinder-cc` plugin's SKILL.md. Pick
-  `@pathfinder` from the popup when you can.
+  skill is hidden from the model's skill list (`autoinvoke: false`) so it never starts on its own,
+  and an agent that misses it may grep the disk and find another variant's SKILL.md. Pick
+  `@pathfinder` from the popup, and keep other variants (Claude Code) uninstalled; the harness
+  guard at the top of every variant is the backstop.
 - Taste calls: the desktop Review pane takes inline comments; the TUI `/diff` has none, so they go back in chat. The built-in `/review` runs in
   the current session and can edit, so a run that needs a read-only review takes it while still
   on Plan.

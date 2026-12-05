@@ -36,10 +36,11 @@ don't create a second file):
 }
 ```
 
-`quiz` hides itself from the model's skill list (`opencode/autoinvoke: false`), so it only runs
-when you load it: `@quiz [target]`. `pathfinder` stays in the list (hiding it let the Claude Code
-`pathfinder-cc` plugin win on Claude models), and relies on its description and a harness guard to
-run only on `@pathfinder <task>`.
+`quiz` and `pathfinder` hide themselves from the model's skill list (`opencode/autoinvoke: false`),
+so they only run when you load them: `@quiz [target]`, `@pathfinder <task>` (pick it from the `@`
+popup; typed text alone loads nothing). Each variant opens with a harness guard, so a wrong load
+stops and names the right variant. Keep only the OpenCode variant (and `agy`, if you use it)
+installed on a machine.
 
 Commands can't be discovered from a config path, so they're linked into
 `~/.config/opencode/commands/`. Run the installer and pick which ones you want:

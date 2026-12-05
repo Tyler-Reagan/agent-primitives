@@ -28,7 +28,8 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
     is left as written.
   - Entry was wordy; the title and Route now come first and decisions go through `question`.
 
-  Led to: **patched** (`pathfinder` 0.4.0: dropped `autoinvoke: false`, harness guard at the top of
+  Led to: **patched** (`pathfinder` 0.4.0: kept `autoinvoke: false` on purpose so it never starts
+  unprompted; removed the `pathfinder-cc` plugin from this machine instead; harness guard at the top of
   the OpenCode and `agy` variants, prerequisite check, plan-preview rule, paths; repo README).
   `pathfinder-cc` stays as-is by choice. Also **watching**: in a fresh session on a Claude model,
   typed `@pathfinder <task>` should now load this skill and print its entry line.
