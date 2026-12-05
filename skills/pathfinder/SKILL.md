@@ -4,11 +4,14 @@ description: Runs one task end to end on Thariq Shihipar's "find your unknowns" 
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
-  version: "0.3.0"
-  opencode/autoinvoke: false
+  version: "0.4.0"
 ---
 
 # Pathfinder (OpenCode)
+
+**OpenCode variant only.** You are in it if `execute` exists with `tools.opencode.*`, and the Plan
+agent writes only to `~/.opencode/plan/`. If those don't match, stop and name the right variant
+instead of translating: Claude Code (`pathfinder_log`, `~/.claude/plans/`), Antigravity, or Hermes.
 
 The prompt is the map, the codebase is the territory, and the gap between them is the user's
 unknowns. Pathfinder closes that gap before the build and checks it after. **Facts are yours to
@@ -41,8 +44,9 @@ of a run.
 
 The user must always know whether Pathfinder is guiding them, where they are, and what's optional.
 
-- **Entry:** one line, `Pathfinder: on · <task> · plan: <path>`. No planned step list. Never start
-  a run yourself or offer to.
+- **Entry:** first set the session title and write the plan's Route, before anything else. Then one
+  line, `Pathfinder: on · <task> · plan: <path>`. No planned step list; decisions go through
+  `question`, not prose. Never start a run yourself or offer to.
 - **Where we are:** the run's map is the session title plus the plan's **Route**. Set the title at
   entry, `opencode.session.rename({ title: "Pathfinder · <task>" })`, and again only when the run's
   shape changes; it is what `/sessions` shows. Keep the Route — stage · technique, in the order the
@@ -57,6 +61,10 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 
 ## Before the run
 
+- **Prerequisites:** check both, and if one is missing say so in one line with how to add it, then
+  carry on. (a) The Plan agent has an edit rule for `**/opencode-pages/**`: read
+  `~/.config/opencode/opencode.json`; the snippet is in the repo README's install section. (b)
+  `opencode-pages/` is in the global gitignore: `git check-ignore -q opencode-pages/x`.
 - **The plan file** is the run's state: `~/.opencode/plan/YYYY-MM-DD_HHMMSS-<slug>.md`, front
   matter `pathfinder: { status: on, task: "<task>" }`. The Plan agent can write only in
   `~/.opencode/plan/`, so the plan, mocks and notes all live there. The user loading Pathfinder
@@ -81,7 +89,10 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 - **Pages are a tool, not a stage:** write HTML to `<workspace>/opencode-pages/` (create it if
   missing; it is gitignored globally) when seeing beats reading: side-by-side options, rendered
   design, motion, interaction. For structure, flows and reports, Markdown with a Mermaid diagram or
-  SVG in the file panel reads as well and costs a fraction. Short text stays in chat. The format
+  SVG in the file panel reads as well and costs a fraction; the panel renders Mermaid natively, so
+  diagrams belong in the Markdown plan too. Short text stays in chat. The plan itself can't be
+  opened in the browser pane (it's in a hidden folder outside the workspace), so a decisions-first
+  page embeds the plan's rendered Route and decisions; the plan file stays in `~/.opencode/plan/`. The format
   rules and the example gallery are in `references/techniques.md` ("Making pages"). Show a page with
   `browser.tabs.open({ path })` in the desktop app; elsewhere give the absolute path once. The pane
   refuses files outside the workspace or inside hidden folders, which is why pages never go in
@@ -151,11 +162,11 @@ Each offered in one line and skipped unless taken up: buy-in doc, ELI5 (prompts 
 ## Rules
 
 - When asked how a step maps to Thariq's method, give Thariq's prompt and quote first
-  (`~/Projects/opencode-components/research/`), then say which part is your inference.
+  (`~/src/github.com/opencode-components/research/`), then say which part is your inference.
 - When asked what enforces a step, say plainly whether it's the harness (Plan agent permissions,
   fresh subagent context, `question`), a native command the user runs (`/goal`, `/diff`,
   `/review`), this repo's own command (`/deslop`), or this text only.
-- When the run ends, offer in one line to add a note to `~/Projects/opencode-components/NOTES.md`
+- When the run ends, offer in one line to add a note to `~/src/github.com/opencode-components/NOTES.md`
   (what worked, what rubbed). Write it only on a yes, in that file's format.
 
 ## Gotchas

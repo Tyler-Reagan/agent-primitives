@@ -11,7 +11,9 @@ decisions reach you through the `question` tool.
 
 ## Usage
 
-- `@pathfinder <task>` starts a run. It never starts on its own (`opencode/autoinvoke: false`).
+- `@pathfinder <task>` starts a run. It never starts on its own: the skill's description and rules
+  say to load it only on `@pathfinder` or a resume. It stops if the harness isn't OpenCode (version
+  0.4.0).
 - `@pathfinder` with no task resumes the newest run whose plan has `status: on`.
 - A run ends when the task is finished or you end it: the plan gets `status: ended` and the agent
   says "Pathfinder: off".
@@ -81,6 +83,12 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
 - Pages live in `<workspace>/opencode-pages/` because the desktop browser pane refuses files
   outside the workspace or inside hidden folders; `~/.opencode/plan/` is both. The Plan agent
   needs an edit rule for the folder (see the [repo README](../../README.md#install)).
+- The Markdown plan can't be previewed in the browser pane (hidden folder outside the workspace).
+  A decisions-first page embeds its Route and decisions instead.
+- On a Claude model, Claude Code's own skill discovery also sees the `pathfinder-cc` plugin, and
+  typed text (as opposed to an `@` pick) loads nothing here. Both variants open with a harness
+  guard, and pick `@pathfinder` from the popup. Whether the guard fires in a live `claude-agent`
+  session is unverified.
 - Taste calls: the desktop Review pane takes inline comments; the TUI `/diff` has none, so they go back in chat. The built-in `/review` runs in
   the current session and can edit, so a run that needs a read-only review takes it while still
   on Plan.

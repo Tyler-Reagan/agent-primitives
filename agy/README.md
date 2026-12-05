@@ -23,10 +23,10 @@ Use the repo's installer with `--agy` to symlink skill directories into `~/.gemi
 (read by both `agy` CLI and the Antigravity App):
 
 ```sh
-~/Projects/opencode-components/install.sh --agy             # walk through and pick
-~/Projects/opencode-components/install.sh --agy --all       # link every agy skill
-~/Projects/opencode-components/install.sh --agy --list      # check what's linked
-~/Projects/opencode-components/uninstall.sh --agy           # remove links this repo made
+~/src/github.com/opencode-components/install.sh --agy             # walk through and pick
+~/src/github.com/opencode-components/install.sh --agy --all       # link every agy skill
+~/src/github.com/opencode-components/install.sh --agy --list      # check what's linked
+~/src/github.com/opencode-components/uninstall.sh --agy           # remove links this repo made
 ```
 
 The links point back at this checkout, so `git pull` updates installed skills automatically. After
@@ -40,7 +40,7 @@ If you prefer not to create symlinks, register `agy/skills` directly in
 ```json
 {
   "entries": [
-    { "path": "~/Projects/opencode-components/agy/skills" }
+    { "path": "~/src/github.com/opencode-components/agy/skills" }
   ]
 }
 ```

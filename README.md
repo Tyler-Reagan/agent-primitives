@@ -8,9 +8,9 @@ built-ins (`opencode plugin list --builtin`, the built-in commands `/init`, `/re
 
 | Path | What |
 |---|---|
-| `skills/pathfinder/` | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop (0.3.0, V2-native) |
+| `skills/pathfinder/` | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop (0.4.0, V2-native) |
 | `skills/quiz/` | Quiz before merge: an HTML report on a diff with a quiz you must pass; run it yourself with `@quiz [target]` |
-| `keyboard-doctor` (not here) | ZMK/QMK firmware skills, loaded from `~/Projects/claude-components/plugins/keyboard-doctor/skills` as a second `skills` entry (one source for both harnesses) |
+| `keyboard-doctor` (not here) | ZMK/QMK firmware skills, loaded from `~/src/github.com/claude-components/plugins/keyboard-doctor/skills` as a second `skills` entry (one source for both harnesses) |
 | `commands/deslop.md` | Slop pass on a diff: OpenCode's own `rmslop` command, adapted to any repo; run it as `/deslop [target]` |
 | `agy/` | Antigravity (`agy` CLI & App) versions of `pathfinder` and `deslop` as skills, with [agy/README.md](agy/README.md) |
 | `install.sh`, `uninstall.sh` | Link or unlink this repo's commands (OpenCode, `--cursor`) and Antigravity skills (`--agy`), chosen from a menu or by name (`lib/common.sh` holds what they share) |
@@ -32,23 +32,25 @@ don't create a second file):
 
 ```jsonc
 {
-  "skills": ["~/Projects/opencode-components/skills"]
+  "skills": ["~/src/github.com/opencode-components/skills"]
 }
 ```
 
-`pathfinder` and `quiz` hide themselves from the model's skill list (`opencode/autoinvoke: false`),
-so they only run when you load them: `@pathfinder <task>`, `@quiz [target]`.
+`quiz` hides itself from the model's skill list (`opencode/autoinvoke: false`), so it only runs
+when you load it: `@quiz [target]`. `pathfinder` stays in the list (hiding it let the Claude Code
+`pathfinder-cc` plugin win on Claude models), and relies on its description and a harness guard to
+run only on `@pathfinder <task>`.
 
 Commands can't be discovered from a config path, so they're linked into
 `~/.config/opencode/commands/`. Run the installer and pick which ones you want:
 
 ```sh
-~/Projects/opencode-components/install.sh             # walk through and pick
-~/Projects/opencode-components/install.sh deslop      # or name them; --all for every one
-~/Projects/opencode-components/install.sh --list      # what's in the repo, what's installed
-~/Projects/opencode-components/install.sh --cursor deslop   # link into ~/.cursor/commands (Cursor and cursor-agent)
-~/Projects/opencode-components/install.sh --agy --all       # link agy/skills/* into ~/.gemini/config/skills (agy CLI and App)
-~/Projects/opencode-components/uninstall.sh                 # same walkthrough, for removing (--cursor and --agy work here too)
+~/src/github.com/opencode-components/install.sh             # walk through and pick
+~/src/github.com/opencode-components/install.sh deslop      # or name them; --all for every one
+~/src/github.com/opencode-components/install.sh --list      # what's in the repo, what's installed
+~/src/github.com/opencode-components/install.sh --cursor deslop   # link into ~/.cursor/commands (Cursor and cursor-agent)
+~/src/github.com/opencode-components/install.sh --agy --all       # link agy/skills/* into ~/.gemini/config/skills (agy CLI and App)
+~/src/github.com/opencode-components/uninstall.sh                 # same walkthrough, for removing (--cursor and --agy work here too)
 ```
 
 The links point back at the checkout, so `git pull` updates installed commands; rerun the

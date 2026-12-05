@@ -13,6 +13,8 @@ metadata:
 
 # Pathfinder (Antigravity)
 
+**Antigravity variant only.** You are in it if `invoke_subagent` and `ask_question` exist and plans live in `~/.gemini/pathfinder/plans/`. If `execute` with `tools.opencode.*` or `pathfinder_log` is present instead, stop and name the OpenCode or Claude Code variant rather than translating.
+
 The prompt is the map, the codebase is the territory, and the gap between them is the user's
 unknowns. Pathfinder closes that gap before the build and checks it after. **Facts are yours to
 find; decisions are the user's.**
@@ -179,13 +181,13 @@ Each offered in one line and skipped unless taken up: buy-in doc, ELI5 (prompts 
 ## Rules
 
 - When asked how a step maps to Thariq's method, give Thariq's prompt and quote first
-  (`~/Projects/opencode-components/research/`), then say which part is your inference.
+  (`~/src/github.com/opencode-components/research/`), then say which part is your inference.
 - When asked what enforces a step, say plainly whether it's the harness (`research` read-only
   sandbox, fresh subagent context, `ask_question`, `Workspace="branch"`/`share`, `/goal` stop
   hook), a native command the user runs (`/diff`, `/btw`, `/goal`, `/artifact`, `/rename`), this
   repo's skill (`/deslop`), or this text only (staying off code in Map-making, Build rules,
   Optional offers).
-- When the run ends, offer in one line to add a note to `~/Projects/opencode-components/NOTES.md`
+- When the run ends, offer in one line to add a note to `~/src/github.com/opencode-components/NOTES.md`
   (what worked, what rubbed). Write it only on a yes, in that file's format.
 
 ## Gotchas

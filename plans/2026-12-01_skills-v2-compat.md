@@ -157,7 +157,7 @@ and dropped (D5) to stay close to OpenCode's version.
   to any repo and run as `/deslop`". Update the pathfinder row (0.3.0: V2-native run map, built-in
   `/review`, `/deslop`, pages in `opencode-pages/`).
 - Install: keep the skills array; add:
-  - commands: `ln -sf ~/Projects/opencode-components/commands/deslop.md ~/.config/opencode/commands/deslop.md`
+  - commands: `ln -sf ~/src/github.com/opencode-components/commands/deslop.md ~/.config/opencode/commands/deslop.md`
   - `~/.config/git/ignore` gets `opencode-pages/` (once, so no repo's `.gitignore` is touched)
   - Plan agent needs write access to pages: under `agents.plan.permissions`
     `{ "action": "edit", "resource": "**/opencode-pages/**", "effect": "allow" }`
