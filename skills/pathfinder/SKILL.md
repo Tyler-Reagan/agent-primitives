@@ -45,9 +45,9 @@ of a run.
 
 The user must always know whether Pathfinder is guiding them, where they are, and what's optional.
 
-- **Entry:** first set the session title and write the plan's Route, before anything else. Then one
-  line, `Pathfinder: on · <task> · plan: <path>`. No planned step list; decisions go through
-  `question`, not prose. Never start a run yourself or offer to.
+- **Entry:** set the session title and write the plan's Route first, then one line,
+  `Pathfinder: on · <task> · plan: <path>`. No planned step list. Never start a run yourself or
+  offer to.
 - **Where we are:** the run's map is the session title plus the plan's **Route**. Set the title at
   entry, `opencode.session.rename({ title: "Pathfinder · <task>" })`, and again only when the run's
   shape changes; it is what `/sessions` shows. Keep the Route — stage · technique, in the order the
@@ -62,10 +62,10 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 
 ## Before the run
 
-- **Prerequisites:** check both, and if one is missing say so in one line with how to add it, then
-  carry on. (a) The Plan agent has an edit rule for `**/opencode-pages/**`: read
-  `~/.config/opencode/opencode.json`; the snippet is in the repo README's install section. (b)
-  `opencode-pages/` is in the global gitignore: `git check-ignore -q opencode-pages/x`.
+- **Prerequisites:** if one is missing, say so in one line with how to add it, then carry on. (a)
+  A Plan agent edit rule for `**/opencode-pages/**` in `~/.config/opencode/opencode.json` (snippet
+  in the repo README). (b) `opencode-pages/` in the global gitignore
+  (`git check-ignore -q opencode-pages/x`).
 - **The plan file** is the run's state: `~/.opencode/plan/YYYY-MM-DD_HHMMSS-<slug>.md`, front
   matter `pathfinder: { status: on, task: "<task>" }`. The Plan agent can write only in
   `~/.opencode/plan/`, so the plan, mocks and notes all live there. The user loading Pathfinder
@@ -90,10 +90,9 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 - **Pages are a tool, not a stage:** write HTML to `<workspace>/opencode-pages/` (create it if
   missing; it is gitignored globally) when seeing beats reading: side-by-side options, rendered
   design, motion, interaction. For structure, flows and reports, Markdown with a Mermaid diagram or
-  SVG in the file panel reads as well and costs a fraction; the panel renders Mermaid natively, so
-  diagrams belong in the Markdown plan too. Short text stays in chat. The plan itself can't be
-  opened in the browser pane (it's in a hidden folder outside the workspace), so a decisions-first
-  page embeds the plan's rendered Route and decisions; the plan file stays in `~/.opencode/plan/`. The format
+  SVG in the file panel reads as well and costs a fraction; diagrams belong in the Markdown plan
+  too. Short text stays in chat. The plan can't be opened in the browser pane, so a decisions-first
+  page embeds its Route and decisions. The format
   rules and the example gallery are in `references/techniques.md` ("Making pages"). Show a page with
   `browser.tabs.open({ path })` in the desktop app; elsewhere give the absolute path once. The pane
   refuses files outside the workspace or inside hidden folders, which is why pages never go in

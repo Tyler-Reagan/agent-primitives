@@ -18,9 +18,7 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
   plan and build).** This skill carried `opencode/autoinvoke: false`, so it was missing from the
   model's skill list (`SkillInstructions.load` filters on it). The `@` popup lists it and a picked
   mention injects it, but typed text injects nothing, so the agent grepped the disk and found the
-  `pathfinder-cc` plugin's SKILL.md instead. (An earlier draft of this entry blamed Claude Code's
-  own skill discovery; that was an inference, and the session's skill list, with the plugin
-  installed, never showed `pathfinder-cc`.) Smaller rubs found on the way:
+  `pathfinder-cc` plugin's SKILL.md instead. Smaller rubs found on the way:
   - The Markdown plan can't be shown in the browser pane (hidden folder outside the workspace).
     Settled: embed its Route and decisions in the decisions-first page, keep the plan in place.
   - The repo paths in the docs still said `~/Projects/`; it lives in `~/src/github.com/` now. The

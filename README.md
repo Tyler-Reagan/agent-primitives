@@ -37,9 +37,8 @@ don't create a second file):
 ```
 
 `quiz` and `pathfinder` hide themselves from the model's skill list (`opencode/autoinvoke: false`),
-so they only run when you load them: `@quiz [target]`, `@pathfinder <task>` (pick it from the `@`
-popup; typed text alone loads nothing). Each variant opens with a harness guard, so a wrong load
-stops and names the right variant. Keep only the OpenCode variant (and `agy`, if you use it)
+so they only run when you load them from the `@` popup: `@quiz [target]`, `@pathfinder <task>`.
+Typed text alone loads nothing. Keep only the OpenCode variant (and `agy`, if you use it)
 installed on a machine.
 
 Commands can't be discovered from a config path, so they're linked into

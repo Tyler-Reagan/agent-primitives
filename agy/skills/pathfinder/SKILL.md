@@ -13,7 +13,10 @@ metadata:
 
 # Pathfinder (Antigravity)
 
-**Antigravity variant only.** You are in it if `invoke_subagent` and `ask_question` exist and plans live in `~/.gemini/pathfinder/plans/`. If `execute` with `tools.opencode.*` or `pathfinder_log` is present instead, stop and name the OpenCode or Claude Code variant rather than translating.
+**Antigravity variant only.** You are in it if `invoke_subagent` and `ask_question` exist and
+plans live in `~/.gemini/pathfinder/plans/`. If `execute` with `tools.opencode.*` or
+`pathfinder_log` is present instead, stop and name the OpenCode or Claude Code variant rather than
+translating.
 
 The prompt is the map, the codebase is the territory, and the gap between them is the user's
 unknowns. Pathfinder closes that gap before the build and checks it after. **Facts are yours to

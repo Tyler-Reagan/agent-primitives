@@ -11,9 +11,8 @@ decisions reach you through the `question` tool.
 
 ## Usage
 
-- `@pathfinder <task>` starts a run. It never starts on its own: the skill's description and rules
-  say to load it only on `@pathfinder` or a resume. It stops if the harness isn't OpenCode (version
-  0.4.0).
+- `@pathfinder <task>` starts a run. It never starts on its own (`opencode/autoinvoke: false`), and
+  it stops if the harness isn't OpenCode.
 - `@pathfinder` with no task resumes the newest run whose plan has `status: on`.
 - A run ends when the task is finished or you end it: the plan gets `status: ended` and the agent
   says "Pathfinder: off".
@@ -83,13 +82,11 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
 - Pages live in `<workspace>/opencode-pages/` because the desktop browser pane refuses files
   outside the workspace or inside hidden folders; `~/.opencode/plan/` is both. The Plan agent
   needs an edit rule for the folder (see the [repo README](../../README.md#install)).
-- The Markdown plan can't be previewed in the browser pane (hidden folder outside the workspace).
-  A decisions-first page embeds its Route and decisions instead.
-- Typed `@pathfinder` text (as opposed to an `@` pick from the popup) loads nothing by itself. The
-  skill is hidden from the model's skill list (`autoinvoke: false`) so it never starts on its own,
-  and an agent that misses it may grep the disk and find another variant's SKILL.md. Pick
-  `@pathfinder` from the popup, and keep other variants (Claude Code) uninstalled; the harness
-  guard at the top of every variant is the backstop.
+- The Markdown plan can't be previewed in the browser pane; a decisions-first page embeds its Route
+  and decisions instead.
+- Typed `@pathfinder` text loads nothing; pick it from the `@` popup. An agent that misses it may
+  grep the disk and find another variant's SKILL.md, so keep other variants uninstalled. The
+  harness guard at the top of each variant is the backstop.
 - Taste calls: the desktop Review pane takes inline comments; the TUI `/diff` has none, so they go back in chat. The built-in `/review` runs in
   the current session and can edit, so a run that needs a read-only review takes it while still
   on Plan.
