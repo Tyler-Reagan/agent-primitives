@@ -31,8 +31,9 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
   Led to: **patched** (`pathfinder` 0.4.0: kept `autoinvoke: false` on purpose so it never starts
   unprompted; removed the `pathfinder-cc` plugin from this machine instead; harness guard at the top of
   the OpenCode and `agy` variants, prerequisite check, plan-preview rule, paths; repo README).
-  `pathfinder-cc` stays as-is by choice. Also **watching**: in a fresh session on a Claude model,
-  typed `@pathfinder <task>` should now load this skill and print its entry line.
+  The `pathfinder-cc` source stays in `claude-components`, uninstalled. Also **watching**: in a
+  fresh session on a Claude model, `@pathfinder <task>` picked from the popup should load this skill
+  and print its entry line; typed text alone loads nothing and may still wander to another variant.
 
 - **2026-12-01, V2 compatibility review of `pathfinder` 0.2.0 and `quiz` 0.1.0 (no run; a reading
   pass over docs and source, then a plan).** Checked every harness claim the skills make against
