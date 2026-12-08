@@ -7,9 +7,9 @@ disable-model-invocation: true
 
 Invoke the `write-plan` skill, then `make-pages` if the plan has three or more decisions.
 
-Work in `plan-mode`: read the code, change none of it.
+Read the code, change none of it.
 
-1. Open the plan file: the path given, else the newest in `plan-dir`; with none, start one (and suggest `/spec` if decisions are still open).
+1. Open the plan file: the path given, else the newest in the plan folder; with none, start one (and suggest `/spec` if decisions are still open).
 2. Add the Route, the Unknowns still to verify, the Steps (files, verification, commits) and the Acceptance checks.
 3. Every decision keeps a default. A new open one goes to the user before it goes into a step.
 4. With three or more decisions, offer a decisions-first page.

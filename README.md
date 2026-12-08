@@ -3,14 +3,13 @@
 Tyler Reagan's development-workflow skills, written once for every coding harness and every model:
 OpenCode, Claude Code, Antigravity, Codex and Cursor. A personal set, built after Addy Osmani's
 [agent-skills](https://github.com/addyosmani/agent-skills) (layout, manifests, skill anatomy),
-Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (a setup skill that
-writes a per-harness rule) and Matt Pocock's [skills](https://github.com/mattpocock/skills)
+Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (a per-harness setup
+skill, since dropped for harness-agnostic skills) and Matt Pocock's [skills](https://github.com/mattpocock/skills)
 (small, sharp, harness-neutral skills).
 
-Only what the harness doesn't already do. Skills name capabilities (`ask-user`, `fresh-builder`,
-`pages-dir`, …), and `setup-agent-primitives` writes a short always-applied rule that maps each
-one to the current harness's own feature. Without the rule, skills use plain defaults. How to
-write a skill: [CONTRIBUTING.md](CONTRIBUTING.md).
+Only what the harness doesn't already do. Skills say what they need in plain words ("ask the
+user, with your question tool if you have one") with a fallback, and the agent maps that to its
+own harness's tools. How to write a skill: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Skills
 
@@ -67,13 +66,13 @@ builder that keeps `<plan>-notes.md`.
 
 <!-- lifecycle-index:end -->
 
-### Meta
+### Meta (Phase 0)
 
 | Command | What it does | Skills |
 |---|---|---|
-| `/setup-agent-primitives` | Writes or checks the capability rule for the current harness | [`setup-agent-primitives`](skills/setup-agent-primitives/SKILL.md) |
+| `/check-install [all\|harness …]` | Read-only: reports duplicate skills or commands, broken links, built-in collisions and missing one-time settings in the harnesses you pick, each with its fix | [`check-install`](skills/check-install/SKILL.md) |
 
-The commands, and `setup-agent-primitives`, run only when you ask; the skills a command invokes
+The commands, and `check-install`, run only when you ask; the skills a command invokes
 stay model-invocable so it can load them.
 
 - **Claude Code** gets the commands from the plugin, namespaced: `/agent-primitives:spec` …
@@ -169,17 +168,19 @@ Then copy (or link) the commands, phase commands and `/name` wrappers alike:
 cp /path/to/agent-primitives/.opencode/commands/*.md ~/.config/opencode/commands/
 ```
 
-A setup script for this is planned ([#8](https://github.com/Tyler-Reagan/agent-primitives/issues/8)).
-
 </details>
 
-Then, in each harness, run `/setup-agent-primitives` once (see Meta above), and the one-time
-settings below.
+Then add the [one-time settings](#one-time-settings), and run `check-install` in any harness to
+confirm (it checks the harnesses you pick, and writes nothing): `/agent-primitives:check-install`
+in Claude Code and Antigravity, `/check-install` in OpenCode and Cursor, `$check-install` in Codex.
+Run it again after installing something, updating a harness or moving your clone.
 
 ## Harness support
 
-**P** probed · **D** documented · **U** unverified. Each capability's mapping, per harness, is in
-[`skills/setup-agent-primitives/references/harnesses.md`](skills/setup-agent-primitives/references/harnesses.md).
+**P** probed · **D** documented · **U** unverified. Skills are harness-agnostic; what each harness
+loads and from where is in
+[`skills/check-install/references/harness-paths.json`](skills/check-install/references/harness-paths.json),
+and the probe evidence in [`research/harness-capabilities-2026-12-07.md`](research/harness-capabilities-2026-12-07.md).
 
 | | OpenCode | Claude Code | Antigravity | Codex | Cursor |
 |---|---|---|---|---|---|
@@ -187,7 +188,7 @@ settings below.
 | Only when asked | P `opencode/autoinvoke: false` | D `disable-model-invocation` | P description sentence | D description sentence | D `disable-model-invocation` |
 | `/name` | P `.opencode/commands` | D skills are `/name` | P skills are `/name` | D `@name` | D skills are `/name` |
 | Phase commands | P `.opencode/commands` | D plugin, `/agent-primitives:<phase>` | D plugin, as skills from `.antigravity/commands` | — (skills only) | — |
-| Setup rule | D own file + `instructions` | D `~/.claude/rules/` | D block in `~/.gemini/GEMINI.md` | D block in `~/.codex/AGENTS.md` | U `~/.cursor/rules/*.mdc`, or paste into Settings |
+| `check-install` plugin scan | — (no plugins) | P `installed_plugins.json` | D `~/.gemini/config/plugins/` | U (reported as not checked) | P newest copy in `~/.cursor/plugins/cache/` |
 
 ### One-time settings
 
@@ -243,7 +244,7 @@ harness installed. Antigravity facts that still hold:
 
 - **Done:** Pathfinder decomposed into the phase skills and commands above.
 - **Next:** retire legacy Pathfinder once the phases have proved themselves in real use, and
-  decide whether to route the skills pstack-style.
+  probe where Codex plugin installs land, so `check-install` can scan them.
 - keyboard-doctor and career-portfolio move to their own repos.
 - Ideas: a generated site from the skills; CI running `scripts/validate.sh`; trigger evals;
   cleaning broken links in `~/.cursor/skills` and `~/.codex/skills`; removing the stale

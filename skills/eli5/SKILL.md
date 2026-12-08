@@ -13,9 +13,6 @@ metadata:
 The prompt (not from Thariq's `unknowns/` set): "Explain like I'm someone who knows nothing
 about this topic, using a HTML artifact with big pictures and few words."
 
-Capability names (`pages-dir`, `show-page`) mean what the agent-primitives rule says for this
-harness; without the rule, use the defaults in brackets.
-
 ## When to Use
 
 - The user asks for an ELI5, or for a page to explain a change or topic to a newcomer.
@@ -25,10 +22,10 @@ harness; without the rule, use the defaults in brackets.
 
 1. **Find the one idea** the reader must leave with, and the two or three that support it. Read
    the diff or the plan if it's about a change.
-2. **Write one HTML page,** `<pages-dir>/YYYY-MM-DD_HHMMSS-eli5-<slug>.html`
-   [`<workspace>/agent-pages/`]: a big picture (diagram, SVG, analogy drawing) per idea, a
+2. **Write one HTML page,** `<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-eli5-<slug>.html`: a big picture (diagram, SVG, analogy drawing) per idea, a
    sentence or two under each, no jargon; a term that can't be avoided gets one plain line.
-3. **Verify it renders,** then show it (`show-page` [give the absolute path once]).
+3. **Verify it renders,** then show it with your harness's tool for showing files, else give
+   the absolute path once.
 
 ## Common Rationalizations
 

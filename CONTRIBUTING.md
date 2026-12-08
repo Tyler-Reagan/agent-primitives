@@ -8,10 +8,9 @@ How to write and change a skill here. Adapted from Addy Osmani's
 
 Every harness already ships some of what a dev-workflow skill could do: plan modes, review
 commands, goal loops, question forms. Before adding a skill or a step, check it against the
-built-ins of each harness in [`skills/setup-agent-primitives/references/harnesses.md`](skills/setup-agent-primitives/references/harnesses.md)
-and build only what none of them already does. When a harness does have the feature, the skill names the
-capability, and `setup-agent-primitives` maps it to that harness's own feature in a small
-always-applied rule. A skill reads that rule when it's there and uses its defaults when it isn't.
+built-ins of each harness in [`research/harness-capabilities-2026-12-07.md`](research/harness-capabilities-2026-12-07.md)
+and build only what none of them already does. When a harness does have the feature, the skill says what it needs and the agent uses its own
+tool for it (see "Intents, not tools").
 
 ## Layout
 
@@ -43,17 +42,17 @@ settings under `metadata`.
 
 **The one exception, the opt-out.** The phase commands carry the opt-out (see Phase commands),
 so a skill a command invokes must stay model-invocable: in Claude Code an opted-out skill is out of
-context and a command can't load it. A skill that no command invokes, with side effects (writes
-config) or a flow the user should start themselves, may carry a top-level
+context and a command can't load it. A skill that no command invokes, with side effects or a flow
+the user should start themselves, may carry a top-level
 `disable-model-invocation: true`. It must then also carry `metadata.opencode/autoinvoke: false`,
 and its description must end with "Only when the user explicitly asks." (Antigravity and Codex
 have no flag that reads it, so the sentence does the job there.) One skill opts out:
-`setup-agent-primitives`.
+`check-install`.
 
 ```yaml
 ---
-name: setup-agent-primitives
-description: Writes a small always-applied rule … Use when … Only when the user explicitly asks.
+name: check-install
+description: Checks how agent-primitives is installed … Use when … Only when the user explicitly asks.
 license: MIT
 disable-model-invocation: true
 metadata:
@@ -77,37 +76,38 @@ A recommended flow, not a template. Equivalent headings are fine:
 Two rules from Addy that apply everywhere: **if removing a line wouldn't change the agent's
 behaviour, remove it**, and **describe the capability, not the mechanism**.
 
-## Capabilities, not tools
+## Intents, not tools
 
-Skill text names a capability from this vocabulary, never a harness's tool:
+Skill text says what it needs in plain words and what to do without it. It never names a
+harness's tool or a capability label. The wording, the same in every skill:
 
-| Capability | Meaning | Default when the rule is absent |
+| Need | Write | Fallback |
 |---|---|---|
-| `ask-user` | Ask a structured question | A plain-text question in chat |
-| `explore-readonly` | A read-only explorer subagent | Read the files yourself |
-| `fresh-builder` | A subagent with a fresh context | Do the work in this session, from the plan file alone |
-| `plan-mode` | Map-making with no code edits | Don't edit code until the user says go |
-| `plan-dir` | Where plan files go | `<workspace>/agent-pages/` |
-| `pages-dir` | Where HTML pages go | `<workspace>/agent-pages/` |
-| `show-page` | Show an HTML page to the user | Give the absolute path once |
-| `review` | An independent review of a diff | A fresh read-only subagent, else a self-review against the plan |
-| `goal-loop` | A built-in "work until done" loop | None; name the acceptance checks |
-| `session-title` | Name the session | Skip |
+| Ask the user | "ask the user (your question tool if you have one, else a plain question)" | A plain question in chat |
+| Read-only exploring | "a read-only subagent" | Read the files yourself |
+| Fresh builder | "a subagent given only the plan path" (add: say "fresh context" if subagents inherit the conversation) | Do the work in this session, from the plan file alone |
+| Plan mode | "don't edit code until the user says go (use your harness's plan mode if it has one)" | The same sentence |
+| Plan folder | "where your harness's plan mode says plans go, else `<workspace>/agent-pages/`" | `<workspace>/agent-pages/` |
+| Pages | `<workspace>/agent-pages/` | None needed |
+| Show a file | "with your harness's tool for showing files" | Give the absolute path once |
+| Review | "a fresh read-only subagent on the diff", never a `/review` command (this repo's can replace the built-in) | A self-review against the plan |
+| Goal loop | "if your harness has a goal loop" | Name the acceptance checks |
 
-Write "ask the user (`ask-user`)", never `question` or `AskUserQuestion`. Harness tool names may
-appear only in:
+At most one caveat sentence per intent, and only if it holds in every harness. A skill has no
+`references/harness/` folder: harness mechanics go in `research/`.
 
-- the setup rule and `skills/setup-agent-primitives/references/`;
-- a skill's `references/harness/<harness>.md`;
-- the adapter folders (`.claude/`, `.opencode/`, `.antigravity/`, the plugin manifests), though the
-  phase commands name capabilities too;
-- `legacy/`.
+Harness tool names may appear only in:
 
-`scripts/validate.sh` greps `skills/` for the common tool names and for old paths.
+- the adapter folders (`.claude/`, `.opencode/`, `.antigravity/`, the plugin manifests);
+- `legacy/`;
+- `skills/check-install/references/` and `skills/check-install/scripts/` (harness folders and file names).
+
+`scripts/validate.sh` greps `skills/` for the common tool names, for the old capability labels,
+and for `references/harness/`.
 
 ## Wrappers
 
-A skill the user runs by name (`setup-agent-primitives`, `deslop`, `quiz`) gets a thin same-name
+A skill the user runs by name (`check-install`, `deslop`, `quiz`) gets a thin same-name
 command wrapper, but only where the harness doesn't already make a skill `/name`:
 
 | File | Shape |
@@ -157,7 +157,7 @@ script's `PHASES` and `PHASE_NAMES`, and in `validate.sh`'s `PHASE_COMMANDS`.
 - **The prompt is thin,** at most 25 lines: "Invoke the `<a>` skill, then `<b>`", the phase's 3-6
   steps, and `{{args}}`. The behaviour lives in the skills.
 - **`skills` and the prompt agree:** every listed skill is named in the prompt, and every skill the
-  prompt names is listed. Other backticked names are capabilities.
+  prompt names is listed. Other backticked names are plain text.
 - **No skill takes a phase name** or a name Claude Code reserves or replaces (`ship`, `verify`,
   `simplify`).
 
@@ -169,7 +169,9 @@ script's `PHASES` and `PHASE_NAMES`, and in `validate.sh`'s `PHASE_COMMANDS`.
 - every skill a command lists exists and is model-invocable, and matches the prompt;
 - no harness loads two primitives with the same name from this repo, through its plugin or with
   the repo open, and no root path is one a harness scans by default unless it's in
-  `root_paths_in_use` (both from `skills/setup-agent-primitives/references/harness-paths.json`);
+  `root_paths_in_use` (both from `skills/check-install/references/harness-paths.json`, through
+  check-install's shared loader `scripts/harness_data.py`), and its `our_names` match the repo's
+  skills and commands;
 - a `.claude/commands` file has `description` and `disable-model-invocation: true`, every
   `.opencode` command is a phase command or a same-name wrapper, no skill folder takes a reserved
   name, and the README lists every skill and phase command.

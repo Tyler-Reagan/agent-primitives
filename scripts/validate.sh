@@ -87,12 +87,25 @@ done
 while IFS= read -r hit; do
   [ -n "$hit" ] || continue
   case $hit in
-    */setup-agent-primitives/references/*|*/references/harness/*) continue ;;
+    */check-install/references/*|*/check-install/scripts/*) continue ;;
   esac
   fail "harness tool name in skill text: ${hit#"$SKILLS_DIR"/}"
 done <<EOF
 $(grep -rnE "$TOOL_PATTERN" "$SKILLS_DIR" 2>/dev/null)
 EOF
+
+# Skills and phase commands name intents, not capability labels, the agent-primitives rule, or
+# per-harness references (see CONTRIBUTING.md).
+CAPABILITY_PATTERN='`(ask-user|explore-readonly|fresh-builder|plan-mode|plan-dir|pages-dir|show-page|goal-loop|session-title)`|<(plan|pages)-dir>|agent-primitives rule'
+while IFS= read -r hit; do
+  [ -n "$hit" ] || continue
+  fail "capability label or rule in skill text: ${hit#"$SKILLS_DIR"/}"
+done <<EOF
+$(grep -rnE "$CAPABILITY_PATTERN" "$SKILLS_DIR" commands-source 2>/dev/null)
+EOF
+for d in "$SKILLS_DIR"/*/references/harness; do
+  [ -d "$d" ] && fail "${d#"$SKILLS_DIR"/}: skills have no references/harness (put harness mechanics in research/)"
+done
 
 # OpenCode makes a skill /name only through a wrapper; each one points at a real skill.
 for f in .opencode/commands/*.md; do
@@ -158,26 +171,11 @@ for n in phases:
         if os.path.isfile(os.path.join(skills_dir, s, "SKILL.md")) and s not in listed:
             print(f"{src}: the prompt names skill '{s}', but skills doesn't list it")
 
-# No harness loads two primitives with the same name from this repo.
-data = json.load(open(os.path.join(repo, "skills/setup-agent-primitives/references/harness-paths.json")))
-
-def items(folder, kind):
-    """(name, path) of each primitive in folder, per the kind's layout."""
-    path = os.path.join(repo, folder)
-    if not os.path.isdir(path):
-        return []
-    out = []
-    for e in sorted(os.listdir(path)):
-        p = os.path.join(path, e)
-        if kind.get("layout", "folder") == "folder":
-            if os.path.isfile(os.path.join(p, "SKILL.md")):
-                out.append((e, os.path.join(folder, e)))
-        elif os.path.isfile(p) and os.path.splitext(e)[1] in kind.get("ext", []):
-            out.append((os.path.splitext(e)[0], os.path.join(folder, e)))
-    return out
-
-def clean(p):
-    return os.path.normpath(p.removeprefix("./"))
+# No harness loads two primitives with the same name from this repo (check-install's shared loader).
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(repo, "skills/check-install/scripts"))
+import harness_data as hd
+data = hd.load_data()
 
 def report(label, loaded, shared):
     seen = {}
@@ -191,36 +189,31 @@ def report(label, loaded, shared):
 for h, d in data["harnesses"].items():
     plugin = d.get("plugin")
     if plugin:
-        manifest_path = next((m for m in plugin["manifests"] if os.path.isfile(os.path.join(repo, m))), None)
-        manifest = json.load(open(os.path.join(repo, manifest_path))) if manifest_path else {}
-        loaded = []
+        folders, manifest_path, problems = hd.plugin_folders(repo, plugin)
+        for p in problems:
+            print(p)
+        _, manifest = hd.find_manifest(repo, plugin)
         for kind_name, kind in plugin["kinds"].items():
-            folders = [kind["default"]]
-            listed = manifest.get(kind.get("key", ""), None)
-            if listed is not None:
-                listed = [listed] if isinstance(listed, str) else listed
-                listed = [clean(x) for x in listed]
-                for x in listed:
-                    if not os.path.exists(os.path.join(repo, x)):
-                        print(f"{manifest_path}: {kind['key']} lists {x}, which doesn't exist")
-                folders = listed if kind.get("manifest") == "replace" else folders + listed
-            elif os.path.exists(os.path.join(repo, kind["default"])) and kind["default"] not in data["root_paths_in_use"]:
-                print(f"{kind['default']}/ at the repo root: the {d['label']} plugin loads it by default as {kind_name}s; rename it or point {manifest_path or 'the manifest'} elsewhere")
-            if listed is not None and kind.get("manifest") == "replace" and os.path.exists(os.path.join(repo, kind["default"])) \
-                    and kind["default"] not in listed and kind["default"] not in data["root_paths_in_use"]:
-                print(f"{kind['default']}/ at the repo root: the {d['label']} plugin ignores it and warns, because {manifest_path} sets {kind['key']}; rename it")
-            for f in dict.fromkeys(folders):
-                loaded += [(kind_name, n, p) for n, p in items(f, kind)]
+            default, chosen = kind["default"], [f for f, _ in folders[kind_name]]
+            if default in data["root_paths_in_use"] or not os.path.exists(os.path.join(repo, default)):
+                continue
+            if manifest.get(kind.get("key", "")) is None if kind.get("key") else True:
+                print(f"{default}/ at the repo root: the {d['label']} plugin loads it by default as {kind_name}s; rename it or point {manifest_path or 'the manifest'} elsewhere")
+            elif kind.get("manifest") == "replace" and default not in chosen:
+                print(f"{default}/ at the repo root: the {d['label']} plugin ignores it and warns, because {manifest_path} sets {kind['key']}; rename it")
         for p in plugin.get("also_scans", []) + plugin.get("warns", []):
             if os.path.exists(os.path.join(repo, p)) and p not in data["root_paths_in_use"]:
                 print(f"{p} at the repo root: the {d['label']} plugin scans it by default; rename it or add it to root_paths_in_use in harness-paths.json")
-        report(f"The {d['label']} plugin", loaded, d["shared_namespace"])
-    loaded = []
-    for kind_name, folders in d.get("workspace", {}).items():
-        kind = {"layout": "folder"} if kind_name == "skill" else {"layout": "file", "ext": [".md"]}
-        for f in folders:
-            loaded += [(kind_name, n, p) for n, p in items(f, kind)]
-    report(f"{d['label']}, with this repo open,", loaded, d["shared_namespace"])
+        report(f"The {d['label']} plugin", hd.plugin_loads(repo, plugin), d["shared_namespace"])
+    report(f"{d['label']}, with this repo open,", hd.folder_loads(repo, d.get("workspace", {})), d["shared_namespace"])
+
+# check-install looks for our names: they match the repo's skills and commands.
+skills = sorted(e for e in os.listdir(skills_dir) if os.path.isfile(os.path.join(skills_dir, e, "SKILL.md")))
+commands = sorted(set(phases) | {e[:-3] for e in os.listdir(os.path.join(repo, ".opencode/commands")) if e.endswith(".md")})
+for kind, want in (("skill", skills), ("command", commands)):
+    have = sorted(data["our_names"].get(kind, []))
+    if have != want:
+        print(f"harness-paths.json our_names.{kind} is {have}; the repo has {want}")
 PY
 )
 EOF

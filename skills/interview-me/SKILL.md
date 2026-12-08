@@ -15,8 +15,7 @@ in [X]. Prioritize questions where my answer would change the architecture." The
 you bring the options, a recommendation and its reason, and write down what was settled so a
 builder can follow it without the conversation.
 
-Capability names (`ask-user`, `plan-dir`) mean what the agent-primitives rule says for this
-harness; without the rule, use the defaults in brackets.
+The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
 
 ## When to Use
 
@@ -26,12 +25,13 @@ harness; without the rule, use the defaults in brackets.
 
 ## Process
 
-1. **List the open decisions** from the plan file's Decisions table in `plan-dir`
-   [`<workspace>/agent-pages/`] and from the conversation. Order them by how much each answer
+1. **List the open decisions** from the plan file's Decisions table in the plan
+   folder and from the conversation. Order them by how much each answer
    would change the architecture.
 2. **Critique your options before presenting them.** Say which are conventional and which you're
    reaching for to meet a presumed expectation. Drop weak ones rather than pad the list.
-3. **Ask** (`ask-user` [a plain question]): one question per call when its answer shapes the
+3. **Ask** (your question tool if you have one, else a plain question in chat): one question per
+   call when its answer shapes the
    next; independent questions together in one form. Recommended option first, with a
    one-clause reason. If side-by-side options need seeing, make a page first (`make-pages`), end
    the turn on it, and ask next turn.

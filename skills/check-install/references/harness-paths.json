@@ -1,5 +1,5 @@
 {
-  "about": "Where each harness loads skills, commands and other primitives from. scripts/validate.sh reads it to check that no harness loads the same name twice from this repo; the setup script (#8) will read it to check a machine. 'plugin' is what a native plugin install loads, relative to the repo root: per kind, a default folder and the manifest key that overrides it ('replace': the manifest's paths replace the default; 'add': they add to it). 'also_scans' are other root paths the plugin loads by default; 'warns' are root paths it reports and ignores. 'workspace' is what the harness loads when this repo is the open project; 'user' is the global folders. status: P probed, D documented, U unverified. 'shared_namespace': skills and commands share one /name namespace (a skill and a command with the same name collide); when false, only names of the same kind collide.",
+  "about": "Where each harness loads skills and commands from, read by scripts/validate.sh (no harness loads the same name twice from this repo) and by check-install's status.py (what each harness loads on this machine). 'plugin' is what a native plugin install loads, relative to the plugin's root: per kind, a default folder and the manifest key that overrides it ('replace': the manifest's paths replace the default; 'add': they add to it). 'also_scans' are other root paths the plugin loads by default; 'warns' are root paths it reports and ignores. 'workspace' is what the harness loads from the open project; 'user' is the global folders. 'home' marks the harness as installed ('home_env' overrides it; '{home}' in a path is that folder). 'env' are detection signals, checked in 'detect_order'. 'installed_plugins' is where native plugin installs land. 'builtin_commands' are /names a bare skill or command of ours would collide with. 'retired_names' are our former names (a copy left installed is reported). 'old_rule' is where setup-agent-primitives used to write its rule (now a leftover to remove). status: P probed, D documented, U unverified. 'shared_namespace': skills and commands share one /name namespace; when false, only names of the same kind collide.",
   "root_paths_in_use": [
     "skills"
   ],
@@ -63,6 +63,26 @@
         "command": [
           "~/.claude/commands"
         ]
+      },
+      "home": "~/.claude",
+      "env": [
+        "CLAUDECODE"
+      ],
+      "installed_plugins": {
+        "layout": "claude-index",
+        "index": "~/.claude/plugins/installed_plugins.json",
+        "status": "P"
+      },
+      "builtin_commands": {
+        "plan": "replaces the built-in /plan",
+        "review": "replaces the built-in /review",
+        "verify": "replaces the built-in /verify",
+        "simplify": "replaces the built-in /simplify",
+        "ship": "doesn't load (CLAUDE_CODE_DISABLE_SHIP=1 frees the name)"
+      },
+      "old_rule": {
+        "path": "~/.claude/rules/agent-primitives.md",
+        "kind": "file"
       }
     },
     "antigravity": {
@@ -130,6 +150,22 @@
         "workflow": [
           "~/.gemini/config/global_workflows"
         ]
+      },
+      "home": "~/.gemini",
+      "env": [
+        "ANTIGRAVITY_CONVERSATION_ID"
+      ],
+      "installed_plugins": {
+        "layout": "plugin-folders",
+        "root": "~/.gemini/config/plugins",
+        "status": "D"
+      },
+      "builtin_commands": {
+        "plan": "the built-in /plan mode; which wins over a bare skill named plan is unverified"
+      },
+      "old_rule": {
+        "path": "~/.gemini/GEMINI.md",
+        "kind": "markers"
       }
     },
     "codex": {
@@ -163,6 +199,18 @@
         "skill": [
           "~/.agents/skills"
         ]
+      },
+      "home": "~/.codex",
+      "home_env": "CODEX_HOME",
+      "env": [],
+      "installed_plugins": {
+        "layout": "unknown",
+        "status": "U"
+      },
+      "builtin_commands": {},
+      "old_rule": {
+        "path": "{home}/AGENTS.md",
+        "kind": "markers"
       }
     },
     "cursor": {
@@ -235,6 +283,18 @@
           "~/.claude/skills",
           "~/.codex/skills"
         ]
+      },
+      "home": "~/.cursor",
+      "env": [],
+      "installed_plugins": {
+        "layout": "marketplace-cache",
+        "root": "~/.cursor/plugins/cache",
+        "status": "P"
+      },
+      "builtin_commands": {},
+      "old_rule": {
+        "path": "~/.cursor/rules/agent-primitives.mdc",
+        "kind": "file"
       }
     },
     "opencode": {
@@ -264,7 +324,89 @@
         "command": [
           "~/.config/opencode/commands"
         ]
+      },
+      "home": "~/.config/opencode",
+      "env": [
+        "OPENCODE"
+      ],
+      "installed_plugins": null,
+      "config": {
+        "files": [
+          "~/.config/opencode/opencode.json",
+          "~/.config/opencode/opencode.jsonc"
+        ],
+        "skill_paths_key": "skills"
+      },
+      "builtin_commands": {
+        "review": "replaces the built-in /review (intended: ours runs deslop and review-against-plan)"
+      },
+      "old_rule": {
+        "path": "~/.config/opencode/agent-primitives.md",
+        "kind": "file",
+        "config_instructions": true
       }
     }
+  },
+  "checked": "2026-12-08",
+  "our_names": {
+    "skill": [
+      "build-from-plan",
+      "buy-in-doc",
+      "check-install",
+      "deslop",
+      "eli5",
+      "find-unknowns",
+      "interview-me",
+      "make-pages",
+      "quiz",
+      "review-against-plan",
+      "run-checks",
+      "write-plan"
+    ],
+    "command": [
+      "spec",
+      "plan",
+      "build",
+      "test",
+      "review",
+      "ship",
+      "check-install",
+      "deslop",
+      "quiz"
+    ]
+  },
+  "detect_order": [
+    "opencode",
+    "antigravity",
+    "claude"
+  ],
+  "settings": [
+    {
+      "id": "gitignore",
+      "harness": null,
+      "check": "global-gitignore",
+      "entry": "agent-pages/",
+      "readme": "#one-time-settings",
+      "why": "pages the agents write are never committed, in any repo"
+    },
+    {
+      "id": "opencode-plan-pages",
+      "harness": "opencode",
+      "check": "opencode-plan-edit",
+      "resources": [
+        "agent-pages/*",
+        "*/agent-pages/*"
+      ],
+      "readme": "#one-time-settings",
+      "why": "the Plan agent can write pages to agent-pages/ (both entries: **/agent-pages/** doesn't match relative workspace paths)"
+    }
+  ],
+  "retired_names": {
+    "skill": [
+      "setup-agent-primitives"
+    ],
+    "command": [
+      "setup-agent-primitives"
+    ]
   }
 }

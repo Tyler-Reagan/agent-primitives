@@ -1,4 +1,8 @@
-# Harnesses
+# Harness capabilities (2026-12-07)
+
+> Moved from `skills/setup-agent-primitives/references/harnesses.md` on 2026-12-08 (#8). Skills are
+> harness-agnostic now and no rule is written; this is the evidence the capability map was built on.
+> Folders, plugin locations and built-in names live in `skills/check-install/references/harness-paths.json`.
 
 What each capability means in each v1 harness, how to tell which harness you're in, and where
 the rule goes. Checked 2026-12-07.

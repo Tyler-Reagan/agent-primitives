@@ -14,8 +14,8 @@ The plan is the contract. A builder starts from the plan file alone, so a gap in
 a deviation instead of being filled from memory. One file per task holds everything: what
 `find-unknowns` found, what `interview-me` settled, and the steps to build it.
 
-Capability names (`plan-dir`, `plan-mode`, `ask-user`) mean what the agent-primitives rule says
-for this harness; without the rule, use the defaults in brackets.
+The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
+If plan mode blocks writing there, write to the plan folder it names, or put the content in chat.
 
 ## When to Use
 
@@ -25,7 +25,7 @@ for this harness; without the rule, use the defaults in brackets.
 
 ## The plan file
 
-`<plan-dir>/YYYY-MM-DD_HHMMSS-<slug>.md` [`<workspace>/agent-pages/`]. The user asking for a plan
+`<plan folder>/YYYY-MM-DD_HHMMSS-<slug>.md`. The user asking for a plan
 is the request for a plan file. Its implementation notes go next to it, in `<plan>-notes.md`,
 kept by the builder (`build-from-plan`).
 
@@ -54,9 +54,9 @@ Numbered commands with the output that passes.
 
 ## Process
 
-Work in `plan-mode` [don't edit code until the user says go].
+Don't edit code until the user says go (use your harness's plan mode if it has one).
 
-1. **Find the file.** The path the user gave, else the newest file in `plan-dir` by filename
+1. **Find the file.** The path the user gave, else the newest file in the plan folder by filename
    timestamp whose `task` matches; create one if there's none. Say which in one line.
 2. **Route first**, updated in place as phases are added, skipped or reordered.
 3. **Decisions:** every decision has a default that stands if nobody answers. A missing one goes
@@ -70,7 +70,7 @@ Work in `plan-mode` [don't edit code until the user says go].
    tweak: data model changes, new type interfaces, and anything user-facing. Bury the mechanical
    refactoring at the bottom." The Markdown file stays the contract.
 7. **End of planning.** Say the plan's path and that building starts when the user says so (or
-   runs `/build`). Don't build in `plan-mode`, and don't take "looks good" as the switch: if the
+   runs `/build`). Don't build in plan mode, and don't take "looks good" as the switch: if the
    harness holds plan mode, the user leaves it.
 
 ## Common Rationalizations
@@ -91,6 +91,6 @@ Work in `plan-mode` [don't edit code until the user says go].
 
 ## Verification
 
-- [ ] The file is in `plan-dir` with `task` front matter and the five sections in order.
+- [ ] The file is in the plan folder with `task` front matter and the five sections in order.
 - [ ] Every decision has a default; every step names its files and its verification.
 - [ ] Every acceptance check is a runnable command with its expected output.
