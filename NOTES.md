@@ -14,6 +14,32 @@ been acted on; git history keeps them. When the same rub shows up twice, move it
 
 ## Recent
 
+- **2026-12-05, portfolio redesign prompts for Juice (inspiration board → 4 directions → tuned
+  refine → 2 inner pages; $2.89 of $10.26).** The run engineered the briefs, ran them over the Juice
+  MCP and stopped before the port. What worked: collecting inspiration as a board with a drafted
+  taste statement the user accepted in one line; a slider tuner page whose values box the user
+  pasted back as the spec (round 1b got exactly that sky); `reference_ids` on the pick kept
+  `/resume` and `/projects` in one look. Rubs:
+  - The Plan edit rule `**/opencode-pages/**` never matches: in-workspace paths are checked
+    relative (`opencode-pages/...`) and `*` already crosses `/`. Pages fell back to
+    `~/.opencode/plan/`, where neither the pane nor browse (`file:` blocked) can open them →
+    **patched** (`~/.config/opencode/opencode.json`, `README.md`, `skills/pathfinder/SKILL.md`:
+    `opencode-pages/*` + `*/opencode-pages/*`, verified with `opencode debug agents`). Traced
+    `deny browser *` + `deny skill browser`: present on every agent from built-in `opencode.browser`
+    when no desktop browser pane is attached (normal in CLI/TUI).
+  - Workaround that held: `python3 -m http.server --bind 127.0.0.1` over the folder, then browse
+    on localhost; the same server let Code Mode `fetch` images into data URLs (it has no file
+    access) → **patched** (documented as the TUI/CLI preview and asset fallback in
+    `skills/pathfinder/SKILL.md`, `references/techniques.md`, and `skills/quiz/SKILL.md`).
+  - I captured a screenshot to a temp dir and never copied it, so brief C got a loading-bar
+    image; the builder caught and logged it → **watching** (verify every referenced asset exists
+    before a build starts).
+  - Juice with `count: 2` + `reference_ids` returned two near-identical variants; `count: 1` is
+    enough for a refine → **idea** (Juice skill or plan default).
+  - Juice invented content in 3 of 4 open briefs (a fake email, made-up projects, a "Designed by
+    Thariq" credit) despite "invent nothing else"; the closed-world refine and inner-page briefs
+    came back clean → **watching**.
+
 - **2026-12-04, `@pathfinder` ran the Claude Code variant instead of this one (a bug report, then a
   plan and build).** This skill carried `opencode/autoinvoke: false`, so it was missing from the
   model's skill list (`SkillInstructions.load` filters on it). The `@` popup lists it and a picked

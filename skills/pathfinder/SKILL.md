@@ -63,8 +63,9 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 ## Before the run
 
 - **Prerequisites:** if one is missing, say so in one line with how to add it, then carry on. (a)
-  A Plan agent edit rule for `**/opencode-pages/**` in `~/.config/opencode/opencode.json` (snippet
-  in the repo README). (b) `opencode-pages/` in the global gitignore
+  Plan agent edit rules for `opencode-pages/*` and `*/opencode-pages/*` in
+  `~/.config/opencode/opencode.json` (snippet in the repo README; `**/opencode-pages/**` never
+  matches relative workspace paths). (b) `opencode-pages/` in the global gitignore
   (`git check-ignore -q opencode-pages/x`).
 - **The plan file** is the run's state: `~/.opencode/plan/YYYY-MM-DD_HHMMSS-<slug>.md`, front
   matter `pathfinder: { status: on, task: "<task>" }`. The Plan agent can write only in
@@ -94,9 +95,13 @@ The user must always know whether Pathfinder is guiding them, where they are, an
   too. Short text stays in chat. The plan can't be opened in the browser pane, so a decisions-first
   page embeds its Route and decisions. The format
   rules and the example gallery are in `references/techniques.md` ("Making pages"). Show a page with
-  `browser.tabs.open({ path })` in the desktop app; elsewhere give the absolute path once. The pane
-  refuses files outside the workspace or inside hidden folders, which is why pages never go in
-  `~/.opencode/plan/`. Verify a page renders before asking for a reaction.
+  `browser.tabs.open({ path })` in the desktop app; outside it (TUI/CLI, where `opencode.browser`
+  denies `browser *`), serve `opencode-pages/` locally (`python3 -m http.server 8765 --bind
+  127.0.0.1 --directory opencode-pages`) and open `http://127.0.0.1:8765/...` via the `browse` MCP
+  (leave `OPENCODE_BROWSER_ALLOW_FILE_URLS` off), or give the absolute path once. The same local
+  server lets Code Mode `fetch` workspace files when needed. The pane refuses files outside the
+  workspace or inside hidden folders, which is why pages never go in `~/.opencode/plan/`. Verify a
+  page renders before asking for a reaction.
 - **Decisions go to the user through `question`:** one question per call when the answer shapes
   the next; independent questions together in one form. Recommended option first, with its
   one-clause reason. Prioritize answers that would change the architecture. A dismissed form is
@@ -188,3 +193,7 @@ Each offered in one line and skipped unless taken up: buy-in doc, ELI5 (prompts 
   that matters.
 - There is no run map pane: the session title shows in `/sessions` and the plan's Route holds the
   detail; neither updates itself.
+- `opencode debug agents` shows `deny browser *` and `deny skill browser` on every agent in CLI
+  sessions: that comes from the built-in `opencode.browser` plugin when no desktop browser pane is
+  attached, not from a broken Plan config. Use localhost + `browse` MCP to verify pages from the
+  TUI/CLI.

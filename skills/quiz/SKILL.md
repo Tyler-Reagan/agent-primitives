@@ -43,8 +43,10 @@ shape of a quiz page; copy its structure, not its look.
 3. **What was done:** the change file by file or by concern, with the lines that matter.
 4. **Quiz:** 5–8 questions, numbered, no answers on the page.
 
-Show it with `browser.tabs.open({ path })` in the desktop app; elsewhere give the absolute path
-once. Check it renders, then end the turn so the user can read it.
+Show it with `browser.tabs.open({ path })` in the desktop app; outside it, serve `opencode-pages/`
+over `127.0.0.1` (`python3 -m http.server --bind 127.0.0.1 --directory opencode-pages`) for `browse`
+(leave `OPENCODE_BROWSER_ALLOW_FILE_URLS` off) or give the absolute path once. Check it renders,
+then end the turn so the user can read it.
 
 ## 3. The quiz
 

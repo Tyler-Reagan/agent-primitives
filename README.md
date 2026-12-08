@@ -71,7 +71,8 @@ echo 'opencode-pages/' >> ~/.config/git/ignore
   "agents": {
     "plan": {
       "permissions": [
-        { "action": "edit", "resource": "**/opencode-pages/**", "effect": "allow" }
+        { "action": "edit", "resource": "opencode-pages/*", "effect": "allow" },
+        { "action": "edit", "resource": "*/opencode-pages/*", "effect": "allow" }
       ]
     }
   }

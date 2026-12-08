@@ -22,7 +22,8 @@ HTML loads Mermaid from a CDN; Markdown renders it natively.
 Before writing HTML, open the matching example in `~/Projects/reference-repos/html-effectiveness`
 (its `index.html` and `unknowns/index.html` list the categories and the prompt behind each page).
 Read one index and one or two pages; copy their structure, not the ivory/clay look. Write pages to
-`<workspace>/opencode-pages/` and open them with `browser.tabs.open({ path })`.
+`<workspace>/opencode-pages/` and open them with `browser.tabs.open({ path })` (or serve over
+`127.0.0.1` and open with `browse` outside the desktop app).
 
 ## Survey: what the user doesn't know they don't know
 
