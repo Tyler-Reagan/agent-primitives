@@ -11,7 +11,7 @@ A UI he can see and interact with (like the Jev pane) is welcome only if it earn
 
 ## Update 2026-11-29 (session 4)
 - MAGI (`jev-decisions`) is dropped. Scoring every agent question with Jev misused a System One
-  model, and most of the process was scaffolding that models will absorb (`RESEARCH.md`).
+  model, and most of the process was scaffolding that models will absorb ([`README.md`](README.md)).
 - What MAGI was meant to give him, in his words: "that sense of understanding what is shaping a
   design and being consulted when it matters." He found Matt Pocock's grilling skill valuable
   because it kept him in the loop and forced him "to understand the choices behind what was being
@@ -62,5 +62,5 @@ NOT RANKED
 ## Other wants from the first ranking (2026-11-28)
 - Comprehension on demand: no action (existing tools cover it).
 - Human layer (Thariq): watch for a published artifact. *Update:* his "find your unknowns" loop
-  and `/human` code layer are now the chosen baseline (`RESEARCH.md`).
+  and `/human` code layer are now the chosen baseline ([`README.md`](README.md)).
 - Plain language to features: no action (Linear covers it).

@@ -10,7 +10,7 @@
 Session 4 research that led to dropping MAGI. Sources: about 30 AI Engineer talk transcripts
 (ai.engineer/data), 25 Latent Space posts and wiki pages, and Thariq Shihipar's talks, posts and
 podcasts. Evidence across the field is mostly vendor or lab anecdote; there are no controlled
-studies. Raw extracts with exact quotes: `research/` (see "Files" below).
+studies. Raw extracts with exact quotes: this folder (see "Files" below).
 
 ## Why MAGI was dropped
 
@@ -115,13 +115,13 @@ Timeline: Claude Code at Anthropic until autumn 2026. Billed "Independent" at AI
 
 ## Files
 
-- `research/thariq/`:
+- `thariq/`:
   - `talks-aie.json.txt`: four AIE talks, with techniques and quotes;
   - `blogs-podcast.json.txt`: the HTML post, the skills post and Latent Space "Next Era";
   - `blog-*.md`: the two posts in full;
   - `transcripts/`: Field Guide talk, panel, Sweet Side keynote, Latent Space Next Era,
     Revolution vs Renaissance (VTT, no speaker labels).
-- `research/field/`:
+- `field/`:
   - `latent-space-planning-review.json.txt`: wayfinder, skill engineering, reviews, Litt,
     Pocock, Horthy;
   - `latent-space-autonomy.json.txt`: harnesses, cloud agents, factories, 2025 to Jul 2026.
