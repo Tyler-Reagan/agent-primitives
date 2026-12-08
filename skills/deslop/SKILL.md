@@ -1,11 +1,9 @@
 ---
 name: deslop
-description: Removes AI-generated slop (restating comments, needless defensive code, type escapes, style drift) from a change, editing the files in place. Use when the user asks to deslop a diff, branch or path, or to remove AI slop before review or commit. Only when the user explicitly asks.
+description: Removes AI-generated slop (restating comments, needless defensive code, type escapes, style drift) from a change, editing the files in place. Use when the user asks to deslop a diff, branch or path or to remove AI slop, or in the Review phase (/review).
 license: MIT
-disable-model-invocation: true
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after OpenCode's rmslop command
-  opencode/autoinvoke: false
 ---
 
 # Deslop

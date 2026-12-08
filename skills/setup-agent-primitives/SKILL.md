@@ -20,7 +20,7 @@ so the rule is optional, and rerunning this skill replaces it.
 ## When to Use
 
 - The user asks to set up agent-primitives in this harness, reconfigure it, or check it.
-- Not for installing the skills themselves (that's `scripts/link.sh` or a plugin; see the README).
+- Not for installing the skills themselves (that's a plugin or `npx skills`; see the README's Quick Start).
 
 ## Process
 

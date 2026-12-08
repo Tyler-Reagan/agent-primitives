@@ -1,5 +1,0 @@
-description = "HTML report on a diff with a quiz you must pass before merging"
-
-prompt = """
-Invoke the `quiz` skill. The user's arguments: {{args}}
-"""

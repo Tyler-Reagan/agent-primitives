@@ -1,24 +1,23 @@
 ---
 name: quiz
-description: Checks that the user understands a change before they merge it, with an HTML report on the diff and a quiz they must pass. Use when the user asks to be quizzed on a diff, branch, commit range, PR or path before merging. Only when the user explicitly asks.
+description: Checks that the user understands a change before they merge it, with an HTML report on the diff and a quiz they must pass. Use when the user asks to be quizzed on a diff, branch, commit range, PR or path before merging, or in the Ship phase (/ship).
 license: MIT
-disable-model-invocation: true
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
-  opencode/autoinvoke: false
 ---
 
 # Quiz
 
-Thariq Shihipar's "quiz before merge" ("I only merge after I pass the quiz"), on its own. The
-user runs it when they want it, on any change, with or without a Pathfinder run. His prompt:
+Thariq Shihipar's "quiz before merge" ("I only merge after I pass the quiz"), on any change. His
+prompt:
 
 > I want to make sure I understand everything that happened in this change before I merge. Give
 > me an HTML report on the [X] diff — context, intuition, what was done — with a quiz at the
 > bottom that I must pass.
 
 The point is the user's understanding, not the code's quality: "the artifact won't let you feel
-done until you actually are". Never start it yourself or offer it.
+done until you actually are". Run it only when the user asks for it or runs `/ship`; never offer
+it otherwise.
 
 Capability names below (`ask-user`, `plan-dir`, `pages-dir`, `show-page`) mean what the
 agent-primitives rule says for this harness; without the rule, use the defaults in brackets.
