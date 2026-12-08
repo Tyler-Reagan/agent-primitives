@@ -1,5 +1,5 @@
 ---
-name: Pathfinder
+name: pathfinder
 description: Runs one task end to end on Thariq Shihipar's "find your unknowns" loop, in OpenCode. Load only when the user runs "@pathfinder <task>" or asks to resume a Pathfinder run.
 license: MIT
 metadata:
@@ -9,6 +9,8 @@ metadata:
 ---
 
 # Pathfinder (OpenCode)
+
+Legacy: harness-specific, to be decomposed into atomic skills (see README Roadmap)
 
 **OpenCode variant only.** You are in it if `execute` exists with `tools.opencode.*`, and the Plan
 agent writes only to `~/.opencode/plan/`. If those don't match, stop and name the right variant
@@ -63,10 +65,10 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 ## Before the run
 
 - **Prerequisites:** if one is missing, say so in one line with how to add it, then carry on. (a)
-  Plan agent edit rules for `opencode-pages/*` and `*/opencode-pages/*` in
-  `~/.config/opencode/opencode.json` (snippet in the repo README; `**/opencode-pages/**` never
-  matches relative workspace paths). (b) `opencode-pages/` in the global gitignore
-  (`git check-ignore -q opencode-pages/x`).
+  Plan agent edit rules for `agent-pages/*` and `*/agent-pages/*` in
+  `~/.config/opencode/opencode.json` (snippet in the repo README; `**/agent-pages/**` never
+  matches relative workspace paths). (b) `agent-pages/` in the global gitignore
+  (`git check-ignore -q agent-pages/x`).
 - **The plan file** is the run's state: `~/.opencode/plan/YYYY-MM-DD_HHMMSS-<slug>.md`, front
   matter `pathfinder: { status: on, task: "<task>" }`. The Plan agent can write only in
   `~/.opencode/plan/`, so the plan, mocks and notes all live there. The user loading Pathfinder
@@ -88,7 +90,7 @@ The user must always know whether Pathfinder is guiding them, where they are, an
 - **Read the territory with `explore` subagents** for anything wider than a few files: several
   in parallel, each with a full brief, returning facts with file:line. Your context stays for
   the user's decisions. Check facts live before you show them, including names the user drops.
-- **Pages are a tool, not a stage:** write HTML to `<workspace>/opencode-pages/` (create it if
+- **Pages are a tool, not a stage:** write HTML to `<workspace>/agent-pages/` (create it if
   missing; it is gitignored globally) when seeing beats reading: side-by-side options, rendered
   design, motion, interaction. For structure, flows and reports, Markdown with a Mermaid diagram or
   SVG in the file panel reads as well and costs a fraction; diagrams belong in the Markdown plan
@@ -96,8 +98,8 @@ The user must always know whether Pathfinder is guiding them, where they are, an
   page embeds its Route and decisions. The format
   rules and the example gallery are in `references/techniques.md` ("Making pages"). Show a page with
   `browser.tabs.open({ path })` in the desktop app; outside it (TUI/CLI, where `opencode.browser`
-  denies `browser *`), serve `opencode-pages/` locally (`python3 -m http.server 8765 --bind
-  127.0.0.1 --directory opencode-pages`) and open `http://127.0.0.1:8765/...` via the `browse` MCP
+  denies `browser *`), serve `agent-pages/` locally (`python3 -m http.server 8765 --bind
+  127.0.0.1 --directory agent-pages`) and open `http://127.0.0.1:8765/...` via the `browse` MCP
   (leave `OPENCODE_BROWSER_ALLOW_FILE_URLS` off), or give the absolute path once. The same local
   server lets Code Mode `fetch` workspace files when needed. The pane refuses files outside the
   workspace or inside hidden folders, which is why pages never go in `~/.opencode/plan/`. Verify a
@@ -113,7 +115,7 @@ The user must always know whether Pathfinder is guiding them, where they are, an
   Route first; then the Decisions table (#, decision, recommended, alternatives, why, settled by);
   then unknowns still to verify, steps (files, verification), and acceptance checks. Every
   decision has a default that stands. Once a plan has roughly three or more decisions, a
-  decisions-first page in `opencode-pages/` is worth making; below that the Markdown plan alone.
+  decisions-first page in `agent-pages/` is worth making; below that the Markdown plan alone.
 - **Mention `/btw`** once if the user starts asking side questions: it answers from the session's
   context without adding to it.
 - **End of map-making:** the plan is done and the user switches to Build. Don't build in Plan, and
@@ -167,12 +169,10 @@ Each offered in one line and skipped unless taken up: buy-in doc, ELI5 (prompts 
 ## Rules
 
 - When asked how a step maps to Thariq's method, give Thariq's prompt and quote first
-  (`~/src/github.com/opencode-components/research/`), then say which part is your inference.
+  (`~/Projects/agent-primitives/research/`), then say which part is your inference.
 - When asked what enforces a step, say plainly whether it's the harness (Plan agent permissions,
   fresh subagent context, `question`), a native command the user runs (`/goal`, `/diff`,
   `/review`), this repo's own command (`/deslop`), or this text only.
-- When the run ends, offer in one line to add a note to `~/src/github.com/opencode-components/NOTES.md`
-  (what worked, what rubbed). Write it only on a yes, in that file's format.
 
 ## Gotchas
 
@@ -183,7 +183,7 @@ Each offered in one line and skipped unless taken up: buy-in doc, ELI5 (prompts 
 - `general` can't start subagents of its own, so a builder can't fan out further. Split the work
   in the plan instead.
 - `~/.opencode/plan/` is outside the repo and hidden, so the browser pane can never open a page
-  from there. Builders read the plan by absolute path; pages go in `opencode-pages/`, which the
+  from there. Builders read the plan by absolute path; pages go in `agent-pages/`, which the
   Plan agent needs an edit rule for. To keep a plan with the project, copy it in when the run ends
   (ask first in a work repo).
 - Don't count on `todowrite` or session search: the first is experimental and off by default, the

@@ -79,7 +79,7 @@ Install: add this repo's `skills` folder to the `skills` list in your OpenCode c
 
 ## Known gaps
 
-- Pages live in `<workspace>/opencode-pages/` because the desktop browser pane refuses files
+- Pages live in `<workspace>/agent-pages/` because the desktop browser pane refuses files
   outside the workspace or inside hidden folders; `~/.opencode/plan/` is both. The Plan agent
   needs an edit rule for the folder (see the [repo README](../../README.md#install)).
 - The Markdown plan can't be previewed in the browser pane; a decisions-first page embeds its Route

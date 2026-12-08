@@ -95,3 +95,13 @@ same script as its builder (it falls back to the `subagent` tool without it):
 Optional reference for page-making: `git clone https://github.com/ThariqS/html-effectiveness
 ~/Projects/reference-repos/html-effectiveness`. Both skills point at it, and read it only when they
 are about to write a page.
+
+## Antigravity (`agy`) facts kept from `agy/README.md`
+
+- `agy` CLI and the Antigravity App both read global skills from `~/.gemini/config/skills/`; every
+  skill there is also a `/<name>` slash command (standalone command files aren't used).
+- After linking or updating, run `/skills reload` in an `agy` session, or start a new one.
+- Instead of symlinks, a folder can be registered in `~/.gemini/config/skills.json`:
+  `{ "entries": [ { "path": "<folder>" } ] }`.
+- The legacy Antigravity Pathfinder keeps plans in `~/.gemini/pathfinder/plans/`; it's outside the
+  workspace, so `auto` mode may prompt on the first write unless `/permissions` allows it.
