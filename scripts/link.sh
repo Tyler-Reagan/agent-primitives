@@ -12,7 +12,6 @@ git pulls are live. Targets combine; the default is --agents.
 
   --agents      skills/*                -> $AGENTS_DIR
   --claude      skills/*                -> $CLAUDE_SKILLS
-                .claude/commands/*      -> $CLAUDE_COMMANDS
   --opencode    .opencode/commands/*    -> $OPENCODE_COMMANDS
                 legacy/opencode/*       -> $OPENCODE_SKILLS
   --agy         skills/*, legacy/antigravity/* -> $AGY_DIR
@@ -27,7 +26,7 @@ With no names on a terminal, walks you through picking items.
   -f, --force   if something else already has an item's name, back it up and replace it
   -h, --help    show this help
 
-Folders can be overridden with AGENTS_SKILLS_DIR, CLAUDE_SKILLS_DIR, CLAUDE_COMMANDS_DIR,
+Folders can be overridden with AGENTS_SKILLS_DIR, CLAUDE_SKILLS_DIR,
 OPENCODE_COMMANDS_DIR, OPENCODE_SKILLS_DIR and AGY_SKILLS_DIR.
 EOF
 }

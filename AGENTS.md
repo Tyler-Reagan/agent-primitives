@@ -11,8 +11,8 @@ defined there and not repeated here.
 ## Invariants
 
 - `bash scripts/validate.sh` passes before every commit.
-- Each wrapped skill has a wrapper in all three adapter folders: `.claude/commands/`,
-  `.opencode/commands/`, `.gemini/commands/`.
+- Each wrapped skill has a wrapper in both `.opencode/commands/` and `.gemini/commands/`, and none
+  in `.claude/commands/` (Claude Code runs the skill instead).
 - The README's lifecycle index lists every skill in `skills/` and `legacy/`.
 - Every manifest carries the same `version`.
 - Skill text names capabilities (`ask-user`, `pages-dir`, …), not harness tools.
@@ -27,7 +27,7 @@ skills/<name>/                     portable skills (flat; name = folder)
     references/harnesses.md        capability × harness table, detection, rule locations
     references/rule-template.md    the rule text
 legacy/<harness>/<name>/           harness-bound skills (pathfinder), outside the portable set
-.claude/commands/ .opencode/commands/ .gemini/commands/   thin /name wrappers
+.opencode/commands/ .gemini/commands/   thin /name wrappers (not Claude: skills are /name there)
 .opencode/skills -> ../skills      OpenCode project discovery
 .claude-plugin/ .codex-plugin/ .cursor-plugin/ .agents/plugins/ plugin.json   install manifests
 scripts/link.sh unlink.sh lib/common.sh   owner install: symlinks into each harness

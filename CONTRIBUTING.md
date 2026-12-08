@@ -104,17 +104,18 @@ appear only in:
 
 ## Wrappers
 
-Every skill that opts out (above) gets a thin command wrapper in all three adapter folders, so
-`/name` works everywhere:
+Every skill that opts out (above) gets a thin same-name command wrapper, but only where the harness
+doesn't already make a skill `/name`:
 
 | File | Shape |
 |---|---|
-| `.claude/commands/<name>.md` | front matter `description` and `disable-model-invocation: true`; body "Invoke the `<name>` skill …" with `$ARGUMENTS` |
-| `.opencode/commands/<name>.md` | front matter `description`; same body |
-| `.gemini/commands/<name>.toml` | `description = "…"`, `prompt = """…"""` with `{{args}}` |
+| `.opencode/commands/<name>.md` | front matter `description`; body "Invoke the `<name>` skill …" with `$ARGUMENTS` (OpenCode loads skills through `@`, not `/name`) |
+| `.gemini/commands/<name>.toml` | `description = "…"`, `prompt = """…"""` with `{{args}}` (Gemini CLI; kept until probed) |
 
-Keep them in parity: add, rename or remove all three together. A wrapper only points at the
-skill; the behaviour lives in `SKILL.md`.
+No `.claude/commands/` wrapper: Claude Code runs a skill over a same-name command file, so it
+would never run (`scripts/validate.sh` rejects one). Keep the two in parity. A wrapper only points
+at the skill; the behaviour lives in `SKILL.md`. Commands with their own name that compose several
+skills, as Addy's lifecycle commands do (`/ship`, `/build`), are a separate pattern, not yet used here.
 
 ## Versions
 

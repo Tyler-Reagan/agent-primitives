@@ -11,7 +11,7 @@ fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
 TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md plugin.json .gitignore .gitattributes "
-ADAPTERS=".claude/commands:md .opencode/commands:md .gemini/commands:toml"
+ADAPTERS=".opencode/commands:md .gemini/commands:toml"
 # Harness tool names and old paths that skill text must not name (see CONTRIBUTING.md).
 TOOL_PATTERN='tools\.opencode|AskUserQuestion|AskQuestion|ask_question|invoke_subagent|browser\.tabs|subagent_type|~/\.opencode/plan|~/\.claude/plans|opencode-page[s]'
 OLD_PATH_PATTERN='src/github\.com|opencode-page[s]'
@@ -107,16 +107,20 @@ done
 for n in $wrapped; do
   for a in $ADAPTERS; do
     d=${a%%:*} ext=${a##*:}
-    [ -f "$d/$n.$ext" ] || fail "wrapper $d/$n.$ext is missing (every wrapped skill needs all three)"
+    [ -f "$d/$n.$ext" ] || fail "wrapper $d/$n.$ext is missing (every wrapped skill needs both)"
   done
 done
+for f in .opencode/commands/*.md; do
+  [ -f "$f" ] || continue
+  n=${f##*/}; n=${n%.md}
+  front_matter "$f" | grep -q $'^description\t.' || fail "$f: missing description"
+  [ -f "$REPO_DIR/skills/$n/SKILL.md" ] || fail "$f: no skill named '$n' in skills/"
+done
+# Claude Code runs a skill over a same-name .claude/commands file, so such a wrapper never runs.
 for f in .claude/commands/*.md; do
   [ -f "$f" ] || continue
   n=${f##*/}; n=${n%.md}
-  fm=$(front_matter "$f")
-  printf '%s\n' "$fm" | grep -q $'^description\t.' || fail "$f: missing description"
-  printf '%s\n' "$fm" | grep -Eq $'^disable-model-invocation\ttrue[ \t]*$' || fail "$f: missing disable-model-invocation: true"
-  [ -f "$REPO_DIR/skills/$n/SKILL.md" ] || fail "$f: no skill named '$n' in skills/"
+  [ -d "$REPO_DIR/skills/$n" ] && fail "$f: shadowed by skills/$n in Claude Code; remove it"
 done
 
 # --- Manifests ------------------------------------------------------------------------------

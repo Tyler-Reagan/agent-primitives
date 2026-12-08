@@ -5,7 +5,6 @@ CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
 
 AGENTS_DIR=${AGENTS_SKILLS_DIR:-$HOME/.agents/skills}
 CLAUDE_SKILLS=${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}
-CLAUDE_COMMANDS=${CLAUDE_COMMANDS_DIR:-$HOME/.claude/commands}
 OPENCODE_COMMANDS=${OPENCODE_COMMANDS_DIR:-$CONFIG_HOME/opencode/commands}
 OPENCODE_SKILLS=${OPENCODE_SKILLS_DIR:-$CONFIG_HOME/opencode/skills}
 # Both Antigravity CLI (agy) and Antigravity App read global skills from here.
@@ -26,7 +25,7 @@ target_label() {
 # A target with nothing to link says why.
 target_note() {
   case $1 in
-    cursor) echo "nothing to link: Cursor reads skills from ~/.agents/skills (use --agents), and whether ~/.cursor/commands takes the .claude/commands format is unverified" ;;
+    cursor) echo "nothing to link: Cursor reads skills from ~/.agents/skills (use --agents), and skills act as /name there" ;;
   esac
 }
 
@@ -35,8 +34,7 @@ target_groups() {
   G_KIND=() G_SRC=() G_DEST=()
   case $1 in
     agents)   _group skill "$REPO_DIR/skills" "$AGENTS_DIR" ;;
-    claude)   _group skill "$REPO_DIR/skills" "$CLAUDE_SKILLS"
-              _group command "$REPO_DIR/.claude/commands" "$CLAUDE_COMMANDS" ;;
+    claude)   _group skill "$REPO_DIR/skills" "$CLAUDE_SKILLS" ;;
     opencode) _group command "$REPO_DIR/.opencode/commands" "$OPENCODE_COMMANDS"
               _group skill "$REPO_DIR/legacy/opencode" "$OPENCODE_SKILLS" ;;
     agy)      _group skill "$REPO_DIR/skills" "$AGY_DIR"

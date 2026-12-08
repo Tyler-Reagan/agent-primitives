@@ -36,7 +36,7 @@ Legacy, harness-bound, not in the portable set: `pathfinder` (see [Legacy](#lega
 |---|---|---|---|---|---|
 | Skills from `~/.agents/skills` | P | — (`~/.claude/skills`) | — (`~/.gemini/config/skills`), D | D | D |
 | Only when asked | P `opencode/autoinvoke: false` | D `disable-model-invocation` | P description sentence | D description sentence | D `disable-model-invocation` |
-| `/name` | P `.opencode/commands` | D `.claude/commands` | P skills are `/name` | D `@name` | D skills are `/name` |
+| `/name` | P `.opencode/commands` | D skills are `/name` | P skills are `/name` | D `@name` | D skills are `/name` |
 | Setup rule | D own file + `instructions` | D `~/.claude/rules/` | D block in `~/.gemini/GEMINI.md` | D block in `~/.codex/AGENTS.md` | U `~/.cursor/rules/*.mdc`, or paste into Settings |
 | Link target | `--agents`, `--opencode` | `--claude` | `--agy` | `--agents` | `--agents` |
 
@@ -57,7 +57,7 @@ and a plugin cache goes stale without telling you.
 | Target | Links |
 |---|---|
 | `--agents` (default) | `skills/*` → `~/.agents/skills` (Codex, Cursor, OpenCode) |
-| `--claude` | `skills/*` → `~/.claude/skills`, `.claude/commands/*` → `~/.claude/commands` |
+| `--claude` | `skills/*` → `~/.claude/skills` (each skill is `/name`) |
 | `--opencode` | `.opencode/commands/*` → `~/.config/opencode/commands`, `legacy/opencode/*` → `~/.config/opencode/skills` |
 | `--agy` | `skills/*`, `legacy/antigravity/*` → `~/.gemini/config/skills` |
 | `--cursor` | nothing yet: Cursor reads `~/.agents/skills`, and the `~/.cursor/commands` format is unverified |
