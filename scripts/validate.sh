@@ -11,6 +11,8 @@ fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
 PHASE_COMMANDS="spec plan build test review ship"
+# Backticked names in a command that are capabilities, not skills.
+CAPABILITIES=" ask-user explore-readonly fresh-builder plan-mode plan-dir pages-dir show-page review goal-loop session-title "
 TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md plugin.json .gitignore .gitattributes "
 ADAPTERS=".opencode/commands:md .gemini/commands:toml"
 # Harness tool names and old paths that skill text must not name (see CONTRIBUTING.md).
@@ -109,18 +111,65 @@ for n in $wrapped; do
     [ -f "$d/$n.$ext" ] || fail "wrapper $d/$n.$ext is missing (every wrapped skill needs both)"
   done
 done
-for f in .opencode/commands/*.md; do
-  [ -f "$f" ] || continue
-  n=${f##*/}; n=${n%.md}
-  front_matter "$f" | grep -q $'^description\t.' || fail "$f: missing description"
-  case " $PHASE_COMMANDS " in *" $n "*) continue ;; esac
-  [ -f "$REPO_DIR/skills/$n/SKILL.md" ] || fail "$f: no skill named '$n' in skills/"
+for a in $ADAPTERS; do
+  d=${a%%:*} ext=${a##*:}
+  for f in "$d"/*."$ext"; do
+    [ -f "$f" ] || continue
+    n=${f##*/}; n=${n%.$ext}
+    if [ "$ext" = md ]; then
+      front_matter "$f" | grep -q $'^description\t.' || fail "$f: missing description"
+    else
+      grep -q '^description = "' "$f" || fail "$f: missing description"
+    fi
+    case " $PHASE_COMMANDS " in *" $n "*) continue ;; esac
+    [ -f "$REPO_DIR/skills/$n/SKILL.md" ] || fail "$f: neither a phase command ($PHASE_COMMANDS) nor a wrapper of a skill in skills/"
+  done
 done
 # Claude Code runs a skill over a same-name .claude/commands file, so such a wrapper never runs.
 for f in .claude/commands/*.md; do
   [ -f "$f" ] || continue
   n=${f##*/}; n=${n%.md}
   [ -d "$REPO_DIR/skills/$n" ] && fail "$f: shadowed by skills/$n in Claude Code; remove it"
+  fm=$(front_matter "$f")
+  printf '%s\n' "$fm" | grep -q $'^description\t.' || fail "$f: missing description"
+  printf '%s\n' "$fm" | grep -Eq $'^disable-model-invocation\ttrue[ \t]*$' ||
+    fail "$f: missing disable-model-invocation: true (commands carry the opt-out)"
+done
+
+# Phase commands: in all three adapters, composing skills that exist and that the model can load.
+for n in $PHASE_COMMANDS; do
+  for f in .claude/commands/$n.md .opencode/commands/$n.md .gemini/commands/$n.toml; do
+    [ -f "$f" ] || { fail "phase command $f is missing (each phase command needs .claude, .opencode and .gemini)"; continue; }
+    n_named=0
+    for s in $(grep -oE '`[a-z0-9]+(-[a-z0-9]+)*`' "$f" | tr -d '`' | sort -u); do
+      case $CAPABILITIES in *" $s "*) continue ;; esac
+      n_named=$((n_named + 1))
+      if [ ! -f "$REPO_DIR/skills/$s/SKILL.md" ]; then
+        fail "$f: invokes skill '$s', which isn't in skills/"
+      elif front_matter "$REPO_DIR/skills/$s/SKILL.md" | grep -q $'^disable-model-invocation\t'; then
+        fail "$f: invokes skill '$s', which has disable-model-invocation (Claude Code can't load it from a command)"
+      fi
+    done
+    [ $n_named -gt 0 ] || fail "$f: invokes no skill"
+  done
+done
+
+# Claude Code reserves /ship and replaces /verify and /simplify; a phase command name would collide.
+for dir in "$SKILLS_DIR"/*/; do
+  [ -d "$dir" ] || continue
+  n=${dir%/}; n=${n##*/}
+  case " ship verify simplify $PHASE_COMMANDS " in
+    *" $n "*) fail "skills/$n: the name collides with a reserved or phase command (ship verify simplify $PHASE_COMMANDS); rename it" ;;
+  esac
+done
+
+for dir in "$SKILLS_DIR"/*/; do
+  [ -d "$dir" ] || continue
+  n=${dir%/}; n=${n##*/}
+  grep -qF "\`$n\`" README.md || fail "README.md doesn't list skill '$n' (as \`$n\`)"
+done
+for n in $PHASE_COMMANDS; do
+  grep -qF "\`/$n" README.md || fail "README.md doesn't list phase command /$n (as \`/$n …\`)"
 done
 
 versions=""
@@ -167,4 +216,4 @@ if [ $ERRORS -gt 0 ]; then
   printf '%d problem(s).\n' "$ERRORS" >&2
   exit 1
 fi
-printf 'ok: %d skills, wrappers, manifests, paths, top level\n' "$n_skills"
+printf 'ok: %d skills, phase commands, wrappers, README, manifests, paths, top level\n' "$n_skills"

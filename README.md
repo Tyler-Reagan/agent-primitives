@@ -16,10 +16,12 @@ write a skill: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Phase | Skill | What | Wrapper |
 |---|---|---|---|
-| Define | — | | |
-| Plan | — | | |
-| Build | — | | |
-| Verify | — | | |
+| Define | [`find-unknowns`](skills/find-unknowns/SKILL.md), [`interview-me`](skills/interview-me/SKILL.md) | Finds the task's unknowns; settles its decisions with you | `/spec <task>` |
+| Plan | [`write-plan`](skills/write-plan/SKILL.md), [`make-pages`](skills/make-pages/SKILL.md) | Writes the plan file; pages when seeing beats reading | `/plan [plan path]` |
+| Build | [`build-from-plan`](skills/build-from-plan/SKILL.md) | A fresh builder builds the plan alone | `/build [plan path]` |
+| Verify | [`run-checks`](skills/run-checks/SKILL.md) | Runs the acceptance and project checks yourself | `/test [plan path]` |
+| Review | [`review-against-plan`](skills/review-against-plan/SKILL.md) | An independent review against the plan and notes | `/review [target]` |
+| Ship | [`buy-in-doc`](skills/buy-in-doc/SKILL.md), [`eli5`](skills/eli5/SKILL.md) | A shareable buy-in doc; a plain explanation page | `/ship [target]` |
 | Review | [`deslop`](skills/deslop/SKILL.md) | Removes AI slop from a change (default: the branch since its merge-base, plus uncommitted changes), editing in place | `/deslop [target]` |
 | Ship | [`quiz`](skills/quiz/SKILL.md) | An HTML report on a diff with a quiz you must pass before merging | `/quiz [target]` |
 | Meta | [`setup-agent-primitives`](skills/setup-agent-primitives/SKILL.md) | Writes or checks the capability rule for the current harness | `/setup-agent-primitives` |
