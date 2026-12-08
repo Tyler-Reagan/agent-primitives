@@ -1,0 +1,25 @@
+{
+  "name": "agent-primitives",
+  "version": "0.1.0",
+  "description": "Tyler Reagan's development-workflow skills, written once for OpenCode, Claude Code, Antigravity, Codex and Cursor.",
+  "author": {
+    "name": "Tyler Reagan",
+    "url": "https://github.com/Tyler-Reagan"
+  },
+  "homepage": "https://github.com/Tyler-Reagan/agent-primitives",
+  "repository": "https://github.com/Tyler-Reagan/agent-primitives",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "agent-primitives",
+    "shortDescription": "Development-workflow skills: deslop a diff, quiz before merge, per-harness setup.",
+    "longDescription": "Tyler Reagan's development-workflow skills, written once for OpenCode, Claude Code, Antigravity, Codex and Cursor.",
+    "developerName": "Tyler Reagan",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ]
+  }
+}
