@@ -13,9 +13,7 @@ metadata:
 Pages are a tool, not a phase: make one when the user decides better by seeing than by reading.
 Pick the cheapest format that shows it.
 
-Pages go in `<workspace>/agent-pages/`, not in a hidden folder or outside the workspace: some
-harnesses' browsers refuse those. If plan mode blocks writing there, write to the plan folder it
-names, or put the content in chat.
+Pages go in `<workspace>/agent-pages/` (gitignored globally).
 
 ## When to Use
 
@@ -37,7 +35,7 @@ names, or put the content in chat.
 3. **Pick a technique** when one fits (Thariq Shihipar's prompts):
    - *Divergent directions*, no clear picture of the result: "Make me one HTML page with 4 wildly
      different design directions so I can react to them." Vary what each leads with, not only
-     how it looks. Ask for the pick next turn (your question tool if you have one, else a plain question).
+     how it looks. Ask for the pick next turn.
    - *Mock before you wire*, UI work: "Before wiring anything up, make a single HTML file mocking
      [X] with fake data. I want to react to the layout before you touch the real app." One
      standalone file, no build step.
@@ -47,12 +45,9 @@ names, or put the content in chat.
    `unknowns/index.html` and one or two pages of the matching kind. Copy their structure, not
    their look.
 5. **Write** to `<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-<slug>.html` (or `.md`; create the
-   folder if missing). A page can't link to the plan file (it may sit outside the
-   workspace), so embed what it needs, such as the Route and the decisions.
-6. **Verify it renders** (open it, or fetch it and check for errors), then show it with your
-   harness's tool for showing files. With none, serve the folder locally
-   (`python3 -m http.server 8765 --bind 127.0.0.1 --directory agent-pages`) and open it in a
-   browser tool if you have one, else give the absolute path once.
+   folder if missing). Embed key context (such as the Route and decisions) so the page stands on
+   its own.
+6. **Verify it renders** without errors, then show the page or share its path.
 7. **End the turn on the page.** Ask for the reaction next turn.
 
 ## Common Rationalizations

@@ -1,0 +1,23 @@
+# Addy Osmani — `agent-skills`
+
+Source: [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (MIT) and [skills.addy.ie/lifecycle](https://skills.addy.ie/lifecycle).
+
+## What `agent-primitives` adopts
+
+- **Six-phase lifecycle:** Define (`/spec`), Plan (`/plan`), Build (`/build`), Verify (`/test`), Review (`/review`), Ship (`/ship`). One command per phase, each composing that phase's skills.
+- **Flat skill directory:** `skills/<name>/SKILL.md` with optional `references/` and `scripts/` subdirectories, one level deep. Every harness discovers flat folders.
+- **Skill anatomy:** Front matter restricted to [Agent Skills spec](https://agentskills.io) keys (`name`, `description` with third-person summary + `"Use when …"` triggers, never summarizing workflow steps). Recommended sections: Overview, When to Use, Process, Common Rationalizations, Red Flags, Verification.
+- **Writing discipline:**
+  - If removing a line does not change agent behavior, remove it.
+  - Describe the capability, not the mechanism.
+  - Verification requires concrete evidence (command output, rendered page), not assertions.
+- **Multi-harness distribution:** Single shared `skills/` core paired with native plugin manifests (`.claude-plugin/`, `.antigravity-plugin/`, `.cursor-plugin/`, `plugin.json`) and universal `npx skills add` support.
+- **User-facing `docs/` layout:** `docs/getting-started.md` plus dedicated `<harness>-setup.md` guides for each supported harness.
+
+## Where `agent-primitives` diverges
+
+- **Build only the gap:** `agent-skills` ships a broad production engineering catalog (26+ skills, specialist personas, domain checklists). `agent-primitives` builds only what harnesses do not already ship natively.
+- **Attended personal workflow:** Skills center on keeping one developer in the loop on decisions and understanding (Thariq's loop), rather than team-wide process enforcement or autonomous `/build auto` runs.
+- **No specialist personas or pack-level checklists:** Review and verification stay inside the core skills (`deslop`, `review-against-plan`, `run-checks`) without separate `agents/` or `references/` packs.
+- **Single source of truth for phase commands:** Commands live once in `commands-source/<phase>.toml`; `scripts/sync-commands.sh` generates every harness wrapper and the README lifecycle index.
+- **No Gemini CLI support:** Antigravity replaces Gemini CLI.

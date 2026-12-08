@@ -1,0 +1,66 @@
+# Getting Started
+
+`agent-primitives` provides development-workflow skills and lifecycle phase commands for Claude Code, OpenCode, Cursor, and Antigravity (desktop app and CLI). Every skill works on its own, or as part of the six-phase lifecycle.
+
+## The lifecycle
+
+```text
+  DEFINE      PLAN       BUILD       VERIFY     REVIEW       SHIP
+  /spec   →   /plan   →  /build   →  /test   →  /review   →  /ship
+```
+
+Each phase command invokes the skills for that phase:
+
+1. **`/spec <task>`** — Find unknown unknowns and settle key design decisions in plan mode (`find-unknowns`, `interview-me`).
+2. **`/plan [plan path]`** — Write a plan file with the route, steps, and acceptance checks for a fresh builder (`write-plan`, `make-pages`).
+3. **`/build [plan path]`** — Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
+4. **`/test [plan path]`** — Run the plan's acceptance checks and the project's test suite (`run-checks`).
+5. **`/review [target]`** — Remove AI code slop, then run an independent review against the plan and build notes (`deslop`, `review-against-plan`).
+6. **`/ship [target]`** — Check understanding with a quiz, then offer a buy-in doc and an ELI5 (`quiz`, `buy-in-doc`, `eli5`).
+
+Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globally), or at a path you pass explicitly.
+
+## Choose one install route per harness
+
+Do not combine `npx skills add` and a native plugin in the same harness. Several harnesses read shared directories (`~/.agents/skills`, `~/.claude/skills`), so two routes cause duplicate skills.
+
+- **Universal (skills only):**
+
+  ```sh
+  npx skills add Tyler-Reagan/agent-primitives            # all skills
+  npx skills add Tyler-Reagan/agent-primitives --list     # browse first
+  npx skills add Tyler-Reagan/agent-primitives --skill deslop
+  ```
+
+- **Per-harness setup (native plugins and phase commands):**
+  - [Claude Code](claude-code-setup.md)
+  - [OpenCode](opencode-setup.md)
+  - [Cursor](cursor-setup.md)
+  - [Antigravity](antigravity-setup.md)
+
+Do not copy this repository's `AGENTS.md` or `CLAUDE.md` into your own projects. Those files apply only to contributors working on `agent-primitives`.
+
+## One-time settings
+
+1. Ignore `agent-pages/` in your global Git ignore file so generated HTML pages are never committed:
+
+   ```sh
+   echo 'agent-pages/' >> ~/.config/git/ignore
+   ```
+
+2. Optional: clone the HTML reference gallery used by `make-pages` and `quiz`:
+
+   ```sh
+   git clone https://github.com/ThariqS/html-effectiveness ~/Projects/reference-repos/html-effectiveness
+   ```
+
+3. If you use OpenCode, add the Plan-agent edit permissions described in [OpenCode Setup](opencode-setup.md#plan-agent-permissions).
+
+## Verify your install
+
+Run `check-install` in any harness after installing, updating a harness, or moving a local clone:
+
+- **Claude Code / Antigravity:** `/agent-primitives:check-install`
+- **OpenCode / Cursor:** `/check-install`
+
+`check-install` is read-only. It scans shared skill folders for duplicate installs, broken symlinks, and retired skill names, and checks that `agent-pages/` is ignored by Git.

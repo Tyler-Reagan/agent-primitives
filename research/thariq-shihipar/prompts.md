@@ -1,10 +1,8 @@
-# Thariq's prompts (exact quotes)
+# Thariq Shihipar — Verbatim Prompt Catalog
 
-Source: `https://github.com/ThariqS/html-effectiveness` (fetched 2026-11-29, "not maintained").
-Raw URL base: `https://raw.githubusercontent.com/ThariqS/html-effectiveness/main/`. Each page shows its
-prompt in a "The prompt" card. Quotes are verbatim; surrounding curly quotes on some pages dropped.
+Source: [ThariqS/html-effectiveness](https://github.com/ThariqS/html-effectiveness) (`https://raw.githubusercontent.com/ThariqS/html-effectiveness/main/`). Each page includes its prompt in a "The prompt" card.
 
-## `unknowns/` (the loop)
+## `unknowns/` (the core loop)
 
 | Stage | Technique | Page | Prompt |
 |---|---|---|---|
@@ -20,11 +18,13 @@ prompt in a "The prompt" card. Quotes are verbatim; surrounding curly quotes on 
 | After | Buy-in doc | `unknowns/10-pitch-doc.html` | Package the prototype, the spec, and the implementation notes into a single doc I can drop in Slack to get buy-in on shipping annotation export. Lead with the demo. |
 | After | Quiz before merge | `unknowns/11-change-quiz.html` | I want to make sure I understand everything that happened in this change before I merge. Give me an HTML report on the export-feature diff — context, intuition, what was done — with a quiz at the bottom that I must pass. |
 
-Page framing: 02 says "ask Claude to teach you the domain's vocabulary — so your next prompt uses the
-words a professional would"; 06 says "one question at a time, ordered by how much each answer would
-change the architecture"; 11 says "the artifact won't let you feel done until you actually are".
+Key framing notes from the gallery:
 
-## Top-level demos (plain prompts, same format)
+- `02`: Ask the model to teach the domain's vocabulary so your next prompt uses precise terms.
+- `06`: Ask one question at a time, ordered by how much each answer changes the architecture.
+- `11`: The quiz artifact keeps you from feeling done until you can explain the change.
+
+## Top-level demos
 
 | Use | Page | Prompt |
 |---|---|---|
@@ -32,6 +32,3 @@ change the architecture"; 11 says "the artifact won't let you feel done until yo
 | Explore visuals | `02-exploration-visual-designs.html` | Explore four visual directions for our empty-state component. Render each live so we can compare tone, density, and how well they hold up on light and dark surfaces. |
 | Plan for handoff | `16-implementation-plan.html` | Create a thorough implementation plan for adding threaded comments to task cards. Include mockups, the data flow from client to persistence, the key code I'll need to write, and a risk table. Make it easy to skim on a phone — I'm going to pass this to the implementer as-is. |
 | PR write-up | `17-pr-writeup.html` | Write up PR #312 for my reviewers. Explain the motivation, walk them through the change file by file with the why for each, show before/after behavior, and tell them exactly where to focus. They haven't touched the notification code in six months. |
-
-Pages 03, 04, 05, 06–15, 18–19 have no prompt card in the markup (03 code review PR and 04 code
-understanding are rendered examples only); 20 is an editor tool, not a prompt.

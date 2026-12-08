@@ -1,7 +1,7 @@
 {
   "name": "agent-primitives",
   "version": "0.1.0",
-  "description": "Tyler Reagan's development-workflow skills and lifecycle phase commands (/spec /plan /build /test /review /ship), written once for OpenCode, Claude Code, Antigravity, Codex and Cursor.",
+  "description": "Tyler Reagan's development-workflow skills and lifecycle phase commands (/spec /plan /build /test /review /ship), written once for Claude Code, OpenCode, Cursor, and Antigravity.",
   "author": {
     "name": "Tyler Reagan"
   },

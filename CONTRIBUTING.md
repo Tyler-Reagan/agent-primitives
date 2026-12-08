@@ -7,18 +7,15 @@ How to write and change a skill here. Adapted from Addy Osmani's
 ## Build only the gap
 
 Every harness already ships some of what a dev-workflow skill could do: plan modes, review
-commands, goal loops, question forms. Before adding a skill or a step, check it against the
-built-ins of each harness in [`research/harness-capabilities-2026-12-07.md`](research/harness-capabilities-2026-12-07.md)
-and build only what none of them already does. When a harness does have the feature, the skill says what it needs and the agent uses its own
-tool for it (see "Intents, not tools").
+commands, question forms, subagents. Before adding a skill or a step, verify that harnesses do not
+already provide it natively. State what the workflow needs in plain language and let the agent use
+its own tools (see "Goals, not tools").
 
 ## Layout
 
 ```
 skills/<name>/SKILL.md            required; the folder name is the skill name
 skills/<name>/references/*.md     optional; read only when the workflow reaches them
-skills/<name>/references/harness/<harness>.md   optional; harness-specific notes
-legacy/<harness>/<name>/          harness-bound skills outside the portable set
 ```
 
 Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phase
@@ -45,8 +42,8 @@ so a skill a command invokes must stay model-invocable: in Claude Code an opted-
 context and a command can't load it. A skill that no command invokes, with side effects or a flow
 the user should start themselves, may carry a top-level
 `disable-model-invocation: true`. It must then also carry `metadata.opencode/autoinvoke: false`,
-and its description must end with "Only when the user explicitly asks." (Antigravity and Codex
-have no flag that reads it, so the sentence does the job there.) One skill opts out:
+and its description must end with "Only when the user explicitly asks." (Antigravity has no flag
+that reads it, so the sentence does the job there.) One skill opts out:
 `check-install`.
 
 ```yaml
@@ -76,34 +73,19 @@ A recommended flow, not a template. Equivalent headings are fine:
 Two rules from Addy that apply everywhere: **if removing a line wouldn't change the agent's
 behaviour, remove it**, and **describe the capability, not the mechanism**.
 
-## Intents, not tools
+## Goals, not tools
 
-Skill text says what it needs in plain words and what to do without it. It never names a
-harness's tool or a capability label. The wording, the same in every skill:
+Skill text states what the step needs in plain English ("ask the user", "delegate parallel
+read-only searches", "start a builder in a fresh context", "show the page or share its path"). It
+never names harness-specific tools, env vars, or harness-specific workarounds, and skills have no
+`references/harness/` folder. Plans and generated pages live in `<workspace>/agent-pages/`
+(gitignored globally) or at a path the user gives.
 
-| Need | Write | Fallback |
-|---|---|---|
-| Ask the user | "ask the user (your question tool if you have one, else a plain question)" | A plain question in chat |
-| Read-only exploring | "a read-only subagent" | Read the files yourself |
-| Fresh builder | "a subagent given only the plan path" (add: say "fresh context" if subagents inherit the conversation) | Do the work in this session, from the plan file alone |
-| Plan mode | "don't edit code until the user says go (use your harness's plan mode if it has one)" | The same sentence |
-| Plan folder | "where your harness's plan mode says plans go, else `<workspace>/agent-pages/`" | `<workspace>/agent-pages/` |
-| Pages | `<workspace>/agent-pages/` | None needed |
-| Show a file | "with your harness's tool for showing files" | Give the absolute path once |
-| Review | "a fresh read-only subagent on the diff", never a `/review` command (this repo's can replace the built-in) | A self-review against the plan |
-| Goal loop | "if your harness has a goal loop" | Name the acceptance checks |
+Harness tool names may appear only in the adapter folders (`.claude/`, `.opencode/`,
+`.antigravity/`, and the plugin manifests) and `skills/check-install/scripts/`.
 
-At most one caveat sentence per intent, and only if it holds in every harness. A skill has no
-`references/harness/` folder: harness mechanics go in `research/`.
-
-Harness tool names may appear only in:
-
-- the adapter folders (`.claude/`, `.opencode/`, `.antigravity/`, the plugin manifests);
-- `legacy/`;
-- `skills/check-install/references/` and `skills/check-install/scripts/` (harness folders and file names).
-
-`scripts/validate.sh` greps `skills/` for the common tool names, for the old capability labels,
-and for `references/harness/`.
+`scripts/validate.sh` greps `skills/` for common harness tool names and rejects
+`references/harness/`.
 
 ## Wrappers
 
@@ -127,7 +109,7 @@ the README index lists which.
 
 Each command is written once, in `commands-source/<phase>.toml`; each harness gets its native
 form, generated. Only native, current install routes get one: Gemini CLI is replaced by
-Antigravity, and Codex plugins carry skills only. The folder isn't named `commands/` because
+Antigravity. The folder isn't named `commands/` because
 Claude Code's and Cursor's plugins scan a root `commands/` by default and Antigravity warns about
 one; `validate.sh` rejects any root path a harness scans unless it's meant to be loaded.
 
@@ -167,11 +149,9 @@ script's `PHASES` and `PHASE_NAMES`, and in `validate.sh`'s `PHASE_COMMANDS`.
   README index) matches what `sync-commands.sh` would write;
 - `commands-source/` holds only the sources, each with exactly the fields above;
 - every skill a command lists exists and is model-invocable, and matches the prompt;
-- no harness loads two primitives with the same name from this repo, through its plugin or with
-  the repo open, and no root path is one a harness scans by default unless it's in
-  `root_paths_in_use` (both from `skills/check-install/references/harness-paths.json`, through
-  check-install's shared loader `scripts/harness_data.py`), and its `our_names` match the repo's
-  skills and commands;
+- every path listed in the plugin manifests exists, no manifest loads two primitives with the same
+  name, no root `commands/` folder exists, and `skills/check-install/scripts/status.py` lists the
+  repo's exact skill set;
 - a `.claude/commands` file has `description` and `disable-model-invocation: true`, every
   `.opencode` command is a phase command or a same-name wrapper, no skill folder takes a reserved
   name, and the README lists every skill and phase command.
@@ -179,8 +159,8 @@ script's `PHASES` and `PHASE_NAMES`, and in `validate.sh`'s `PHASE_COMMANDS`.
 ## Versions
 
 One version for the whole repo, the same in every manifest: `plugin.json`,
-`.antigravity-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`,
-`.cursor-plugin/plugin.json`, `.agents/plugins/marketplace.json`. Bump all of them together.
+`.antigravity-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`,
+`.cursor-plugin/plugin.json`. Bump all of them together.
 
 ## Before committing
 

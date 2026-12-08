@@ -14,8 +14,7 @@ Thariq Shihipar's prompt: "Package the prototype, the spec, and the implementati
 single doc I can drop in Slack to get buy-in on shipping [X]. Lead with the demo." The reader
 wasn't in the planning, so the doc shows what it does before saying how.
 
-The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
-Pages go in `<workspace>/agent-pages/`.
+Plans and pages live in `<workspace>/agent-pages/` (gitignored globally).
 
 ## When to Use
 
@@ -24,8 +23,9 @@ Pages go in `<workspace>/agent-pages/`.
 
 ## Process
 
-1. **Gather:** the plan in the plan folder and its `<plan>-notes.md`, the diff, and anything demoable: a prototype or mock page, screenshots, a command that shows it
-   working.
+1. **Gather:** the plan in `<workspace>/agent-pages/` (or at the path given) and its
+   `<plan>-notes.md`, the diff, and anything demoable: a prototype or mock page, screenshots, a
+   command that shows it working.
 2. **Pick the format** as `make-pages` says: one HTML page when the demo is visual, else
    Markdown.
 3. **Write** `<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-buy-in-<slug>.html` (or `.md`), in this
@@ -35,8 +35,7 @@ Pages go in `<workspace>/agent-pages/`.
    3. **Decisions:** the ones a reader might question, each with its reason.
    4. **Deviations and risks:** from the notes, plainly.
    5. **The ask:** what you want the reader to agree to.
-4. **Verify it renders,** then show it with your harness's tool for showing files, else give
-   the absolute path once.
+4. **Verify it renders** without errors, then show the page or share its path.
 
 ## Common Rationalizations
 

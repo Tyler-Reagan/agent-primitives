@@ -94,17 +94,9 @@ done <<EOF
 $(grep -rnE "$TOOL_PATTERN" "$SKILLS_DIR" 2>/dev/null)
 EOF
 
-# Skills and phase commands name intents, not capability labels, the agent-primitives rule, or
-# per-harness references (see CONTRIBUTING.md).
-CAPABILITY_PATTERN='`(ask-user|explore-readonly|fresh-builder|plan-mode|plan-dir|pages-dir|show-page|goal-loop|session-title)`|<(plan|pages)-dir>|agent-primitives rule'
-while IFS= read -r hit; do
-  [ -n "$hit" ] || continue
-  fail "capability label or rule in skill text: ${hit#"$SKILLS_DIR"/}"
-done <<EOF
-$(grep -rnE "$CAPABILITY_PATTERN" "$SKILLS_DIR" commands-source 2>/dev/null)
-EOF
+# Skills and phase commands describe goals in plain English, not capability labels or per-harness references.
 for d in "$SKILLS_DIR"/*/references/harness; do
-  [ -d "$d" ] && fail "${d#"$SKILLS_DIR"/}: skills have no references/harness (put harness mechanics in research/)"
+  [ -d "$d" ] && fail "${d#"$SKILLS_DIR"/}: skills have no references/harness"
 done
 
 # OpenCode makes a skill /name only through a wrapper; each one points at a real skill.
@@ -140,26 +132,24 @@ for n in $PHASE_COMMANDS; do
   done
 done
 
-# The skills each command lists, and what each harness loads from this repo (harness-paths.json).
+# Validate phase-command skill references, manifest paths, and status.py skill list.
 while IFS= read -r msg; do
   [ -n "$msg" ] && fail "$msg"
 done <<EOF
 $("$PYTHON" - "$REPO_DIR" "$SKILLS_DIR" "$PHASE_COMMANDS" <<'PY'
-import json, os, re, sys, tomllib
+import ast, json, os, re, sys, tomllib
 repo, skills_dir, phases = sys.argv[1], sys.argv[2], sys.argv[3].split()
 
 def opted_out(skill_md):
     m = re.match(r"---\n(.*?)\n---", open(skill_md, encoding="utf-8").read(), re.S)
     return bool(m and re.search(r"^disable-model-invocation:", m.group(1), re.M))
 
-# A phase command lists the skills it invokes: each exists, stays model-invocable, and is the only
-# skill its prompt names.
 for n in phases:
     src = f"commands-source/{n}.toml"
     try:
         c = tomllib.load(open(os.path.join(repo, src), "rb"))
     except (OSError, tomllib.TOMLDecodeError):
-        continue  # sync-commands.sh --check reports it
+        continue
     listed = c.get("skills") or []
     for s in listed:
         md = os.path.join(skills_dir, s, "SKILL.md")
@@ -171,49 +161,54 @@ for n in phases:
         if os.path.isfile(os.path.join(skills_dir, s, "SKILL.md")) and s not in listed:
             print(f"{src}: the prompt names skill '{s}', but skills doesn't list it")
 
-# No harness loads two primitives with the same name from this repo (check-install's shared loader).
-sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(repo, "skills/check-install/scripts"))
-import harness_data as hd
-data = hd.load_data()
+# Keep root commands/ absent so Claude Code, Cursor, and Antigravity do not scan or warn on it.
+if os.path.exists(os.path.join(repo, "commands")):
+    print("commands/ at the repo root: plugin loaders scan or warn on it by default; keep command sources in commands-source/")
 
-def report(label, loaded, shared):
-    seen = {}
-    for kind, name, path in loaded:
-        key = name if shared else (kind, name)
-        real = os.path.realpath(os.path.join(repo, path))
-        if key in seen and seen[key][1] != real:
-            print(f"{label} loads '{name}' twice: {seen[key][0]} and {path}")
-        seen.setdefault(key, (path, real))
-
-for h, d in data["harnesses"].items():
-    plugin = d.get("plugin")
-    if plugin:
-        folders, manifest_path, problems = hd.plugin_folders(repo, plugin)
-        for p in problems:
-            print(p)
-        _, manifest = hd.find_manifest(repo, plugin)
-        for kind_name, kind in plugin["kinds"].items():
-            default, chosen = kind["default"], [f for f, _ in folders[kind_name]]
-            if default in data["root_paths_in_use"] or not os.path.exists(os.path.join(repo, default)):
+# Verify paths declared in plugin manifests exist and contain no duplicate primitive names.
+for manifest_rel in (
+    ".claude-plugin/plugin.json",
+    ".antigravity-plugin/plugin.json",
+    ".cursor-plugin/plugin.json",
+):
+    mpath = os.path.join(repo, manifest_rel)
+    if not os.path.isfile(mpath):
+        continue
+    m = json.load(open(mpath, encoding="utf-8"))
+    for key in ("skills", "commands"):
+        val = m.get(key)
+        if val is None:
+            continue
+        paths = [val] if isinstance(val, str) else val
+        seen = {}
+        for p in paths:
+            clean = os.path.normpath(p[2:] if p.startswith("./") else p)
+            full = os.path.join(repo, clean)
+            if not os.path.exists(full):
+                print(f"{manifest_rel}: {key} lists '{p}', which doesn't exist")
                 continue
-            if manifest.get(kind.get("key", "")) is None if kind.get("key") else True:
-                print(f"{default}/ at the repo root: the {d['label']} plugin loads it by default as {kind_name}s; rename it or point {manifest_path or 'the manifest'} elsewhere")
-            elif kind.get("manifest") == "replace" and default not in chosen:
-                print(f"{default}/ at the repo root: the {d['label']} plugin ignores it and warns, because {manifest_path} sets {kind['key']}; rename it")
-        for p in plugin.get("also_scans", []) + plugin.get("warns", []):
-            if os.path.exists(os.path.join(repo, p)) and p not in data["root_paths_in_use"]:
-                print(f"{p} at the repo root: the {d['label']} plugin scans it by default; rename it or add it to root_paths_in_use in harness-paths.json")
-        report(f"The {d['label']} plugin", hd.plugin_loads(repo, plugin), d["shared_namespace"])
-    report(f"{d['label']}, with this repo open,", hd.folder_loads(repo, d.get("workspace", {})), d["shared_namespace"])
+            for e in sorted(os.listdir(full)):
+                ep = os.path.join(full, e)
+                if key == "skills" and os.path.isfile(os.path.join(ep, "SKILL.md")):
+                    name = e
+                elif key == "commands" and e.endswith(".md") and os.path.isfile(ep):
+                    name = e[:-3]
+                else:
+                    continue
+                if name in seen:
+                    print(f"{manifest_rel} loads {key} '{name}' twice: {seen[name]} and {clean}/{e}")
+                seen[name] = f"{clean}/{e}"
 
-# check-install looks for our names: they match the repo's skills and commands.
+# Keep check-install's OUR_SKILLS in sync with skills/.
 skills = sorted(e for e in os.listdir(skills_dir) if os.path.isfile(os.path.join(skills_dir, e, "SKILL.md")))
-commands = sorted(set(phases) | {e[:-3] for e in os.listdir(os.path.join(repo, ".opencode/commands")) if e.endswith(".md")})
-for kind, want in (("skill", skills), ("command", commands)):
-    have = sorted(data["our_names"].get(kind, []))
-    if have != want:
-        print(f"harness-paths.json our_names.{kind} is {have}; the repo has {want}")
+status_py = os.path.join(repo, "skills/check-install/scripts/status.py")
+if os.path.isfile(status_py):
+    tree = ast.parse(open(status_py, encoding="utf-8").read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "OUR_SKILLS" for t in node.targets):
+            have = sorted(ast.literal_eval(node.value))
+            if have != skills:
+                print(f"skills/check-install/scripts/status.py OUR_SKILLS is {have}; the repo has {skills}")
 PY
 )
 EOF
@@ -237,7 +232,7 @@ for n in $PHASE_COMMANDS; do
 done
 
 versions=""
-for f in plugin.json .antigravity-plugin/*.json .claude-plugin/*.json .codex-plugin/*.json .cursor-plugin/*.json .agents/plugins/*.json; do
+for f in plugin.json .antigravity-plugin/*.json .claude-plugin/*.json .cursor-plugin/*.json; do
   [ -f "$f" ] || { fail "manifest $f is missing"; continue; }
   if ! "$PYTHON" -m json.tool "$f" >/dev/null 2>&1; then
     fail "$f isn't valid JSON"
@@ -266,14 +261,14 @@ fi
 while IFS= read -r hit; do
   [ -n "$hit" ] && fail "old path: $hit"
 done <<EOF
-$(grep -rnE "$OLD_PATH_PATTERN" README.md AGENTS.md CONTRIBUTING.md skills legacy scripts commands-source .claude .opencode .antigravity 2>/dev/null)
+$(grep -rnE "$OLD_PATH_PATTERN" README.md AGENTS.md CONTRIBUTING.md docs skills scripts commands-source .claude .opencode .antigravity 2>/dev/null)
 EOF
 
 for f in * .[!.]*; do
   [ -e "$f" ] || [ -L "$f" ] || continue
   [ -d "$f" ] && [ ! -L "$f" ] && continue
   git check-ignore -q "$f" 2>/dev/null && continue
-  case $TOP_FILES in *" $f "*) ;; *) fail "top-level file '$f' isn't in the allowed set (D18):$TOP_FILES" ;; esac
+  case $TOP_FILES in *" $f "*) ;; *) fail "top-level file '$f' isn't in the allowed set:$TOP_FILES" ;; esac
 done
 
 if [ $ERRORS -gt 0 ]; then

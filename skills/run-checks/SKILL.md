@@ -13,7 +13,7 @@ metadata:
 Rule-based checks come before any judgment: a review of code that doesn't build is wasted. Run
 them yourself; a builder's "all checks pass" is a claim, the command output is the evidence.
 
-The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
+Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives.
 
 ## When to Use
 
@@ -24,7 +24,7 @@ The plan folder is where your harness's plan mode says plans go, else `<workspac
 ## Process
 
 1. **Collect the checks.** The plan's Acceptance checks (the path given, else the newest plan in
-   the plan folder whose task matches the change), plus the project's own
+   `<workspace>/agent-pages/` whose task matches the change), plus the project's own
    lint, build and test commands (`AGENTS.md`, `package.json`, `Makefile`, the CI config).
 2. **Run each one yourself,** in the plan's order, from the repo root unless it says otherwise.
 3. **Record the real output.** Paste it into `<plan>-notes.md` under "Acceptance checks" when the
@@ -33,11 +33,8 @@ The plan folder is where your harness's plan mode says plans go, else `<workspac
    run, with why. Never mark it passed.
 5. **On a failure,** find the cause before fixing. Fix what the plan already covers and re-run
    every check the fix could affect; log the fix in the notes. A fix that would change a decision
-   goes to the user (your question tool if you have one, else a plain question) first.
-6. **Loop.** When checks keep failing and they are crisp, and your harness has a goal loop,
-   offer it in one line with the checks as its objective; the user starts it. Otherwise list
-   the failing checks and stop.
-7. **Report** a table: check, pass/fail/not run, and the line of output that shows it.
+   goes to the user first.
+6. **Report** a table: check, pass/fail/not run, and the line of output that shows it.
 
 ## Common Rationalizations
 

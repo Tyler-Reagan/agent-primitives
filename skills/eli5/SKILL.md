@@ -24,8 +24,7 @@ about this topic, using a HTML artifact with big pictures and few words."
    the diff or the plan if it's about a change.
 2. **Write one HTML page,** `<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-eli5-<slug>.html`: a big picture (diagram, SVG, analogy drawing) per idea, a
    sentence or two under each, no jargon; a term that can't be avoided gets one plain line.
-3. **Verify it renders,** then show it with your harness's tool for showing files, else give
-   the absolute path once.
+3. **Verify it renders** without errors, then show the page or share its path.
 
 ## Common Rationalizations
 

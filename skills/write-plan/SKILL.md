@@ -14,8 +14,7 @@ The plan is the contract. A builder starts from the plan file alone, so a gap in
 a deviation instead of being filled from memory. One file per task holds everything: what
 `find-unknowns` found, what `interview-me` settled, and the steps to build it.
 
-The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
-If plan mode blocks writing there, write to the plan folder it names, or put the content in chat.
+Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives.
 
 ## When to Use
 
@@ -25,9 +24,9 @@ If plan mode blocks writing there, write to the plan folder it names, or put the
 
 ## The plan file
 
-`<plan folder>/YYYY-MM-DD_HHMMSS-<slug>.md`. The user asking for a plan
-is the request for a plan file. Its implementation notes go next to it, in `<plan>-notes.md`,
-kept by the builder (`build-from-plan`).
+`<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-<slug>.md` (or the path the user gave). The user asking
+for a plan is the request for a plan file. Its implementation notes go next to it, in
+`<plan>-notes.md`, kept by the builder (`build-from-plan`).
 
 ```markdown
 ---
@@ -54,10 +53,10 @@ Numbered commands with the output that passes.
 
 ## Process
 
-Don't edit code until the user says go (use your harness's plan mode if it has one).
+Read code only; do not edit source files.
 
-1. **Find the file.** The path the user gave, else the newest file in the plan folder by filename
-   timestamp whose `task` matches; create one if there's none. Say which in one line.
+1. **Find the file.** The path the user gave, else the newest file in `<workspace>/agent-pages/`
+   by filename timestamp whose `task` matches; create one if there's none. Say which in one line.
 2. **Route first**, updated in place as phases are added, skipped or reordered.
 3. **Decisions:** every decision has a default that stands if nobody answers. A missing one goes
    to `interview-me`, not into a step.
@@ -70,8 +69,7 @@ Don't edit code until the user says go (use your harness's plan mode if it has o
    tweak: data model changes, new type interfaces, and anything user-facing. Bury the mechanical
    refactoring at the bottom." The Markdown file stays the contract.
 7. **End of planning.** Say the plan's path and that building starts when the user says so (or
-   runs `/build`). Don't build in plan mode, and don't take "looks good" as the switch: if the
-   harness holds plan mode, the user leaves it.
+   runs `/build`). Do not start building until the user explicitly approves.
 
 ## Common Rationalizations
 
@@ -91,6 +89,6 @@ Don't edit code until the user says go (use your harness's plan mode if it has o
 
 ## Verification
 
-- [ ] The file is in the plan folder with `task` front matter and the five sections in order.
+- [ ] The file is in `<workspace>/agent-pages/` (or the path given) with `task` front matter and the five sections in order.
 - [ ] Every decision has a default; every step names its files and its verification.
 - [ ] Every acceptance check is a runnable command with its expected output.

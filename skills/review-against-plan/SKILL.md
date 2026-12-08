@@ -14,10 +14,9 @@ A reviewer that sees only the diff checks the code. Given the plan and the notes
 that the decisions were built as settled and that each deviation was sound. The user's own look
 comes first, for the taste calls no reviewer can make for them.
 
-The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
-The reviewer is a fresh read-only subagent, never a `/review` command: a command of that name
-may be this repo's own and would loop back into this skill, and a built-in one may be able to
-edit. A subagent can still run shell, so tell it not to edit.
+Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives. Run
+the review in a fresh read-only context (or review it yourself against the plan if unavailable) so
+edits cannot sneak in.
 
 ## When to Use
 
@@ -27,14 +26,13 @@ edit. A subagent can still run shell, so tell it not to edit.
 
 ## Process
 
-1. **Find the plan and notes:** the paths given, else the newest plan in the plan
-   folder whose task matches the change, and `<plan>-notes.md`. Pick the
+1. **Find the plan and notes:** the paths given, else the newest plan in `<workspace>/agent-pages/`
+   whose task matches the change, and `<plan>-notes.md`. Pick the
    diff: the branch against its base, plus uncommitted changes. Say both in one line.
-2. **Offer the user a look first,** in one line: the diff in their harness's diff view (or
-   `git diff`), for taste calls. Their reactions come back as comments or in chat. Default: go
-   on to the review.
-3. **Run the review:** a fresh read-only subagent on the diff; with none, review it yourself
-   against the plan. Give the plan path and the notes path in the same message as the
+2. **Offer the user a look first,** in one line: the diff (or `git diff`), for taste calls.
+   Default: go on to the review.
+3. **Run the review** in a fresh read-only context on the diff (or review it yourself against the
+   plan). Give the plan path and the notes path in the same message as the
    diff, and ask for: decisions built as settled, deviations sound and logged, acceptance checks
    real, plus correctness, readability and security. Findings with file:line and a severity
    (Critical, Required, Optional, Nit).

@@ -15,7 +15,7 @@ in [X]. Prioritize questions where my answer would change the architecture." The
 you bring the options, a recommendation and its reason, and write down what was settled so a
 builder can follow it without the conversation.
 
-The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
+Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives.
 
 ## When to Use
 
@@ -25,16 +25,14 @@ The plan folder is where your harness's plan mode says plans go, else `<workspac
 
 ## Process
 
-1. **List the open decisions** from the plan file's Decisions table in the plan
-   folder and from the conversation. Order them by how much each answer
-   would change the architecture.
+1. **List the open decisions** from the plan file's Decisions table and from the conversation.
+   Order them by how much each answer would change the architecture.
 2. **Critique your options before presenting them.** Say which are conventional and which you're
    reaching for to meet a presumed expectation. Drop weak ones rather than pad the list.
-3. **Ask** (your question tool if you have one, else a plain question in chat): one question per
-   call when its answer shapes the
-   next; independent questions together in one form. Recommended option first, with a
-   one-clause reason. If side-by-side options need seeing, make a page first (`make-pages`), end
-   the turn on it, and ask next turn.
+3. **Ask the user:** one question at a time when its answer shapes the next; independent
+   questions together when they don't. Put the recommended option first with a one-clause reason.
+   If side-by-side options need seeing, make a page first (`make-pages`), end the turn on it,
+   and ask next turn.
 4. **Record each answer** in the Decisions table:
 
    | # | Decision | Recommended / settled | Alternatives | Why | Settled by |
