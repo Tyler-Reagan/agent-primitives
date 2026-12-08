@@ -10,7 +10,8 @@ metadata:
 
 # Deslop
 
-Check the diff against the target the user gave (default: the uncommitted diff), and remove all
+Check the diff against the target the user gave (default: the merge-base with the default branch,
+plus uncommitted changes), and remove all
 AI-generated slop introduced in this change. Audit every changed file type, including code,
 tests, `.proto` (regenerate generated code when needed), and config/YAML files.
 

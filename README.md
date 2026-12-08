@@ -20,7 +20,7 @@ write a skill: [CONTRIBUTING.md](CONTRIBUTING.md).
 | Plan | — | | |
 | Build | — | | |
 | Verify | — | | |
-| Review | [`deslop`](skills/deslop/SKILL.md) | Removes AI slop from a change (default: the uncommitted diff), editing in place | `/deslop [target]` |
+| Review | [`deslop`](skills/deslop/SKILL.md) | Removes AI slop from a change (default: the branch since its merge-base, plus uncommitted changes), editing in place | `/deslop [target]` |
 | Ship | [`quiz`](skills/quiz/SKILL.md) | An HTML report on a diff with a quiz you must pass before merging | `/quiz [target]` |
 | Meta | [`setup-agent-primitives`](skills/setup-agent-primitives/SKILL.md) | Writes or checks the capability rule for the current harness | `/setup-agent-primitives` |
 
