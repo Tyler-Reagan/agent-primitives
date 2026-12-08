@@ -1,11 +1,18 @@
 ---
-description: Remove AI code slop
+name: deslop
+description: Removes AI-generated slop (restating comments, needless defensive code, type escapes, style drift) from a change, editing the files in place. Use when the user asks to deslop a diff, branch or path, or to remove AI slop before review or commit. Only when the user explicitly asks.
+license: MIT
+disable-model-invocation: true
+metadata:
+  author: Tyler Reagan (https://github.com/Tyler-Reagan), after OpenCode's rmslop command
+  opencode/autoinvoke: false
 ---
 
-Check the diff against $ARGUMENTS (default: the merge-base with the default branch, plus
-uncommitted changes), and remove all AI-generated slop introduced in this change. Audit every
-changed file type, including code, tests, `.proto` (regenerate generated code when needed), and
-config/YAML files.
+# Deslop
+
+Check the diff against the target the user gave (default: the uncommitted diff), and remove all
+AI-generated slop introduced in this change. Audit every changed file type, including code,
+tests, `.proto` (regenerate generated code when needed), and config/YAML files.
 
 This includes:
 
