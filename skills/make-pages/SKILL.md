@@ -13,9 +13,9 @@ metadata:
 Pages are a tool, not a phase: make one when the user decides better by seeing than by reading.
 Pick the cheapest format that shows it.
 
-Capability names (`pages-dir`, `show-page`, `ask-user`) mean what the agent-primitives rule says
-for this harness; without the rule, use the defaults in brackets. Harness detail:
-[references/harness/opencode.md](references/harness/opencode.md).
+Pages go in `<workspace>/agent-pages/`, not in a hidden folder or outside the workspace: some
+harnesses' browsers refuse those. If plan mode blocks writing there, write to the plan folder it
+names, or put the content in chat.
 
 ## When to Use
 
@@ -32,12 +32,12 @@ for this harness; without the rule, use the defaults in brackets. Harness detail
      the tokens; diagrams belong in the Markdown plan too.
    - **Chat** for anything short. Stop here.
 2. **Check the prerequisites** once; if one is missing, say so in one line with how to add it and
-   carry on: `pages-dir` is gitignored (`git check-ignore -q agent-pages/x`; the fix is
+   carry on: `agent-pages/` is gitignored (`git check-ignore -q agent-pages/x`; the fix is
    `echo 'agent-pages/' >> ~/.config/git/ignore`), and the current mode can write there.
 3. **Pick a technique** when one fits (Thariq Shihipar's prompts):
    - *Divergent directions*, no clear picture of the result: "Make me one HTML page with 4 wildly
      different design directions so I can react to them." Vary what each leads with, not only
-     how it looks. The pick goes through `ask-user` [a plain question].
+     how it looks. Ask for the pick next turn (your question tool if you have one, else a plain question).
    - *Mock before you wire*, UI work: "Before wiring anything up, make a single HTML file mocking
      [X] with fake data. I want to react to the layout before you touch the real app." One
      standalone file, no build step.
@@ -46,11 +46,13 @@ for this harness; without the rule, use the defaults in brackets. Harness detail
    `~/Projects/reference-repos/html-effectiveness` exists: read its `index.html` or
    `unknowns/index.html` and one or two pages of the matching kind. Copy their structure, not
    their look.
-5. **Write** to `<pages-dir>/YYYY-MM-DD_HHMMSS-<slug>.html` (or `.md`) [`<workspace>/agent-pages/`;
-   create it if missing]. A page can't link to the plan file (it may sit outside the
+5. **Write** to `<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-<slug>.html` (or `.md`; create the
+   folder if missing). A page can't link to the plan file (it may sit outside the
    workspace), so embed what it needs, such as the Route and the decisions.
-6. **Verify it renders** (open it, or fetch it and check for errors), then show it (`show-page`
-   [give the absolute path once]).
+6. **Verify it renders** (open it, or fetch it and check for errors), then show it with your
+   harness's tool for showing files. With none, serve the folder locally
+   (`python3 -m http.server 8765 --bind 127.0.0.1 --directory agent-pages`) and open it in a
+   browser tool if you have one, else give the absolute path once.
 7. **End the turn on the page.** Ask for the reaction next turn.
 
 ## Common Rationalizations
@@ -66,10 +68,10 @@ for this harness; without the rule, use the defaults in brackets. Harness detail
 - A page for something a short chat reply covers.
 - A page shown without being opened or fetched first.
 - A page that links to the plan file instead of embedding what it needs.
-- Pages written into the repo outside `pages-dir`, or a `pages-dir` git doesn't ignore.
+- Pages written into the repo outside `agent-pages/`, or an `agent-pages/` git doesn't ignore.
 
 ## Verification
 
-- [ ] The file is in `pages-dir` and git ignores it.
+- [ ] The file is in `agent-pages/` and git ignores it.
 - [ ] It was rendered or fetched without errors before the user saw it.
 - [ ] The turn ended on the page.

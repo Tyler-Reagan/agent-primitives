@@ -14,8 +14,8 @@ Thariq Shihipar's prompt: "Package the prototype, the spec, and the implementati
 single doc I can drop in Slack to get buy-in on shipping [X]. Lead with the demo." The reader
 wasn't in the planning, so the doc shows what it does before saying how.
 
-Capability names (`plan-dir`, `pages-dir`, `show-page`) mean what the agent-primitives rule says
-for this harness; without the rule, use the defaults in brackets.
+The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
+Pages go in `<workspace>/agent-pages/`.
 
 ## When to Use
 
@@ -24,19 +24,19 @@ for this harness; without the rule, use the defaults in brackets.
 
 ## Process
 
-1. **Gather:** the plan in `plan-dir` [`<workspace>/agent-pages/`] and its `<plan>-notes.md`, the
-   diff, and anything demoable: a prototype or mock page, screenshots, a command that shows it
+1. **Gather:** the plan in the plan folder and its `<plan>-notes.md`, the diff, and anything demoable: a prototype or mock page, screenshots, a command that shows it
    working.
 2. **Pick the format** as `make-pages` says: one HTML page when the demo is visual, else
    Markdown.
-3. **Write** `<pages-dir>/YYYY-MM-DD_HHMMSS-buy-in-<slug>.html` (or `.md`)
-   [`<workspace>/agent-pages/`], in this order:
+3. **Write** `<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-buy-in-<slug>.html` (or `.md`), in this
+   order:
    1. **The demo:** the thing working, embedded or linked, with a one-line caption.
    2. **What and why:** the problem and the change, in a few sentences.
    3. **Decisions:** the ones a reader might question, each with its reason.
    4. **Deviations and risks:** from the notes, plainly.
    5. **The ask:** what you want the reader to agree to.
-4. **Verify it renders,** then show it (`show-page` [give the absolute path once]).
+4. **Verify it renders,** then show it with your harness's tool for showing files, else give
+   the absolute path once.
 
 ## Common Rationalizations
 

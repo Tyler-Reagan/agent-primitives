@@ -5,7 +5,7 @@ copy this file into other projects or a global config.
 
 agent-primitives is Tyler's set of development-workflow skills, written once for every harness
 (OpenCode, Claude Code, Antigravity, Codex, Cursor). Read [CONTRIBUTING.md](CONTRIBUTING.md)
-before adding or changing a skill: front matter, the opt-out, capability names, wrappers and phase
+before adding or changing a skill: front matter, the opt-out, intent wording, wrappers and phase
 commands are defined there and not repeated here.
 
 ## Invariants
@@ -22,7 +22,8 @@ commands are defined there and not repeated here.
 - Only native, current install routes: no Gemini CLI (Antigravity replaces it).
 - The README's lifecycle index lists every skill and phase command, and `legacy/`.
 - Every manifest carries the same `version`.
-- Skill text names capabilities (`ask-user`, `pages-dir`, …), not harness tools.
+- Skill text names intents with an inline fallback ("ask the user, with your question tool if you
+  have one"), not harness tools or capability names, and has no `references/harness/`.
 - A builder working from a plan commits only as the plan says and never pushes.
 
 ## Repo map

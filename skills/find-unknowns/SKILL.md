@@ -14,8 +14,8 @@ The prompt is the map, the codebase is the territory, and the gap between them i
 unknowns. This skill closes that gap before anything is planned. **Facts are yours to find;
 decisions are the user's** (those go to `interview-me`).
 
-Capability names (`ask-user`, `explore-readonly`, `plan-dir`, `plan-mode`) mean what the
-agent-primitives rule says for this harness; without the rule, use the defaults in brackets.
+The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
+If plan mode blocks writing there, write to the plan folder it names, or put the content in chat.
 
 ## When to Use
 
@@ -25,24 +25,25 @@ agent-primitives rule says for this harness; without the rule, use the defaults 
 
 ## Process
 
-Work in `plan-mode` [don't edit code until the user says go].
+Don't edit code until the user says go (use your harness's plan mode if it has one).
 
 1. **Standing notes.** Read `AGENTS.md` if it isn't loaded, and `CONTEXT.md`, `WANTS.md` or
    `NOTES.md` at the project root when present. If the task contradicts a recorded decision,
-   quote it in one line and ask (`ask-user` [a plain question]) whether it's reversed.
+   quote it in one line and ask the user (your question tool if you have one, else a plain
+   question) whether it's reversed.
 2. **Several goals at once:** if they touch the same artifact, offer one pilot whose result is
    the evidence for the rest.
 3. **Pick a technique**, usually one, sometimes none:
    [references/techniques.md](references/techniques.md) (blindspot pass, teach me the domain,
    brainstorm options, point at a reference, prior art, porting between harnesses).
 4. **Read the territory.** For anything wider than a few files, start several
-   `explore-readonly` [read the files yourself] in parallel. Give each a full brief: the task,
+   read-only subagents in parallel (else read the files yourself). Give each a full brief: the task,
    the area, the question, and "return facts with file:line". Keep your own context for the
    user's decisions.
 5. **Check facts live** before you show them, including names the user drops: open the file,
    run the command.
-6. **Record.** Write the findings into the task's plan file in `plan-dir`
-   [`<workspace>/agent-pages/`]; create it as `write-plan` defines if there's none. Findings go
+6. **Record.** Write the findings into the task's plan file in the plan
+   folder; create it as `write-plan` defines if there's none. Findings go
    under **Unknowns**: each resolved one as a fact with file:line, each open one as "to verify".
    Turn every open choice into a row in **Decisions** with a recommended default, for
    `interview-me` to settle.
@@ -67,6 +68,6 @@ Work in `plan-mode` [don't edit code until the user says go].
 
 ## Verification
 
-- [ ] The plan file exists in `plan-dir` with its `task` front matter.
+- [ ] The plan file exists in the plan folder with its `task` front matter.
 - [ ] Every finding under Unknowns has file:line (or a URL) and was checked live.
 - [ ] Every open choice is a Decisions row with a recommended default.

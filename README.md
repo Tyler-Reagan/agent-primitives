@@ -7,10 +7,9 @@ Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (a set
 writes a per-harness rule) and Matt Pocock's [skills](https://github.com/mattpocock/skills)
 (small, sharp, harness-neutral skills).
 
-Only what the harness doesn't already do. Skills name capabilities (`ask-user`, `fresh-builder`,
-`pages-dir`, …), and `setup-agent-primitives` writes a short always-applied rule that maps each
-one to the current harness's own feature. Without the rule, skills use plain defaults. How to
-write a skill: [CONTRIBUTING.md](CONTRIBUTING.md).
+Only what the harness doesn't already do. Skills say what they need in plain words ("ask the
+user, with your question tool if you have one") with a fallback, and the agent maps that to its
+own harness's tools. How to write a skill: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Skills
 

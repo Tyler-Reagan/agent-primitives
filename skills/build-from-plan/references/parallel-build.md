@@ -2,7 +2,7 @@
 
 Use when the plan is built by more than one builder.
 
-1. **Decide the split with the user** (`ask-user`): by part (builder A, builder B), several
+1. **Decide the split with the user** (ask them): by part (builder A, builder B), several
    interpretations of one direction, or a single builder after all. Don't invent more variants
    than they asked for.
 2. **The plan is every builder's only context.** Builders can't ask questions, so every open
@@ -18,8 +18,8 @@ Use when the plan is built by more than one builder.
    `git diff --stat <base>...<branch>` stays inside the owned files. Each builder keeps
    `<plan>-notes-<name>.md` and pastes real check output; a check it couldn't run is reported,
    not faked.
-6. **Start the builders together** (`fresh-builder`, all in one go), then run each branch's
-   checks yourself.
+6. **Start the builders together** (one subagent or fresh session each, all in one go), then run
+   each branch's checks yourself.
 7. **Verify each branch yourself** when its report arrives, then let the user look at the result
    (taste calls) before the independent review. Nothing merges without the user.
 8. **Own dev-server port and dependency install per worktree.** Before reporting, stop the

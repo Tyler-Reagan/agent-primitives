@@ -87,12 +87,26 @@ done
 while IFS= read -r hit; do
   [ -n "$hit" ] || continue
   case $hit in
-    */setup-agent-primitives/references/*|*/references/harness/*) continue ;;
+    */setup-agent-primitives/*) continue ;;
   esac
   fail "harness tool name in skill text: ${hit#"$SKILLS_DIR"/}"
 done <<EOF
 $(grep -rnE "$TOOL_PATTERN" "$SKILLS_DIR" 2>/dev/null)
 EOF
+
+# Skills and phase commands name intents, not capability labels, the agent-primitives rule, or
+# per-harness references (see CONTRIBUTING.md). setup-agent-primitives goes with #8.
+CAPABILITY_PATTERN='`(ask-user|explore-readonly|fresh-builder|plan-mode|plan-dir|pages-dir|show-page|goal-loop|session-title)`|<(plan|pages)-dir>|agent-primitives rule'
+while IFS= read -r hit; do
+  [ -n "$hit" ] || continue
+  case $hit in */setup-agent-primitives/*) continue ;; esac
+  fail "capability label or rule in skill text: ${hit#"$SKILLS_DIR"/}"
+done <<EOF
+$(grep -rnE "$CAPABILITY_PATTERN" "$SKILLS_DIR" commands-source 2>/dev/null)
+EOF
+for d in "$SKILLS_DIR"/*/references/harness; do
+  [ -d "$d" ] && fail "${d#"$SKILLS_DIR"/}: skills have no references/harness (put harness mechanics in research/)"
+done
 
 # OpenCode makes a skill /name only through a wrapper; each one points at a real skill.
 for f in .opencode/commands/*.md; do

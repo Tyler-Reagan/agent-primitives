@@ -13,9 +13,8 @@ metadata:
 The builder gets the plan, not the conversation, so a gap in the plan surfaces as a logged
 deviation instead of being filled from memory. You run the builder and read what it reports.
 
-Capability names (`fresh-builder`, `plan-dir`, `plan-mode`, `ask-user`, `goal-loop`) mean what
-the agent-primitives rule says for this harness; without the rule, use the defaults in brackets.
-Harness detail: [references/harness/opencode.md](references/harness/opencode.md).
+The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
+If plan mode blocks writing there, write to the plan folder it names, or put the content in chat.
 
 ## When to Use
 
@@ -24,20 +23,22 @@ Harness detail: [references/harness/opencode.md](references/harness/opencode.md)
 
 ## Process
 
-1. **Find the plan:** the path the user gave, else the newest file in `plan-dir`
-   [`<workspace>/agent-pages/`] by filename timestamp. Say which in one line. If a decision has
-   no default or a step has no verification, stop and ask (`ask-user` [a plain question]): the
-   builder can't.
-2. **Out of `plan-mode`.** If the session is still in it, the user leaves it; don't build there.
-3. **Offer `goal-loop`** in one line when the acceptance checks are crisp: the user starts it
-   with the checks as the objective. Default: no loop.
-4. **Start the builder** (`fresh-builder` [do the work in this session from the plan file
-   alone]). Its prompt is the plan path, the notes path (`<plan>-notes.md`, next to the plan) and
-   the build rules below, and nothing from this conversation. Pass no model or effort: it
-   inherits the session's.
+1. **Find the plan:** the path the user gave, else the newest file in the plan folder by
+   filename timestamp. Say which in one line. If a decision has no default or a step has no
+   verification, stop and ask the user (your question tool if you have one, else a plain
+   question): the builder can't.
+2. **Out of plan mode.** If the session is still in it, the user leaves it; don't build there.
+3. **Offer a goal loop** in one line when the acceptance checks are crisp and your harness has
+   one: the user starts it with the checks as the objective. Otherwise, no loop.
+4. **Start the builder:** a subagent given only the plan path, or a fresh session. If your
+   subagents inherit this conversation, say "fresh context" in the prompt. With neither, do the
+   work in this session from the plan file alone. Its prompt is the plan path, the notes path
+   (`<plan>-notes.md`, next to the plan) and the build rules below, and nothing from this
+   conversation. Pass no model or effort: it inherits the session's. A builder can't start
+   subagents of its own, so split the work in the plan instead.
 5. **Several builders:** [references/parallel-build.md](references/parallel-build.md).
 6. **When the report arrives,** read the notes, not only the report. A deviation that changes a
-   decision goes back to the user as a question (`ask-user`) before Review.
+   decision goes back to the user as a question before Review.
 7. **A builder that died** (rate limit, crash): check its commits and notes first, then finish
    the tail yourself rather than starting over.
 8. **Hand on to Verify:** run the acceptance checks yourself (`run-checks`); the builder's word

@@ -19,25 +19,24 @@ The point is the user's understanding, not the code's quality: "the artifact won
 done until you actually are". Run it only when the user asks for it or runs `/ship`; never offer
 it otherwise.
 
-Capability names below (`ask-user`, `plan-dir`, `pages-dir`, `show-page`) mean what the
-agent-primitives rule says for this harness; without the rule, use the defaults in brackets.
+The plan folder is where your harness's plan mode says plans go, else `<workspace>/agent-pages/`.
+The report goes in `<workspace>/agent-pages/`.
 
 ## 1. Pick the change
 
 - With a target: a branch, a commit range, a PR number (`gh pr diff`), or a path.
 - With none: uncommitted changes if there are any, else the current branch against its base
   (`git merge-base HEAD main`, or the repo's default branch). Say in one line which diff you took;
-  if it's ambiguous (both uncommitted work and branch commits), ask the user (`ask-user`; [a
-  plain question]).
+  if it's ambiguous (both uncommitted work and branch commits), ask the user (your question tool if you have one, else a plain question).
 - Read the whole diff and enough of the surrounding files to explain it. If a plan or notes file
-  for this change exists (a plan in `plan-dir` [`<workspace>/agent-pages/`] whose task matches,
+  for this change exists (a plan in the plan folder whose task matches,
   or `<plan>-notes.md`), read its Decisions and Deviations: they say what the user chose and what
   changed under them, which is where the best questions are.
 
 ## 2. The report
 
-One HTML file, `<pages-dir>/YYYY-MM-DD_HHMMSS-quiz-<slug>.html` [`<workspace>/agent-pages/`;
-create the folder if missing; it is gitignored globally]. Short text, diagrams where they explain
+One HTML file, `<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-quiz-<slug>.html` (create the folder
+if missing; it is gitignored globally). Short text, diagrams where they explain
 more than prose, real names from the diff. Open `unknowns/11` in
 `~/Projects/reference-repos/html-effectiveness` for the shape of a quiz page; copy its structure,
 not its look.
@@ -47,8 +46,8 @@ not its look.
 3. **What was done:** the change file by file or by concern, with the lines that matter.
 4. **Quiz:** 5–8 questions, numbered, no answers on the page.
 
-Show it to the user (`show-page`; [give the absolute path once]). Check it renders, then end the
-turn so the user can read it.
+Check it renders, then show it with your harness's tool for showing files, else give the
+absolute path once. End the turn so the user can read it.
 
 ## 3. The quiz
 
@@ -58,8 +57,8 @@ turn so the user can read it.
 - Weight questions to the decisions and deviations, and to anything surprising in the diff.
 - Mix formats: a few multiple-choice (plausible distractors) and at least two the user answers
   in their own words.
-- Take the answers through one `ask-user` form with a free-text answer allowed [the questions in
-  chat]; if the user prefers, they can answer in chat.
+- Take the answers through one form in your question tool with free-text answers allowed, if you
+  have one; else put the questions in chat. The user can always answer in chat.
 
 ## 4. Grade
 
