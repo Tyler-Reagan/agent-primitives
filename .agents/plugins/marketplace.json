@@ -1,0 +1,22 @@
+{
+  "name": "agent-primitives",
+  "interface": {
+    "displayName": "agent-primitives"
+  },
+  "plugins": [
+    {
+      "name": "agent-primitives",
+      "version": "0.1.0",
+      "description": "Tyler Reagan's development-workflow skills, written once for OpenCode, Claude Code, Antigravity, Codex and Cursor.",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

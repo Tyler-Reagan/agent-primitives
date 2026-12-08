@@ -1,0 +1,12 @@
+{
+  "name": "agent-primitives",
+  "version": "0.1.0",
+  "description": "Tyler Reagan's development-workflow skills, written once for OpenCode, Claude Code, Antigravity, Codex and Cursor.",
+  "author": {
+    "name": "Tyler Reagan"
+  },
+  "homepage": "https://github.com/Tyler-Reagan/agent-primitives",
+  "repository": "https://github.com/Tyler-Reagan/agent-primitives",
+  "license": "MIT",
+  "skills": "./skills"
+}
