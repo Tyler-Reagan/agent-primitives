@@ -23,7 +23,8 @@ legacy/<harness>/<name>/          harness-bound skills outside the portable set
 ```
 
 Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phase
-(Define · Plan · Build · Verify · Review · Ship · Meta) lives only in the README index. Don't add
+(Define · Plan · Build · Verify · Review · Ship · Meta) lives in the phase commands and the
+README index, not in the folders. Don't add
 an empty `scripts/` or `references/` folder. Keep `SKILL.md` under 500 lines, and link supporting
 files directly from it (one level deep).
 
@@ -40,18 +41,19 @@ settings under `metadata`.
   instead of reading the skill.
 - `metadata.version` isn't used; the one version lives in the manifests (below).
 
-**The one exception, the opt-out.** A skill with side effects (writes config, edits code) or
-a heavy flow the user should start themselves may carry a top-level
+**The one exception, the opt-out.** The phase commands carry the opt-out (see Phase commands),
+so a skill a command invokes must stay model-invocable: in Claude Code an opted-out skill is out of
+context and a command can't load it. A skill that no command invokes, with side effects (writes
+config) or a flow the user should start themselves, may carry a top-level
 `disable-model-invocation: true`. It must then also carry `metadata.opencode/autoinvoke: false`,
 and its description must end with "Only when the user explicitly asks." (Antigravity and Codex
-have no flag that reads it, so the sentence does the job there.) Everything else is
-model-invocable by default. In v1 three skills opt out: `setup-agent-primitives`, `deslop` and
-`quiz`.
+have no flag that reads it, so the sentence does the job there.) One skill opts out:
+`setup-agent-primitives`.
 
 ```yaml
 ---
-name: deslop
-description: Removes AI-generated slop from a change. Use when … Only when the user explicitly asks.
+name: setup-agent-primitives
+description: Writes a small always-applied rule … Use when … Only when the user explicitly asks.
 license: MIT
 disable-model-invocation: true
 metadata:
@@ -97,15 +99,16 @@ appear only in:
 
 - the setup rule and `skills/setup-agent-primitives/references/`;
 - a skill's `references/harness/<harness>.md`;
-- the adapter folders (`.claude/`, `.gemini/`, `.opencode/`, the plugin manifests);
+- the adapter folders (`.claude/`, `.gemini/`, `.opencode/`, the plugin manifests), though the
+  phase commands name capabilities too;
 - `legacy/`.
 
 `scripts/validate.sh` greps `skills/` for the common tool names and for old paths.
 
 ## Wrappers
 
-Every skill that opts out (above) gets a thin same-name command wrapper, but only where the harness
-doesn't already make a skill `/name`:
+A skill the user runs by name (`setup-agent-primitives`, `deslop`, `quiz`) gets a thin same-name
+command wrapper, but only where the harness doesn't already make a skill `/name`:
 
 | File | Shape |
 |---|---|
@@ -114,8 +117,32 @@ doesn't already make a skill `/name`:
 
 No `.claude/commands/` wrapper: Claude Code runs a skill over a same-name command file, so it
 would never run (`scripts/validate.sh` rejects one). Keep the two in parity. A wrapper only points
-at the skill; the behaviour lives in `SKILL.md`. Commands with their own name that compose several
-skills, as Addy's lifecycle commands do (`/ship`, `/build`), are a separate pattern, not yet used here.
+at the skill; the behaviour lives in `SKILL.md`.
+
+## Phase commands
+
+One command per lifecycle phase, after Addy's: `/spec` (Define), `/plan`, `/build`, `/test`
+(Verify), `/review`, `/ship`. Each phase has one or more skills, and its command invokes them;
+the README index lists which.
+
+| File | Shape |
+|---|---|
+| `.claude/commands/<phase>.md` | front matter `description`, `argument-hint`, `disable-model-invocation: true`; the plugin loads it as `/agent-primitives:<phase>` |
+| `.opencode/commands/<phase>.md` | front matter `description`; `agent: plan` on `spec` and `plan`, so OpenCode holds `plan-mode` |
+| `.gemini/commands/<phase>.toml` | `description = "…"`, `prompt = """…"""` |
+
+- **The command carries the opt-out;** every skill it invokes stays model-invocable.
+- **The body is thin,** at most 25 lines: "Invoke the `<a>` skill, then `<b>`", the phase's 3-6
+  steps, and the user's arguments (`$ARGUMENTS`, `{{args}}`). The behaviour lives in the skills.
+- **Backticked names** in a command are skills or capabilities, nothing else.
+- **No skill takes a phase name** or a name Claude Code reserves or replaces (`ship`, `verify`,
+  `simplify`).
+
+`scripts/validate.sh` checks that each phase command exists in all three folders, that a
+`.claude/commands` file has `description` and `disable-model-invocation: true`, that every skill
+a command invokes exists and is model-invocable, that every `.opencode`/`.gemini` command is a
+phase command or a same-name wrapper, that no skill folder takes a reserved name, and that the
+README lists every skill and phase command.
 
 ## Versions
 
@@ -129,6 +156,6 @@ One version for the whole repo, the same in every manifest: `plugin.json`,
 bash scripts/validate.sh
 ```
 
-It checks the front matter, the opt-out, wrapper parity, the manifests' versions and JSON, tool
-names in skill text and the top-level file set. Update the README index when a skill is added,
-renamed or removed.
+It checks the front matter, the opt-out, the phase commands, wrapper parity, the README index,
+the manifests' versions and JSON, tool names in skill text and the top-level file set. Update the
+README index when a skill is added, renamed or removed.

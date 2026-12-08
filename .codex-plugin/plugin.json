@@ -1,7 +1,7 @@
 {
   "name": "agent-primitives",
   "version": "0.1.0",
-  "description": "Tyler Reagan's development-workflow skills, written once for OpenCode, Claude Code, Antigravity, Codex and Cursor.",
+  "description": "Tyler Reagan's development-workflow skills and lifecycle phase commands (/spec /plan /build /test /review /ship), written once for OpenCode, Claude Code, Antigravity, Codex and Cursor.",
   "author": {
     "name": "Tyler Reagan",
     "url": "https://github.com/Tyler-Reagan"
@@ -12,8 +12,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "agent-primitives",
-    "shortDescription": "Development-workflow skills: deslop a diff, quiz before merge, per-harness setup.",
-    "longDescription": "Tyler Reagan's development-workflow skills, written once for OpenCode, Claude Code, Antigravity, Codex and Cursor.",
+    "shortDescription": "Development-workflow skills and phase commands: spec, plan, build, test, review, ship.",
+    "longDescription": "Tyler Reagan's development-workflow skills and lifecycle phase commands (/spec /plan /build /test /review /ship), written once for OpenCode, Claude Code, Antigravity, Codex and Cursor.",
     "developerName": "Tyler Reagan",
     "category": "Productivity",
     "capabilities": [
