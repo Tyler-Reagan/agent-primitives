@@ -1,139 +1,139 @@
 #!/usr/bin/env bash
-# Link this repo's commands (OpenCode / Cursor) or skills (Antigravity) into the target folder.
+# Link this repo's skills and command wrappers into each harness's folders.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 usage() {
   cat <<EOF
-Usage: ./install.sh [options] [name ...]
+Usage: scripts/link.sh [targets] [options] [name ...]
 
-Links commands from commands/ into OpenCode's (or Cursor's) commands folder, or skills from
-agy/skills/ into Antigravity's skills folder with --agy. The links point back at this checkout,
-so a git pull updates every installed item.
+Symlinks skills and command wrappers from this checkout into a harness's folders, so edits and
+git pulls are live. Targets combine; the default is --agents.
 
-With no arguments on a terminal, walks you through picking which items to install.
+  --agents      skills/*                -> $AGENTS_DIR
+  --claude      skills/*                -> $CLAUDE_SKILLS
+                .claude/commands/*      -> $CLAUDE_COMMANDS
+  --opencode    .opencode/commands/*    -> $OPENCODE_COMMANDS
+                legacy/opencode/*       -> $OPENCODE_SKILLS
+  --agy         skills/*, legacy/antigravity/* -> $AGY_DIR
+  --cursor      $(target_note cursor)
 
-  name ...      install these (deslop, /deslop, deslop.md and pathfinder all work)
-  -a, --all     install every item for the chosen target
-  -l, --list    show each item and whether it's installed, then exit
+With no names on a terminal, walks you through picking items.
+
+  name ...      link these (deslop, /deslop, deslop.md all work)
+  -a, --all     link every item for the chosen targets
+  -l, --list    show each item and whether it's linked, per target, then exit
+  -n, --dry-run print each link it would make, and change nothing
   -f, --force   if something else already has an item's name, back it up and replace it
-  --cursor      use Cursor's commands folder instead (shared by cursor-agent)
-  --agy         link agy/skills/ into Antigravity's global skills folder (agy CLI and App)
   -h, --help    show this help
 
-Source:      $SRC_DIR
-Destination: $DEST_DIR
-(set OPENCODE_COMMANDS_DIR, CURSOR_COMMANDS_DIR with --cursor, or AGY_SKILLS_DIR with --agy)
+Folders can be overridden with AGENTS_SKILLS_DIR, CLAUDE_SKILLS_DIR, CLAUDE_COMMANDS_DIR,
+OPENCODE_COMMANDS_DIR, OPENCODE_SKILLS_DIR and AGY_SKILLS_DIR.
 EOF
 }
 
-ALL=0 LIST=0 FORCE=0 WANT=()
-while [ $# -gt 0 ]; do
-  case $1 in
-    -a|--all) ALL=1 ;;
-    --cursor) use_target cursor ;;
-    --agy) use_target agy ;;
-    -l|--list) LIST=1 ;;
-    -f|--force) FORCE=1 ;;
-    -h|--help) usage; exit 0 ;;
-    -*) die "Unknown option: $1 (see --help)" ;;
-    *) WANT+=("$(normalize "$1")") ;;
-  esac
-  shift
-done
-
-repo_commands
-[ ${#CMD_NAMES[@]} -gt 0 ] || die "No ${ITEM_KIND}s found in $SRC_DIR"
-
-status_text() {
-  case $1 in
-    installed) echo "installed" ;;
-    missing) echo "not installed" ;;
-    conflict) echo "name taken" ;;
-  esac
-}
+parse_args "$@"
+repo_entries
 
 if [ $LIST = 1 ]; then
-  say "${TARGET_LABEL} in $SRC_DIR -> $DEST_DIR"
-  for name in "${CMD_NAMES[@]}"; do
-    st=$(status_of "$name")
-    case $st in installed) c=$G ;; conflict) c=$Y ;; *) c=$D ;; esac
-    printf '  %-16s %s%-14s%s %s\n' "/$name" "$c" "$(status_text "$st")" "$N" "$(description_of "$(desc_file_of "$SRC_DIR" "$name")")"
+  for t in "${TARGETS[@]}"; do
+    say "${B}$(target_label "$t")${N} ${D}(--$t)${N}"
+    note=$(target_note "$t")
+    [ -n "$note" ] && say "  ${D}$note${N}"
+    for ((i = 0; i < ${#E_NAME[@]}; i++)); do
+      [ "${E_TARGET[$i]}" = "$t" ] || continue
+      st=$(status_of "${E_DEST[$i]}" "${E_SRCREAL[$i]}")
+      case $st in installed) c=$G ;; conflict) c=$Y ;; *) c=$D ;; esac
+      printf '  %-24s %-8s %s%-11s%s %s\n' "${E_NAME[$i]}" "${E_KIND[$i]}" "$c" "$(status_text "$st")" "$N" "${E_DEST[$i]}"
+    done
   done
   exit 0
 fi
 
+[ ${#E_NAME[@]} -gt 0 ] || { print_target_notes; say "Nothing to link for ${TARGETS[*]}."; exit 0; }
+
 SELECTED=()
 if [ $ALL = 1 ]; then
-  SELECTED=("${CMD_NAMES[@]}")
+  for ((i = 0; i < ${#E_NAME[@]}; i++)); do SELECTED+=("$i"); done
 elif [ ${#WANT[@]} -gt 0 ]; then
-  for name in "${WANT[@]}"; do
-    contains "$name" "${CMD_NAMES[@]}" || die "No $ITEM_KIND '$name' in $SRC_DIR (see --list)"
-  done
-  SELECTED=("${WANT[@]}")
+  select_wanted
 elif interactive; then
-  say "${B}${TARGET_LABEL}: install${N}"
-  say "  from ${D}$SRC_DIR${N}"
-  say "  into ${D}$DEST_DIR${N}"
+  say "${B}Link from ${D}$REPO_DIR${N}"
   say ""
-
   MENU_LABELS=() MENU_CHECKED=()
-  for name in "${CMD_NAMES[@]}"; do
-    st=$(status_of "$name")
-    MENU_LABELS+=("$(printf '%-16s %-15s %s' "/$name" "($(status_text "$st"))" "$(description_of "$(desc_file_of "$SRC_DIR" "$name")")")")
+  for ((i = 0; i < ${#E_NAME[@]}; i++)); do
+    st=$(status_of "${E_DEST[$i]}" "${E_SRCREAL[$i]}")
+    MENU_LABELS+=("$(printf '%-9s %-8s %-24s %-13s %s' "${E_TARGET[$i]}" "${E_KIND[$i]}" "${E_NAME[$i]}" "($(status_text "$st"))" "$(description_of "$(desc_file "${E_KIND[$i]}" "${E_SRC[$i]}")")")")
     if [ "$st" = missing ]; then MENU_CHECKED+=(1); else MENU_CHECKED+=(0); fi
   done
-  tui_select "Step 1 of 2 · Pick ${ITEM_KIND}s to install" || { say "Cancelled, nothing changed."; exit 0; }
-  for ((i = 0; i < ${#CMD_NAMES[@]}; i++)); do
-    [ "${MENU_CHECKED[$i]}" = 1 ] && SELECTED+=("${CMD_NAMES[$i]}")
+  tui_select "Step 1 of 2 · Pick items to link" || { say "Cancelled, nothing changed."; exit 0; }
+  for ((i = 0; i < ${#E_NAME[@]}; i++)); do
+    [ "${MENU_CHECKED[$i]}" = 1 ] && SELECTED+=("$i")
   done
   [ ${#SELECTED[@]} -gt 0 ] || { say "Nothing selected, nothing changed."; exit 0; }
 
-  say "${B}Step 2 of 2 · Review${N}"
-  conflicts=0
-  for name in "${SELECTED[@]}"; do
-    dest=$(dest_path_of "$name")
-    case $(status_of "$name") in
-      missing)   say "  ${G}link${N}     /$name" ;;
-      installed) say "  ${D}keep${N}     /$name ${D}(already linked)${N}" ;;
-      conflict)  say "  ${Y}replace${N}  /$name ${D}($dest already exists)${N}"; conflicts=$((conflicts + 1)) ;;
-    esac
-  done
-  say ""
-  if [ $conflicts -gt 0 ] && [ $FORCE = 0 ]; then
-    if ask "Back up and replace the $conflicts existing path(s) marked replace? [y/N]" n; then
-      FORCE=1
-    else
-      say "Those will be skipped."
+  if [ $DRY_RUN = 0 ]; then
+    say "${B}Step 2 of 2 · Review${N}"
+    conflicts=0
+    for i in "${SELECTED[@]}"; do
+      case $(status_of "${E_DEST[$i]}" "${E_SRCREAL[$i]}") in
+        missing)   say "  ${G}link${N}     ${E_DEST[$i]}" ;;
+        installed) say "  ${D}keep${N}     ${E_DEST[$i]} ${D}(already linked)${N}" ;;
+        conflict)  say "  ${Y}replace${N}  ${E_DEST[$i]} ${D}(already exists)${N}"; conflicts=$((conflicts + 1)) ;;
+      esac
+    done
+    say ""
+    if [ $conflicts -gt 0 ] && [ $FORCE = 0 ]; then
+      if ask "Back up and replace the $conflicts existing path(s) marked replace? [y/N]" n; then
+        FORCE=1
+      else
+        say "Those will be skipped."
+      fi
     fi
+    ask "Proceed? [Y/n]" y || { say "Cancelled, nothing changed."; exit 0; }
+    say ""
   fi
-  ask "Proceed? [Y/n]" y || { say "Cancelled, nothing changed."; exit 0; }
-  say ""
 else
-  die "Not a terminal: name the ${ITEM_KIND}s to install, or pass --all (see --help)"
+  die "Not a terminal: name the items to link, or pass --all (see --help)"
 fi
 
-mkdir -p "$DEST_DIR" || die "Couldn't create $DEST_DIR"
+print_target_notes
+
+if [ $DRY_RUN = 1 ]; then
+  say "Dry run: nothing is changed."
+  for i in "${SELECTED[@]}"; do
+    case $(status_of "${E_DEST[$i]}" "${E_SRCREAL[$i]}") in
+      missing)   say "  link     ${E_DEST[$i]} -> ${E_SRC[$i]}" ;;
+      installed) say "  keep     ${E_DEST[$i]} -> ${E_SRC[$i]} (already linked)" ;;
+      conflict)
+        if [ $FORCE = 1 ]; then say "  replace  ${E_DEST[$i]} -> ${E_SRC[$i]} (backs up the existing path)"
+        else say "  skip     ${E_DEST[$i]} -> ${E_SRC[$i]} (name taken; --force backs it up and replaces it)"
+        fi ;;
+    esac
+  done
+  exit 0
+fi
 
 linked=0 skipped=0 failed=0
-for name in "${SELECTED[@]}"; do
-  src=$(src_path_of "$name") dest=$(dest_path_of "$name")
-  case $(status_of "$name") in
+for i in "${SELECTED[@]}"; do
+  src=${E_SRC[$i]} dest=${E_DEST[$i]} label="${E_TARGET[$i]}/${E_NAME[$i]}"
+  mkdir -p "$(dirname "$dest")" || { warn "  ! $label: couldn't create $(dirname "$dest")"; failed=$((failed + 1)); continue; }
+  case $(status_of "$dest" "${E_SRCREAL[$i]}") in
     installed)
-      say "  = /$name already linked" ;;
+      say "  = $label already linked" ;;
     missing)
-      if ln -s "$src" "$dest"; then say "  ${G}+${N} /$name"; linked=$((linked + 1))
-      else warn "  ! /$name: couldn't link"; failed=$((failed + 1)); fi ;;
+      if ln -s "$src" "$dest"; then say "  ${G}+${N} $label ${D}($dest)${N}"; linked=$((linked + 1))
+      else warn "  ! $label: couldn't link"; failed=$((failed + 1)); fi ;;
     conflict)
       if [ $FORCE = 1 ]; then
         backup="$dest.bak.$(date +%Y%m%d%H%M%S)"
         if mv "$dest" "$backup" && ln -s "$src" "$dest"; then
-          say "  ${G}+${N} /$name ${D}(replaced; the old path is at $backup)${N}"; linked=$((linked + 1))
+          say "  ${G}+${N} $label ${D}(replaced; the old path is at $backup)${N}"; linked=$((linked + 1))
         else
-          warn "  ! /$name: couldn't replace $dest"; failed=$((failed + 1))
+          warn "  ! $label: couldn't replace $dest"; failed=$((failed + 1))
         fi
       else
-        warn "  ! /$name skipped: $dest already exists (--force backs it up and replaces it)"
+        warn "  ! $label skipped: $dest already exists (--force backs it up and replaces it)"
         skipped=$((skipped + 1))
       fi ;;
   esac
@@ -142,17 +142,7 @@ done
 say ""
 say "Linked $linked, skipped $skipped, failed $failed."
 if [ $linked -gt 0 ]; then
-  case $TARGET in
-    opencode)
-      say "Type the command in a new OpenCode session. To check it registered:"
-      say "  ${D}opencode api GET /api/command${N}"
-      ;;
-    cursor)
-      say "Type the command in Cursor or cursor-agent."
-      ;;
-    agy)
-      say "Run /skills reload in agy, or start a new session. Both agy CLI and Antigravity App read $DEST_DIR."
-      ;;
-  esac
+  say "Start a new session in each harness to pick them up (in agy, /skills reload also works)."
+  say "Then run setup-agent-primitives once per harness."
 fi
 [ $((skipped + failed)) = 0 ]

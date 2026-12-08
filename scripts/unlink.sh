@@ -1,120 +1,104 @@
 #!/usr/bin/env bash
-# Remove links install.sh made. Paths this repo didn't link are never touched.
+# Remove links link.sh made. Paths this repo didn't link are never touched.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
 
 usage() {
   cat <<EOF
-Usage: ./uninstall.sh [options] [name ...]
+Usage: scripts/unlink.sh [targets] [options] [name ...]
 
-Removes links from the target folder that point into this repo. Anything else in that folder,
-including paths install.sh backed up, is left alone.
+Removes links in a harness's folders that point into this checkout. Anything else there,
+including paths link.sh backed up, is left alone. Targets are the same as link.sh's (--agents,
+--claude, --opencode, --agy, --cursor) and combine; the default is --agents.
 
-With no arguments on a terminal, walks you through picking which items to remove.
+With no names on a terminal, walks you through picking items.
 
-  name ...      remove these (deslop, /deslop, deslop.md and pathfinder all work)
-  -a, --all     remove every item this repo installed for the chosen target
-  -l, --list    show the installed items, then exit
-  --cursor      use Cursor's commands folder instead (shared by cursor-agent)
-  --agy         use Antigravity's global skills folder instead (agy CLI and App)
+  name ...      remove these (deslop, /deslop, deslop.md all work)
+  -a, --all     remove every link this repo made for the chosen targets
+  -l, --list    show the links, per target, then exit
+  -n, --dry-run print each link it would remove, and change nothing
   -h, --help    show this help
 
-Folder: $DEST_DIR
-(set OPENCODE_COMMANDS_DIR, CURSOR_COMMANDS_DIR with --cursor, or AGY_SKILLS_DIR with --agy)
+Folders can be overridden with the same variables as link.sh (see link.sh --help).
 EOF
 }
 
-ALL=0 LIST=0 WANT=()
-while [ $# -gt 0 ]; do
-  case $1 in
-    -a|--all) ALL=1 ;;
-    --cursor) use_target cursor ;;
-    --agy) use_target agy ;;
-    -l|--list) LIST=1 ;;
-    -h|--help) usage; exit 0 ;;
-    -*) die "Unknown option: $1 (see --help)" ;;
-    *) WANT+=("$(normalize "$1")") ;;
-  esac
-  shift
-done
-
-linked_commands
+parse_args "$@"
+linked_entries
 
 # A link can outlive its source when the item is deleted from the repo.
 note_of() {
-  local dest desc_file
-  dest=$(dest_path_of "$1")
-  desc_file=$(desc_file_of "$DEST_DIR" "$1")
-  if [ -f "$desc_file" ]; then description_of "$desc_file"
-  elif [ -e "$dest" ]; then echo ""
+  if [ -e "${E_DEST[$1]}" ]; then description_of "$(desc_file "${E_KIND[$1]}" "${E_DEST[$1]}")"
   else echo "(no longer in the repo)"
   fi
 }
 
-if [ ${#LINK_NAMES[@]} = 0 ]; then
-  [ ${#WANT[@]} -gt 0 ] && die "No ${ITEM_KIND}s from this repo are installed in $DEST_DIR"
-  say "No ${ITEM_KIND}s from this repo are installed in $DEST_DIR."
+if [ $LIST = 1 ]; then
+  for t in "${TARGETS[@]}"; do
+    say "${B}$(target_label "$t")${N} ${D}(--$t)${N}"
+    n=0
+    for ((i = 0; i < ${#E_NAME[@]}; i++)); do
+      [ "${E_TARGET[$i]}" = "$t" ] || continue
+      printf '  %-24s %-8s %s\n' "${E_NAME[$i]}" "${E_KIND[$i]}" "${E_DEST[$i]}"
+      n=$((n + 1))
+    done
+    [ $n = 0 ] && say "  ${D}no links from this repo${N}"
+  done
   exit 0
 fi
 
-if [ $LIST = 1 ]; then
-  say "Installed from $SRC_DIR into $DEST_DIR"
-  for name in "${LINK_NAMES[@]}"; do
-    printf '  %-16s %s\n' "/$name" "$(note_of "$name")"
-  done
+if [ ${#E_NAME[@]} = 0 ]; then
+  [ ${#WANT[@]} -gt 0 ] && die "No links from this repo for ${TARGETS[*]}"
+  say "No links from this repo for ${TARGETS[*]}."
   exit 0
 fi
 
 SELECTED=()
 if [ $ALL = 1 ]; then
-  SELECTED=("${LINK_NAMES[@]}")
+  for ((i = 0; i < ${#E_NAME[@]}; i++)); do SELECTED+=("$i"); done
 elif [ ${#WANT[@]} -gt 0 ]; then
-  for name in "${WANT[@]}"; do
-    dest=$(dest_path_of "$name")
-    if contains "$name" "${LINK_NAMES[@]}"; then
-      SELECTED+=("$name")
-    elif [ -e "$dest" ] || [ -L "$dest" ]; then
-      die "/$name in $DEST_DIR wasn't installed from this repo; leaving it alone"
-    else
-      die "/$name isn't installed (see --list)"
-    fi
-  done
+  select_wanted
 elif interactive; then
-  say "${B}${TARGET_LABEL}: uninstall${N}"
-  say "  from ${D}$DEST_DIR${N}"
-  say "  ${D}only links into $SRC_DIR are listed${N}"
+  say "${B}Unlink: only links into ${D}$REPO_DIR${N}${B} are listed${N}"
   say ""
-
   MENU_LABELS=() MENU_CHECKED=()
-  for name in "${LINK_NAMES[@]}"; do
-    MENU_LABELS+=("$(printf '%-16s %s' "/$name" "$(note_of "$name")")")
+  for ((i = 0; i < ${#E_NAME[@]}; i++)); do
+    MENU_LABELS+=("$(printf '%-9s %-8s %-24s %s' "${E_TARGET[$i]}" "${E_KIND[$i]}" "${E_NAME[$i]}" "$(note_of "$i")")")
     MENU_CHECKED+=(0)
   done
-  tui_select "Step 1 of 2 · Pick ${ITEM_KIND}s to remove" || { say "Cancelled, nothing changed."; exit 0; }
-  for ((i = 0; i < ${#LINK_NAMES[@]}; i++)); do
-    [ "${MENU_CHECKED[$i]}" = 1 ] && SELECTED+=("${LINK_NAMES[$i]}")
+  tui_select "Step 1 of 2 · Pick links to remove" || { say "Cancelled, nothing changed."; exit 0; }
+  for ((i = 0; i < ${#E_NAME[@]}; i++)); do
+    [ "${MENU_CHECKED[$i]}" = 1 ] && SELECTED+=("$i")
   done
   [ ${#SELECTED[@]} -gt 0 ] || { say "Nothing selected, nothing changed."; exit 0; }
 
-  say "${B}Step 2 of 2 · Review${N}"
-  for name in "${SELECTED[@]}"; do say "  ${R}remove${N}  /$name"; done
-  say ""
-  ask "Proceed? [y/N]" n || { say "Cancelled, nothing changed."; exit 0; }
-  say ""
+  if [ $DRY_RUN = 0 ]; then
+    say "${B}Step 2 of 2 · Review${N}"
+    for i in "${SELECTED[@]}"; do say "  ${R}remove${N}  ${E_DEST[$i]}"; done
+    say ""
+    ask "Proceed? [y/N]" n || { say "Cancelled, nothing changed."; exit 0; }
+    say ""
+  fi
 else
-  die "Not a terminal: name the ${ITEM_KIND}s to remove, or pass --all (see --help)"
+  die "Not a terminal: name the items to remove, or pass --all (see --help)"
+fi
+
+if [ $DRY_RUN = 1 ]; then
+  say "Dry run: nothing is changed."
+  for i in "${SELECTED[@]}"; do say "  remove   ${E_DEST[$i]} -> ${E_SRC[$i]}"; done
+  exit 0
 fi
 
 removed=0 failed=0
-for name in "${SELECTED[@]}"; do
-  dest=$(dest_path_of "$name")
-  if is_ours "$dest" && rm "$dest"; then
-    say "  ${R}-${N} /$name"; removed=$((removed + 1))
+for i in "${SELECTED[@]}"; do
+  dest=${E_DEST[$i]} label="${E_TARGET[$i]}/${E_NAME[$i]}"
+  if is_ours "$dest" "${E_SRCREAL[$i]}" && rm "$dest"; then
+    say "  ${R}-${N} $label ${D}($dest)${N}"; removed=$((removed + 1))
     for b in "$dest".bak.*; do
-      [ -e "$b" ] && say "    ${D}a path install.sh replaced is backed up at $b; mv it back to restore it${N}"
+      [ -e "$b" ] && say "    ${D}a path link.sh replaced is backed up at $b; mv it back to restore it${N}"
     done
   else
-    warn "  ! /$name: couldn't remove $dest"; failed=$((failed + 1))
+    warn "  ! $label: couldn't remove $dest"; failed=$((failed + 1))
   fi
 done
 

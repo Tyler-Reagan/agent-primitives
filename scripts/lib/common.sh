@@ -1,40 +1,50 @@
-# Shared by install.sh and uninstall.sh. Kept to bash 3.2, which is what macOS ships as /bin/bash.
+# Shared by link.sh and unlink.sh. Kept to bash 3.2, which is what macOS ships as /bin/bash.
 
-REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-OPENCODE_SRC_DIR="$REPO_DIR/commands"
-OPENCODE_DIR="${OPENCODE_COMMANDS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode/commands}"
-# Cursor and cursor-agent (its CLI) both read user commands from here.
-CURSOR_DIR="${CURSOR_COMMANDS_DIR:-$HOME/.cursor/commands}"
+REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
+
+AGENTS_DIR=${AGENTS_SKILLS_DIR:-$HOME/.agents/skills}
+CLAUDE_SKILLS=${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}
+CLAUDE_COMMANDS=${CLAUDE_COMMANDS_DIR:-$HOME/.claude/commands}
+OPENCODE_COMMANDS=${OPENCODE_COMMANDS_DIR:-$CONFIG_HOME/opencode/commands}
+OPENCODE_SKILLS=${OPENCODE_SKILLS_DIR:-$CONFIG_HOME/opencode/skills}
 # Both Antigravity CLI (agy) and Antigravity App read global skills from here.
-AGY_SRC_DIR="$REPO_DIR/agy/skills"
-AGY_DIR="${AGY_SKILLS_DIR:-$HOME/.gemini/config/skills}"
+AGY_DIR=${AGY_SKILLS_DIR:-$HOME/.gemini/config/skills}
 
-use_target() {
-  TARGET=$1
-  case $TARGET in
-    opencode)
-      ITEM_KIND=command
-      TARGET_LABEL="OpenCode commands"
-      SRC_DIR=$OPENCODE_SRC_DIR
-      DEST_DIR=$OPENCODE_DIR
-      ;;
-    cursor)
-      ITEM_KIND=command
-      TARGET_LABEL="Cursor commands"
-      SRC_DIR=$OPENCODE_SRC_DIR
-      DEST_DIR=$CURSOR_DIR
-      ;;
-    agy)
-      ITEM_KIND=skill
-      TARGET_LABEL="Antigravity skills"
-      SRC_DIR=$AGY_SRC_DIR
-      DEST_DIR=$AGY_DIR
-      ;;
+ALL_TARGETS="agents claude opencode agy cursor"
+
+target_label() {
+  case $1 in
+    agents) echo "Agent Skills folder (Codex, Cursor, OpenCode)" ;;
+    claude) echo "Claude Code" ;;
+    opencode) echo "OpenCode (commands, legacy skills)" ;;
+    agy) echo "Antigravity (agy CLI and App)" ;;
+    cursor) echo "Cursor" ;;
   esac
-  SRC_DIR_REAL=$(cd "$SRC_DIR" 2>/dev/null && pwd -P)
 }
 
-use_target opencode
+# A target with nothing to link says why.
+target_note() {
+  case $1 in
+    cursor) echo "nothing to link: Cursor reads skills from ~/.agents/skills (use --agents), and whether ~/.cursor/commands takes the .claude/commands format is unverified" ;;
+  esac
+}
+
+# Sets G_KIND, G_SRC, G_DEST: the (kind, source folder, destination folder) groups of target $1.
+target_groups() {
+  G_KIND=() G_SRC=() G_DEST=()
+  case $1 in
+    agents)   _group skill "$REPO_DIR/skills" "$AGENTS_DIR" ;;
+    claude)   _group skill "$REPO_DIR/skills" "$CLAUDE_SKILLS"
+              _group command "$REPO_DIR/.claude/commands" "$CLAUDE_COMMANDS" ;;
+    opencode) _group command "$REPO_DIR/.opencode/commands" "$OPENCODE_COMMANDS"
+              _group skill "$REPO_DIR/legacy/opencode" "$OPENCODE_SKILLS" ;;
+    agy)      _group skill "$REPO_DIR/skills" "$AGY_DIR"
+              _group skill "$REPO_DIR/legacy/antigravity" "$AGY_DIR" ;;
+    cursor)   ;;
+  esac
+}
+_group() { G_KIND+=("$1"); G_SRC+=("$2"); G_DEST+=("$3"); }
 
 if [ -t 1 ]; then
   B=$'\033[1m' D=$'\033[2m' R=$'\033[31m' G=$'\033[32m' Y=$'\033[33m' N=$'\033[0m'
@@ -49,28 +59,19 @@ die()  { printf '%s%s%s\n' "$R" "$*" "$N" >&2; exit 1; }
 # Accept a name as typed: /deslop, deslop.md, deslop/ and deslop are the same item.
 normalize() { local n=${1#/}; n=${n%/}; printf '%s' "${n%.md}"; }
 
-src_path_of() {
-  if [ "$ITEM_KIND" = skill ]; then printf '%s/%s' "$SRC_DIR" "$1"
-  else printf '%s/%s.md' "$SRC_DIR" "$1"
-  fi
-}
-
-dest_path_of() {
-  if [ "$ITEM_KIND" = skill ]; then printf '%s/%s' "$DEST_DIR" "$1"
-  else printf '%s/%s.md' "$DEST_DIR" "$1"
-  fi
-}
-
-desc_file_of() {
-  if [ "$ITEM_KIND" = skill ]; then printf '%s/%s/SKILL.md' "$1" "$2"
-  else printf '%s/%s.md' "$1" "$2"
-  fi
-}
-
 contains() {
   local needle=$1 x; shift
   for x in "$@"; do [ "$x" = "$needle" ] && return 0; done
   return 1
+}
+
+# item_path kind dir name: where an item lives inside dir.
+item_path() {
+  if [ "$1" = skill ]; then printf '%s/%s' "$2" "$3"; else printf '%s/%s.md' "$2" "$3"; fi
+}
+
+desc_file() {
+  if [ "$1" = skill ]; then printf '%s/SKILL.md' "$2"; else printf '%s' "$2"; fi
 }
 
 description_of() {
@@ -101,7 +102,9 @@ description_of() {
   ' "$1" 2>/dev/null
 }
 
-# True if $1 is a symlink into this repo's active source dir, even if its target has since been deleted.
+real_dir() { (cd "$1" 2>/dev/null && pwd -P); }
+
+# True if $1 is a symlink into the real folder $2, even if its target has since been deleted.
 is_ours() {
   [ -L "$1" ] || return 1
   local t d
@@ -109,49 +112,112 @@ is_ours() {
   t=${t%/}
   case $t in /*) ;; *) t="$(dirname "$1")/$t" ;; esac
   d=$(cd "$(dirname "$t")" 2>/dev/null && pwd -P) || d=$(dirname "$t")
-  [ "$d" = "$SRC_DIR_REAL" ]
+  [ "$d" = "$2" ]
 }
 
 # installed | missing | conflict (something else already sits at the destination)
-status_of() {
-  local dest
-  dest=$(dest_path_of "$1")
-  if is_ours "$dest"; then echo installed
-  elif [ -e "$dest" ] || [ -L "$dest" ]; then echo conflict
+status_of() { # dest src_real
+  if is_ours "$1" "$2"; then echo installed
+  elif [ -e "$1" ] || [ -L "$1" ]; then echo conflict
   else echo missing
   fi
 }
 
-repo_commands() {
-  CMD_NAMES=()
-  local f
-  if [ "$ITEM_KIND" = skill ]; then
-    for f in "$SRC_DIR"/*/SKILL.md; do
-      [ -f "$f" ] || continue
-      f=${f%/SKILL.md}; CMD_NAMES+=("${f##*/}")
-    done
-  else
-    for f in "$SRC_DIR"/*.md; do
-      [ -f "$f" ] || continue
-      f=${f##*/}; CMD_NAMES+=("${f%.md}")
-    done
-  fi
+status_text() {
+  case $1 in
+    installed) echo "linked" ;;
+    missing) echo "not linked" ;;
+    conflict) echo "name taken" ;;
+  esac
 }
 
-linked_commands() {
-  LINK_NAMES=()
-  local f
-  if [ "$ITEM_KIND" = skill ]; then
-    for f in "$DEST_DIR"/*; do
-      is_ours "$f" || continue
-      LINK_NAMES+=("${f##*/}")
+# Entries: one per (target, item). E_TARGET E_KIND E_NAME E_SRC E_DEST E_SRCREAL.
+reset_entries() { E_TARGET=() E_KIND=() E_NAME=() E_SRC=() E_DEST=() E_SRCREAL=(); }
+add_entry() { E_TARGET+=("$1"); E_KIND+=("$2"); E_NAME+=("$3"); E_SRC+=("$4"); E_DEST+=("$5"); E_SRCREAL+=("$6"); }
+
+# Every item the repo offers for the chosen targets.
+repo_entries() {
+  reset_entries
+  local t g f name real
+  for t in "${TARGETS[@]}"; do
+    target_groups "$t"
+    for ((g = 0; g < ${#G_KIND[@]}; g++)); do
+      real=$(real_dir "${G_SRC[$g]}") || continue
+      if [ "${G_KIND[$g]}" = skill ]; then
+        for f in "${G_SRC[$g]}"/*/SKILL.md; do
+          [ -f "$f" ] || continue
+          f=${f%/SKILL.md}; name=${f##*/}
+          add_entry "$t" skill "$name" "$f" "$(item_path skill "${G_DEST[$g]}" "$name")" "$real"
+        done
+      else
+        for f in "${G_SRC[$g]}"/*.md; do
+          [ -f "$f" ] || continue
+          name=${f##*/}; name=${name%.md}
+          add_entry "$t" command "$name" "$f" "$(item_path command "${G_DEST[$g]}" "$name")" "$real"
+        done
+      fi
     done
-  else
-    for f in "$DEST_DIR"/*.md; do
-      is_ours "$f" || continue
-      f=${f##*/}; LINK_NAMES+=("${f%.md}")
+  done
+}
+
+# Every link in the chosen targets' folders that points into this repo.
+linked_entries() {
+  reset_entries
+  local t g f name real
+  for t in "${TARGETS[@]}"; do
+    target_groups "$t"
+    for ((g = 0; g < ${#G_KIND[@]}; g++)); do
+      real=$(real_dir "${G_SRC[$g]}") || continue
+      for f in "${G_DEST[$g]}"/*; do
+        is_ours "$f" "$real" || continue
+        name=${f##*/}
+        [ "${G_KIND[$g]}" = command ] && name=${name%.md}
+        add_entry "$t" "${G_KIND[$g]}" "$name" "$(readlink "$f")" "$f" "$real"
+      done
     done
-  fi
+  done
+}
+
+# Parses the options both scripts share; the rest go to WANT. Sets TARGETS, ALL, LIST, FORCE, DRY_RUN.
+parse_args() {
+  TARGETS=() WANT=() ALL=0 LIST=0 FORCE=0 DRY_RUN=0
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --agents|--claude|--opencode|--agy|--cursor)
+        contains "${1#--}" ${TARGETS[@]+"${TARGETS[@]}"} || TARGETS+=("${1#--}") ;;
+      -a|--all) ALL=1 ;;
+      -l|--list) LIST=1 ;;
+      -f|--force) FORCE=1 ;;
+      -n|--dry-run) DRY_RUN=1 ;;
+      -h|--help) usage; exit 0 ;;
+      -*) die "Unknown option: $1 (see --help)" ;;
+      *) WANT+=("$(normalize "$1")") ;;
+    esac
+    shift
+  done
+  [ ${#TARGETS[@]} -gt 0 ] || TARGETS=(agents)
+}
+
+print_target_notes() {
+  local t note
+  for t in "${TARGETS[@]}"; do
+    note=$(target_note "$t")
+    [ -n "$note" ] && say "${D}$(target_label "$t"): $note${N}"
+  done
+  return 0
+}
+
+# Keeps only the entries named in WANT. Fails on a name no chosen target has.
+select_wanted() {
+  local i w found
+  SELECTED=()
+  for w in "${WANT[@]}"; do
+    found=0
+    for ((i = 0; i < ${#E_NAME[@]}; i++)); do
+      if [ "${E_NAME[$i]}" = "$w" ]; then SELECTED+=("$i"); found=1; fi
+    done
+    [ $found = 1 ] || die "No item '$w' for ${TARGETS[*]} (see --list)"
+  done
 }
 
 interactive() { [ -t 0 ] && [ -t 1 ]; }
