@@ -77,8 +77,13 @@ def wrappers(n, src, c):
     }
 
 def index(cmds):
-    out = [INDEX_BEGIN,
-           "<!-- Generated from commands-source/ by scripts/sync-commands.sh; edit those files, not this block. -->"]
+    out = [
+        INDEX_BEGIN,
+        "<!-- Generated from commands-source/ by scripts/sync-commands.sh; edit those files, not this block. -->",
+        "",
+        "| Phase | Command | What it does | Skills |",
+        "|---|---|---|---|",
+    ]
     for n, (src, c) in cmds.items():
         what = re.sub(r"^[A-Za-z]+: ", "", c["description"])
         what = what[0].upper() + what[1:] + (" (in plan mode)" if c["plan-mode"] else "")
@@ -88,8 +93,10 @@ def index(cmds):
             if os.path.isfile(os.path.join(repo, ".opencode/commands", f"{s}.md")):
                 cell += f" (also `/{s}`)"
             skills.append(cell)
-        out += ["", f"### {c['phase']}", "", "| Command | What it does | Skills |", "|---|---|---|",
-                f"| `/{n} {c['argument-hint']}` | {what} | {', '.join(skills)} |"]
+        out.append(f"| {c['phase']} | `/{n} {c['argument-hint']}` | {what} | {', '.join(skills)} |")
+    out.append(
+        "| Meta | `/check-install` | Read-only: scans local skill folders for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | [`check-install`](skills/check-install/SKILL.md) |"
+    )
     out += ["", INDEX_END]
     return "\n".join(out)
 
