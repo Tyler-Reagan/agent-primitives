@@ -38,7 +38,6 @@ front_matter() {
 
 unquote() { local v=$1; v=${v#\"}; v=${v%\"}; v=${v#\'}; v=${v%\'}; printf '%s' "$v"; }
 
-# --- Skills ---------------------------------------------------------------------------------
 n_skills=0
 for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
   [ -f "$skill_md" ] || continue
@@ -94,7 +93,6 @@ done <<EOF
 $(grep -rnE "$TOOL_PATTERN" "$SKILLS_DIR" 2>/dev/null)
 EOF
 
-# --- Wrappers -------------------------------------------------------------------------------
 wrapped=""
 for a in $ADAPTERS; do
   d=${a%%:*} ext=${a##*:}
@@ -123,7 +121,6 @@ for f in .claude/commands/*.md; do
   [ -d "$REPO_DIR/skills/$n" ] && fail "$f: shadowed by skills/$n in Claude Code; remove it"
 done
 
-# --- Manifests ------------------------------------------------------------------------------
 versions=""
 for f in plugin.json .claude-plugin/*.json .codex-plugin/*.json .cursor-plugin/*.json .agents/plugins/*.json; do
   [ -f "$f" ] || { fail "manifest $f is missing"; continue; }
@@ -151,14 +148,12 @@ elif [ "$n_versions" = 0 ]; then
   fail "no version field in any manifest"
 fi
 
-# --- Old paths ------------------------------------------------------------------------------
 while IFS= read -r hit; do
   [ -n "$hit" ] && fail "old path: $hit"
 done <<EOF
 $(grep -rnE "$OLD_PATH_PATTERN" README.md AGENTS.md CONTRIBUTING.md skills legacy scripts .claude .gemini .opencode 2>/dev/null)
 EOF
 
-# --- Top level ------------------------------------------------------------------------------
 for f in * .[!.]*; do
   [ -e "$f" ] || [ -L "$f" ] || continue
   [ -d "$f" ] && [ ! -L "$f" ] && continue
