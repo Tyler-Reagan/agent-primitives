@@ -78,9 +78,8 @@ stay model-invocable so it can load them.
 
 - **Claude Code** gets the commands from the plugin, namespaced: `/agent-primitives:spec` …
   `/agent-primitives:ship`, so its built-in `/plan` and `/review` and the reserved `/ship` stay.
-  Unverified: whether it also refuses a plugin command named `ship`; if
-  `/agent-primitives:ship` doesn't load, set `CLAUDE_CODE_DISABLE_SHIP=1` or ask for `quiz` by
-  name.
+  The reserved `/ship` doesn't block the plugin's `/agent-primitives:ship` (probed in Claude Code
+  2.1.334).
 - **OpenCode:** our `/review` replaces OpenCode's built-in `/review`.
 
 Each command is written once, in `commands-source/<phase>.toml`, and `scripts/sync-commands.sh`
@@ -128,8 +127,10 @@ agy plugin install ./agent-primitives        # from a clone
 ```
 
 Antigravity reads `.antigravity-plugin/plugin.json`. Commands are skills there, so the phase
-commands arrive as skills you run by name (possibly namespaced, `/agent-primitives:spec`). A plugin
-installed in the App also shows in the CLI, and the CLI, App and IDE share installed plugins.
+commands arrive as skills, prefixed with the plugin's name: `/agent-primitives:spec` …, so the
+built-in `/plan` stays (Antigravity has no built-in `/review`, `/test`, `/build`, `/ship` or
+`/spec`). A plugin installed in the App also shows in the CLI, and the CLI, App and IDE share
+installed plugins.
 
 </details>
 
