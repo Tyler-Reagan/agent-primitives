@@ -1,107 +1,154 @@
-# opencode-components
+# agent-primitives
 
-Tyler's skills, agents and commands for [OpenCode](https://opencode.ai) (V2).
+Tyler Reagan's development-workflow skills, written once for every coding harness and every model:
+OpenCode, Claude Code, Antigravity, Codex and Cursor. A personal set, built after Addy Osmani's
+[agent-skills](https://github.com/addyosmani/agent-skills) (layout, manifests, skill anatomy),
+Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (a setup skill that
+writes a per-harness rule) and Matt Pocock's [skills](https://github.com/mattpocock/skills)
+(small, sharp, harness-neutral skills).
 
-Only what OpenCode doesn't already do. Before adding anything, check it against OpenCode's
-built-ins (`opencode plugin list --builtin`, the built-in commands `/init`, `/review`, `/goal`,
-`/automation`, and the docs at `opencode.ai/docs`), and build only the gap.
+Only what the harness doesn't already do. Skills name capabilities (`ask-user`, `fresh-builder`,
+`pages-dir`, …), and `setup-agent-primitives` writes a short always-applied rule that maps each
+one to the current harness's own feature. Without the rule, skills use plain defaults. How to
+write a skill: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-| Path | What |
-|---|---|
-| `skills/pathfinder/` | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop (0.4.0, V2-native) |
-| `skills/quiz/` | Quiz before merge: an HTML report on a diff with a quiz you must pass; run it yourself with `@quiz [target]` |
-| `keyboard-doctor` (not here) | ZMK/QMK firmware skills, loaded from `~/src/github.com/claude-components/plugins/keyboard-doctor/skills` as a second `skills` entry (one source for both harnesses) |
-| `commands/deslop.md` | Slop pass on a diff: OpenCode's own `rmslop` command, adapted to any repo; run it as `/deslop [target]` |
-| `agy/` | Antigravity (`agy` CLI & App) versions of `pathfinder` and `deslop` as skills, with [agy/README.md](agy/README.md) |
-| `install.sh`, `uninstall.sh` | Link or unlink this repo's commands (OpenCode, `--cursor`) and Antigravity skills (`--agy`), chosen from a menu or by name (`lib/common.sh` holds what they share) |
-| `NOTES.md` | Rolling feedback from real use (includes the Hermes-era entries, inherited 2026-12-01) |
-| `WANTS.md` | What Tyler values in the coding workflow, in his words (moved from hermes-components) |
-| `RESEARCH.md` | Findings and sources behind the workflow: why MAGI was dropped, the field, Thariq's loop |
-| `research/` | Raw extracts, transcripts and posts behind `RESEARCH.md`, incl. Thariq's exact prompts |
+## Skills
 
-Sibling repos: `claude-components` (Claude Code, which has the `pathfinder-cc` variant) and
-`hermes-components` (Hermes, now Tyler's always-on personal assistant, not a coding harness).
-Pathfinder started in Hermes; that variant was retired on 2026-12-01 (git history in
-hermes-components keeps it). This is the OpenCode variant, rebuilt around OpenCode's own agents
-rather than ported step for step, and the coding workflow's research and wants live here now.
+| Phase | Skill | What | Wrapper |
+|---|---|---|---|
+| Define | — | | |
+| Plan | — | | |
+| Build | — | | |
+| Verify | — | | |
+| Review | [`deslop`](skills/deslop/SKILL.md) | Removes AI slop from a change (default: the uncommitted diff), editing in place | `/deslop [target]` |
+| Ship | [`quiz`](skills/quiz/SKILL.md) | An HTML report on a diff with a quiz you must pass before merging | `/quiz [target]` |
+| Meta | [`setup-agent-primitives`](skills/setup-agent-primitives/SKILL.md) | Writes or checks the capability rule for the current harness | `/setup-agent-primitives` |
+
+All three run only when you ask (`disable-model-invocation`, plus each harness's equivalent).
+Legacy, harness-bound, not in the portable set: `pathfinder` (see [Legacy](#legacy)).
+
+## Harness support
+
+**P** probed · **D** documented · **U** unverified. Each capability's mapping, per harness, is in
+[`skills/setup-agent-primitives/references/harnesses.md`](skills/setup-agent-primitives/references/harnesses.md).
+
+| | OpenCode | Claude Code | Antigravity | Codex | Cursor |
+|---|---|---|---|---|---|
+| Skills from `~/.agents/skills` | P | — (`~/.claude/skills`) | — (`~/.gemini/config/skills`), D | D | D |
+| Only when asked | P `opencode/autoinvoke: false` | D `disable-model-invocation` | P description sentence | D description sentence | D `disable-model-invocation` |
+| `/name` | P `.opencode/commands` | D `.claude/commands` | P skills are `/name` | D `@name` | D skills are `/name` |
+| Setup rule | D own file + `instructions` | D `~/.claude/rules/` | D block in `~/.gemini/GEMINI.md` | D block in `~/.codex/AGENTS.md` | U `~/.cursor/rules/*.mdc`, or paste into Settings |
+| Link target | `--agents`, `--opencode` | `--claude` | `--agy` | `--agents` | `--agents` |
 
 ## Install
 
-Add the skills folder as a skill source in the global config (`~/.config/opencode/opencode.json`, or `opencode.jsonc` if that's the one you have;
-don't create a second file):
+Use one path per machine, never both: linked skills and a plugin copy of the same skill show up twice,
+and a plugin cache goes stale without telling you.
 
-```jsonc
-{
-  "skills": ["~/src/github.com/opencode-components/skills"]
-}
-```
-
-`quiz` and `pathfinder` hide themselves from the model's skill list (`opencode/autoinvoke: false`),
-so they only run when you load them from the `@` popup: `@quiz [target]`, `@pathfinder <task>`.
-Typed text alone loads nothing. Keep only the OpenCode variant (and `agy`, if you use it)
-installed on a machine.
-
-Commands can't be discovered from a config path, so they're linked into
-`~/.config/opencode/commands/`. Run the installer and pick which ones you want:
+### Owner: link the checkout
 
 ```sh
-~/src/github.com/opencode-components/install.sh             # walk through and pick
-~/src/github.com/opencode-components/install.sh deslop      # or name them; --all for every one
-~/src/github.com/opencode-components/install.sh --list      # what's in the repo, what's installed
-~/src/github.com/opencode-components/install.sh --cursor deslop   # link into ~/.cursor/commands (Cursor and cursor-agent)
-~/src/github.com/opencode-components/install.sh --agy --all       # link agy/skills/* into ~/.gemini/config/skills (agy CLI and App)
-~/src/github.com/opencode-components/uninstall.sh                 # same walkthrough, for removing (--cursor and --agy work here too)
+~/Projects/agent-primitives/scripts/link.sh --dry-run --agents --claude --opencode --agy --all
+~/Projects/agent-primitives/scripts/link.sh --agents --claude --opencode --agy --all
+~/Projects/agent-primitives/scripts/link.sh --list --agents --claude --opencode --agy --cursor
+~/Projects/agent-primitives/scripts/unlink.sh --agy pathfinder      # remove one link
 ```
 
-The links point back at the checkout, so `git pull` updates installed commands; rerun the
-installer only to pick up new ones. Neither script touches a file it didn't link: if another file
-already has a command's name, `install.sh` skips it unless you pass `--force`, which backs it up
-first. Any new `commands/*.md` shows up in both scripts with no edits to them.
+| Target | Links |
+|---|---|
+| `--agents` (default) | `skills/*` → `~/.agents/skills` (Codex, Cursor, OpenCode) |
+| `--claude` | `skills/*` → `~/.claude/skills`, `.claude/commands/*` → `~/.claude/commands` |
+| `--opencode` | `.opencode/commands/*` → `~/.config/opencode/commands`, `legacy/opencode/*` → `~/.config/opencode/skills` |
+| `--agy` | `skills/*`, `legacy/antigravity/*` → `~/.gemini/config/skills` |
+| `--cursor` | nothing yet: Cursor reads `~/.agents/skills`, and the `~/.cursor/commands` format is unverified |
 
-Two one-time settings go with them:
+The links point back at the checkout, so edits and `git pull` are live. Neither script touches a
+path it didn't link: a name that's already taken is skipped unless you pass `--force`, which backs
+it up first. Run with no names on a terminal for a menu; `--dry-run` prints each link and changes
+nothing. Every folder has an env override (`link.sh --help`). Cursor also reads
+`~/.claude/skills`, so `--agents` with `--claude` lists each skill twice there.
+
+Then run `setup-agent-primitives` once in each harness (`/setup-agent-primitives`).
+
+### Everyone else: a plugin, or `npx skills`
 
 ```sh
-# Pages the agents write for you are never committed, in any repo.
-echo 'opencode-pages/' >> ~/.config/git/ignore
+/plugin marketplace add Tyler-Reagan/agent-primitives        # Claude Code
+/plugin install agent-primitives@agent-primitives
+
+codex plugin marketplace add Tyler-Reagan/agent-primitives   # Codex
+codex plugin add agent-primitives@agent-primitives
+
+agy plugin install https://github.com/Tyler-Reagan/agent-primitives.git   # Antigravity
+
+npx skills add Tyler-Reagan/agent-primitives                 # any harness that reads ~/.agents/skills (Cursor, Codex, OpenCode)
+```
+
+Cursor's plugin manifest is in `.cursor-plugin/`; installing it from a GitHub repo is untested.
+Antigravity's plugin install converts the `.gemini/commands/*.toml` wrappers to skills, but some
+`agy` releases don't list them; the skills themselves are `/name` either way.
+
+### One-time settings
+
+```sh
+# Pages the agents write are never committed, in any repo.
+echo 'agent-pages/' >> ~/.config/git/ignore
 ```
 
 ```jsonc
-// ~/.config/opencode/opencode.json — the Plan agent may write pages, nothing else
+// ~/.config/opencode/opencode.json: the Plan agent may write pages, nothing else
 {
   "agents": {
     "plan": {
       "permissions": [
-        { "action": "edit", "resource": "opencode-pages/*", "effect": "allow" },
-        { "action": "edit", "resource": "*/opencode-pages/*", "effect": "allow" }
+        { "action": "edit", "resource": "agent-pages/*", "effect": "allow" },
+        { "action": "edit", "resource": "*/agent-pages/*", "effect": "allow" }
       ]
     }
-  }
+  },
+  // optional: Code Mode agents, so a builder and its checks run in one script
+  "experimental": { "codemode_agents": true }
 }
 ```
 
-Pathfinder and Quiz write HTML to `<workspace>/opencode-pages/` because the desktop browser pane
-refuses files outside the workspace or inside hidden folders, which rules out `~/.opencode/plan/`.
-Plans themselves stay in `~/.opencode/plan/`.
+Pages go in `<workspace>/agent-pages/` because OpenCode's browser pane refuses files outside the
+workspace or in hidden folders. `**/agent-pages/**` doesn't match relative workspace paths, so the
+Plan rule needs both entries. Optional reference for page-making:
+`git clone https://github.com/ThariqS/html-effectiveness ~/Projects/reference-repos/html-effectiveness`.
 
-No agents are shipped yet, so nothing links into `~/.config/opencode/agents/`.
+## Legacy
 
-Optional but recommended: turn on Code Mode agents, so Pathfinder's acceptance checks run in the
-same script as its builder (it falls back to the `subagent` tool without it):
+`legacy/<harness>/<name>/` holds harness-bound skills, outside the portable set and the plugins.
 
-```jsonc
-{ "experimental": { "codemode_agents": true } }
-```
+| Path | What |
+|---|---|
+| [`legacy/opencode/pathfinder/`](legacy/opencode/pathfinder/) | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop; `@pathfinder <task>` |
+| [`legacy/antigravity/pathfinder/`](legacy/antigravity/pathfinder/) | The same for Antigravity (`agy` CLI and App); `/pathfinder <task>` |
 
-Optional reference for page-making: `git clone https://github.com/ThariqS/html-effectiveness
-~/Projects/reference-repos/html-effectiveness`. Both skills point at it, and read it only when they
-are about to write a page.
-
-## Antigravity (`agy`) facts kept from `agy/README.md`
+Keep only one Pathfinder variant per harness installed. Antigravity facts that still hold:
 
 - `agy` CLI and the Antigravity App both read global skills from `~/.gemini/config/skills/`; every
-  skill there is also a `/<name>` slash command (standalone command files aren't used).
+  skill there is also a `/<name>` command.
 - After linking or updating, run `/skills reload` in an `agy` session, or start a new one.
 - Instead of symlinks, a folder can be registered in `~/.gemini/config/skills.json`:
   `{ "entries": [ { "path": "<folder>" } ] }`.
-- The legacy Antigravity Pathfinder keeps plans in `~/.gemini/pathfinder/plans/`; it's outside the
+- The Antigravity Pathfinder keeps plans in `~/.gemini/pathfinder/plans/`. That's outside the
   workspace, so `auto` mode may prompt on the first write unless `/permissions` allows it.
+
+## Roadmap
+
+- **Next:** decompose Pathfinder into atomic skills (Define, Plan, Build, Verify, Review), and
+  decide whether to route them pstack-style.
+- keyboard-doctor and career-portfolio move to their own repos.
+- Ideas: a generated site from the skills; CI running `scripts/validate.sh`; trigger evals;
+  cleaning broken links in `~/.cursor/skills` and `~/.codex/skills`; removing the stale
+  `jev-manager` plugin from Claude Code; folding in agent-setup-audit and product-discovery.
+
+## Repo
+
+`AGENTS.md` (repo map and invariants), `CONTRIBUTING.md` (authoring guide), `research/` (findings
+and sources behind the workflow, and `wants.md`), `docs/plans/` (past plans),
+`scripts/validate.sh` (run before committing).
+
+Sibling repos: `claude-components` (Claude Code plugins, including `pathfinder-cc` and
+keyboard-doctor, for now) and `hermes-components` (Hermes, Tyler's always-on personal assistant).
