@@ -1,0 +1,270 @@
+{
+  "about": "Where each harness loads skills, commands and other primitives from. scripts/validate.sh reads it to check that no harness loads the same name twice from this repo; the setup script (#8) will read it to check a machine. 'plugin' is what a native plugin install loads, relative to the repo root: per kind, a default folder and the manifest key that overrides it ('replace': the manifest's paths replace the default; 'add': they add to it). 'also_scans' are other root paths the plugin loads by default; 'warns' are root paths it reports and ignores. 'workspace' is what the harness loads when this repo is the open project; 'user' is the global folders. status: P probed, D documented, U unverified. 'shared_namespace': skills and commands share one /name namespace (a skill and a command with the same name collide); when false, only names of the same kind collide.",
+  "root_paths_in_use": [
+    "skills"
+  ],
+  "harnesses": {
+    "claude": {
+      "label": "Claude Code",
+      "status": "D",
+      "shared_namespace": true,
+      "sources": [
+        "https://code.claude.com/docs/en/plugins/manifest-reference",
+        "https://code.claude.com/docs/en/skills"
+      ],
+      "plugin": {
+        "manifests": [
+          ".claude-plugin/plugin.json"
+        ],
+        "kinds": {
+          "skill": {
+            "default": "skills",
+            "key": "skills",
+            "manifest": "replace",
+            "layout": "folder"
+          },
+          "command": {
+            "default": "commands",
+            "key": "commands",
+            "manifest": "replace",
+            "layout": "file",
+            "ext": [
+              ".md"
+            ]
+          },
+          "agent": {
+            "default": "agents",
+            "key": "agents",
+            "manifest": "replace",
+            "layout": "file",
+            "ext": [
+              ".md"
+            ]
+          }
+        },
+        "also_scans": [
+          "hooks/hooks.json",
+          ".mcp.json"
+        ],
+        "warns": []
+      },
+      "workspace": {
+        "skill": [
+          ".claude/skills"
+        ],
+        "command": [
+          ".claude/commands"
+        ]
+      },
+      "user": {
+        "skill": [
+          "~/.claude/skills"
+        ],
+        "command": [
+          "~/.claude/commands"
+        ]
+      }
+    },
+    "antigravity": {
+      "label": "Antigravity (CLI, App, IDE)",
+      "status": "D",
+      "shared_namespace": true,
+      "sources": [
+        "https://antigravity.google/docs/build-plugins/",
+        "https://antigravity.google/schemas/v1/plugin.json",
+        "https://antigravity.google/docs/skills/"
+      ],
+      "plugin": {
+        "manifests": [
+          ".antigravity-plugin/plugin.json",
+          "plugin.json"
+        ],
+        "kinds": {
+          "skill": {
+            "default": "skills",
+            "key": "skills",
+            "manifest": "add",
+            "layout": "folder"
+          },
+          "agent": {
+            "default": "agents",
+            "layout": "file",
+            "ext": [
+              ".md"
+            ]
+          },
+          "rule": {
+            "default": "rules",
+            "layout": "file",
+            "ext": [
+              ".md"
+            ]
+          }
+        },
+        "also_scans": [
+          "mcp_config.json",
+          "hooks.json"
+        ],
+        "warns": [
+          "commands",
+          "GEMINI.md",
+          "hooks/hooks.json"
+        ]
+      },
+      "workspace": {
+        "skill": [
+          ".agents/skills",
+          ".agent/skills"
+        ],
+        "workflow": [
+          ".agents/workflows"
+        ]
+      },
+      "user": {
+        "skill": [
+          "~/.gemini/config/skills",
+          "~/.agents/skills",
+          "~/.gemini/antigravity-cli/skills",
+          "~/.gemini/skills"
+        ],
+        "workflow": [
+          "~/.gemini/config/global_workflows"
+        ]
+      }
+    },
+    "codex": {
+      "label": "Codex",
+      "status": "D",
+      "shared_namespace": true,
+      "sources": [
+        "https://developers.openai.com/codex/plugins/build/plugins"
+      ],
+      "plugin": {
+        "manifests": [
+          ".codex-plugin/plugin.json"
+        ],
+        "kinds": {
+          "skill": {
+            "default": "skills",
+            "key": "skills",
+            "manifest": "replace",
+            "layout": "folder"
+          }
+        },
+        "also_scans": [],
+        "warns": []
+      },
+      "workspace": {
+        "skill": [
+          ".agents/skills"
+        ]
+      },
+      "user": {
+        "skill": [
+          "~/.agents/skills"
+        ]
+      }
+    },
+    "cursor": {
+      "label": "Cursor",
+      "status": "D",
+      "shared_namespace": true,
+      "sources": [
+        "https://docs.grok.com/build/agents-window/reference/plugins"
+      ],
+      "plugin": {
+        "manifests": [
+          ".cursor-plugin/plugin.json"
+        ],
+        "kinds": {
+          "skill": {
+            "default": "skills",
+            "key": "skills",
+            "manifest": "replace",
+            "layout": "folder"
+          },
+          "command": {
+            "default": "commands",
+            "key": "commands",
+            "manifest": "replace",
+            "layout": "file",
+            "ext": [
+              ".md",
+              ".mdc",
+              ".markdown",
+              ".txt"
+            ]
+          },
+          "agent": {
+            "default": "agents",
+            "key": "agents",
+            "manifest": "replace",
+            "layout": "file",
+            "ext": [
+              ".md"
+            ]
+          },
+          "rule": {
+            "default": "rules",
+            "key": "rules",
+            "manifest": "replace",
+            "layout": "file",
+            "ext": [
+              ".md",
+              ".mdc"
+            ]
+          }
+        },
+        "also_scans": [
+          "hooks/hooks.json",
+          ".mcp.json"
+        ],
+        "warns": []
+      },
+      "workspace": {
+        "skill": [
+          ".agents/skills",
+          ".cursor/skills",
+          ".claude/skills"
+        ]
+      },
+      "user": {
+        "skill": [
+          "~/.agents/skills",
+          "~/.cursor/skills",
+          "~/.claude/skills",
+          "~/.codex/skills"
+        ]
+      }
+    },
+    "opencode": {
+      "label": "OpenCode",
+      "status": "P",
+      "shared_namespace": false,
+      "sources": [
+        "https://opencode.ai/docs/commands/"
+      ],
+      "plugin": null,
+      "workspace": {
+        "skill": [
+          ".opencode/skills",
+          ".agents/skills",
+          ".claude/skills"
+        ],
+        "command": [
+          ".opencode/commands"
+        ]
+      },
+      "user": {
+        "skill": [
+          "~/.config/opencode/skills",
+          "~/.agents/skills",
+          "~/.claude/skills"
+        ],
+        "command": [
+          "~/.config/opencode/commands"
+        ]
+      }
+    }
+  }
+}

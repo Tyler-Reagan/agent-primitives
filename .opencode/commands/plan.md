@@ -1,4 +1,5 @@
 ---
+# Generated from commands-source/plan.toml by scripts/sync-commands.sh; edit that file, not this one.
 description: "Plan: write the task's plan file (route, steps, acceptance checks) for a fresh builder"
 agent: plan
 ---

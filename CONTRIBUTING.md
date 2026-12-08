@@ -99,7 +99,7 @@ appear only in:
 
 - the setup rule and `skills/setup-agent-primitives/references/`;
 - a skill's `references/harness/<harness>.md`;
-- the adapter folders (`.claude/`, `.gemini/`, `.opencode/`, the plugin manifests), though the
+- the adapter folders (`.claude/`, `.opencode/`, `.antigravity/`, the plugin manifests), though the
   phase commands name capabilities too;
 - `legacy/`.
 
@@ -113,10 +113,10 @@ command wrapper, but only where the harness doesn't already make a skill `/name`
 | File | Shape |
 |---|---|
 | `.opencode/commands/<name>.md` | front matter `description`; body "Invoke the `<name>` skill …" with `$ARGUMENTS` (OpenCode loads skills through `@`, not `/name`) |
-| `.gemini/commands/<name>.toml` | `description = "…"`, `prompt = """…"""` with `{{args}}` (Gemini CLI; kept until probed) |
 
 No `.claude/commands/` wrapper: Claude Code runs a skill over a same-name command file, so it
-would never run (`scripts/validate.sh` rejects one). Keep the two in parity. A wrapper only points
+would never run (`scripts/validate.sh` rejects one). Antigravity needs none: its skills are
+already `/name`. A wrapper only points
 at the skill; the behaviour lives in `SKILL.md`.
 
 ## Phase commands
@@ -125,35 +125,65 @@ One command per lifecycle phase, after Addy's: `/spec` (Define), `/plan`, `/buil
 (Verify), `/review`, `/ship`. Each phase has one or more skills, and its command invokes them;
 the README index lists which.
 
+Each command is written once, in `commands-source/<phase>.toml`; each harness gets its native
+form, generated. Only native, current install routes get one: Gemini CLI is replaced by
+Antigravity, and Codex plugins carry skills only. The folder isn't named `commands/` because
+Claude Code's and Cursor's plugins scan a root `commands/` by default and Antigravity warns about
+one; `validate.sh` rejects any root path a harness scans unless it's meant to be loaded.
+
 | File | Shape |
 |---|---|
-| `.claude/commands/<phase>.md` | front matter `description`, `argument-hint`, `disable-model-invocation: true`; the plugin loads it as `/agent-primitives:<phase>` |
-| `.opencode/commands/<phase>.md` | front matter `description`; `agent: plan` on `spec` and `plan`, so OpenCode holds `plan-mode` |
-| `.gemini/commands/<phase>.toml` | `description = "…"`, `prompt = """…"""` |
+| `commands-source/<phase>.toml` | **the source**, fields below |
+| `.claude/commands/<phase>.md` | generated: front matter `description`, `argument-hint`, `disable-model-invocation: true`; the plugin loads it as `/agent-primitives:<phase>` |
+| `.opencode/commands/<phase>.md` | generated: front matter `description`, and `agent: plan` when `plan-mode` is true |
+| `.antigravity/commands/<phase>/SKILL.md` | generated: a skill named `<phase>` with `disable-model-invocation: true`, run only as `/<phase>` (Antigravity has no command files); `.antigravity-plugin/plugin.json` adds the folder to the plugin's skills |
+| README.md, between the `lifecycle-index` markers | generated: the phase tables |
+
+The source's fields, all required, nothing else (TOML, read with Python 3.11+'s `tomllib`):
+
+| Field | Type | Meaning |
+|---|---|---|
+| `phase` | string | `Define`, `Plan`, `Build`, `Verify`, `Review` or `Ship` |
+| `description` | string | `<Phase>: <what it does>`; the README index drops the prefix |
+| `argument-hint` | string | what the user types after the command, e.g. `<task>`, `[plan path]` |
+| `skills` | list of strings | the skills the prompt invokes, in order |
+| `plan-mode` | boolean | the phase reads code but changes none (OpenCode runs it on the Plan agent) |
+| `prompt` | string (`"""…"""`) | the body; `{{args}}` where the user's arguments go |
+
+Edit only `commands-source/`, then run `scripts/sync-commands.sh`. A new phase also goes in that
+script's `PHASES` and `PHASE_NAMES`, and in `validate.sh`'s `PHASE_COMMANDS`.
 
 - **The command carries the opt-out;** every skill it invokes stays model-invocable.
-- **The body is thin,** at most 25 lines: "Invoke the `<a>` skill, then `<b>`", the phase's 3-6
-  steps, and the user's arguments (`$ARGUMENTS`, `{{args}}`). The behaviour lives in the skills.
-- **Backticked names** in a command are skills or capabilities, nothing else.
+- **The prompt is thin,** at most 25 lines: "Invoke the `<a>` skill, then `<b>`", the phase's 3-6
+  steps, and `{{args}}`. The behaviour lives in the skills.
+- **`skills` and the prompt agree:** every listed skill is named in the prompt, and every skill the
+  prompt names is listed. Other backticked names are capabilities.
 - **No skill takes a phase name** or a name Claude Code reserves or replaces (`ship`, `verify`,
   `simplify`).
 
-`scripts/validate.sh` checks that each phase command exists in all three folders, that a
-`.claude/commands` file has `description` and `disable-model-invocation: true`, that every skill
-a command invokes exists and is model-invocable, that every `.opencode`/`.gemini` command is a
-phase command or a same-name wrapper, that no skill folder takes a reserved name, and that the
-README lists every skill and phase command.
+`scripts/validate.sh` checks that:
+
+- each phase command has its source and all three wrappers, and every generated file (wrappers,
+  README index) matches what `sync-commands.sh` would write;
+- `commands-source/` holds only the sources, each with exactly the fields above;
+- every skill a command lists exists and is model-invocable, and matches the prompt;
+- no harness loads two primitives with the same name from this repo, through its plugin or with
+  the repo open, and no root path is one a harness scans by default unless it's in
+  `root_paths_in_use` (both from `skills/setup-agent-primitives/references/harness-paths.json`);
+- a `.claude/commands` file has `description` and `disable-model-invocation: true`, every
+  `.opencode` command is a phase command or a same-name wrapper, no skill folder takes a reserved
+  name, and the README lists every skill and phase command.
 
 ## Versions
 
 One version for the whole repo, the same in every manifest: `plugin.json`,
-`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`,
+`.antigravity-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`,
 `.cursor-plugin/plugin.json`, `.agents/plugins/marketplace.json`. Bump all of them together.
 
 ## Before committing
 
 ```sh
-bash scripts/validate.sh
+scripts/validate.sh        # needs Python 3.11+; set AGENT_PRIMITIVES_PYTHON if python3 is older
 ```
 
 It checks the front matter, the opt-out, the phase commands, wrapper parity, the README index,

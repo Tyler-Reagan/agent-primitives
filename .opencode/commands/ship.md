@@ -1,4 +1,5 @@
 ---
+# Generated from commands-source/ship.toml by scripts/sync-commands.sh; edit that file, not this one.
 description: "Ship: quiz you on the change, then offer a buy-in doc and an ELI5"
 ---
 

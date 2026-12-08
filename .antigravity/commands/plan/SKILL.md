@@ -1,6 +1,10 @@
-description = "Plan: write the task's plan file (route, steps, acceptance checks) for a fresh builder"
+---
+# Generated from commands-source/plan.toml by scripts/sync-commands.sh; edit that file, not this one.
+name: plan
+description: "Plan: write the task's plan file (route, steps, acceptance checks) for a fresh builder. Arguments: [plan path]. Only when the user explicitly asks."
+disable-model-invocation: true
+---
 
-prompt = """
 Invoke the `write-plan` skill, then `make-pages` if the plan has three or more decisions.
 
 Work in `plan-mode`: read the code, change none of it.
@@ -11,5 +15,4 @@ Work in `plan-mode`: read the code, change none of it.
 4. With three or more decisions, offer a decisions-first page.
 5. End with the plan's path. Building starts when the user runs `/build`.
 
-The user's arguments: {{args}}
-"""
+The user's arguments: whatever the user typed after /plan

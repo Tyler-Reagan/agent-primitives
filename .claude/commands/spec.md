@@ -1,4 +1,5 @@
 ---
+# Generated from commands-source/spec.toml by scripts/sync-commands.sh; edit that file, not this one.
 description: "Define: find the unknowns in a task and settle its decisions with you"
 argument-hint: "<task>"
 disable-model-invocation: true

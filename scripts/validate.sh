@@ -1,20 +1,18 @@
 #!/bin/bash
-# Checks the repo's conventions (CONTRIBUTING.md). bash 3.2, no dependencies beyond macOS's python3.
+# Checks the repo's conventions (CONTRIBUTING.md). bash 3.2 and Python 3.11+ (scripts/python.sh).
 # SKILLS_DIR overrides the folder whose skills are checked (for testing the checks themselves).
 
 REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SKILLS_DIR=${SKILLS_DIR:-$REPO_DIR/skills}
 cd "$REPO_DIR" || exit 2
+. scripts/python.sh || exit 2
 
 ERRORS=0
 fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
 PHASE_COMMANDS="spec plan build test review ship"
-# Backticked names in a command that are capabilities, not skills.
-CAPABILITIES=" ask-user explore-readonly fresh-builder plan-mode plan-dir pages-dir show-page review goal-loop session-title "
 TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md plugin.json .gitignore .gitattributes "
-ADAPTERS=".opencode/commands:md .gemini/commands:toml"
 # Harness tool names and old paths that skill text must not name (see CONTRIBUTING.md).
 TOOL_PATTERN='tools\.opencode|AskUserQuestion|AskQuestion|ask_question|invoke_subagent|browser\.tabs|subagent_type|~/\.opencode/plan|~/\.claude/plans|opencode-page[s]'
 OLD_PATH_PATTERN='src/github\.com|opencode-page[s]'
@@ -96,34 +94,13 @@ done <<EOF
 $(grep -rnE "$TOOL_PATTERN" "$SKILLS_DIR" 2>/dev/null)
 EOF
 
-wrapped=""
-for a in $ADAPTERS; do
-  d=${a%%:*} ext=${a##*:}
-  for f in "$d"/*."$ext"; do
-    [ -f "$f" ] || continue
-    n=${f##*/}; n=${n%.$ext}
-    case " $wrapped " in *" $n "*) ;; *) wrapped="$wrapped $n" ;; esac
-  done
-done
-for n in $wrapped; do
-  for a in $ADAPTERS; do
-    d=${a%%:*} ext=${a##*:}
-    [ -f "$d/$n.$ext" ] || fail "wrapper $d/$n.$ext is missing (every wrapped skill needs both)"
-  done
-done
-for a in $ADAPTERS; do
-  d=${a%%:*} ext=${a##*:}
-  for f in "$d"/*."$ext"; do
-    [ -f "$f" ] || continue
-    n=${f##*/}; n=${n%.$ext}
-    if [ "$ext" = md ]; then
-      front_matter "$f" | grep -q $'^description\t.' || fail "$f: missing description"
-    else
-      grep -q '^description = "' "$f" || fail "$f: missing description"
-    fi
-    case " $PHASE_COMMANDS " in *" $n "*) continue ;; esac
-    [ -f "$REPO_DIR/skills/$n/SKILL.md" ] || fail "$f: neither a phase command ($PHASE_COMMANDS) nor a wrapper of a skill in skills/"
-  done
+# OpenCode makes a skill /name only through a wrapper; each one points at a real skill.
+for f in .opencode/commands/*.md; do
+  [ -f "$f" ] || continue
+  n=${f##*/}; n=${n%.md}
+  front_matter "$f" | grep -q $'^description\t.' || fail "$f: missing description"
+  case " $PHASE_COMMANDS " in *" $n "*) continue ;; esac
+  [ -f "$REPO_DIR/skills/$n/SKILL.md" ] || fail "$f: neither a phase command ($PHASE_COMMANDS) nor a wrapper of a skill in skills/"
 done
 # Claude Code runs a skill over a same-name .claude/commands file, so such a wrapper never runs.
 for f in .claude/commands/*.md; do
@@ -136,23 +113,117 @@ for f in .claude/commands/*.md; do
     fail "$f: missing disable-model-invocation: true (commands carry the opt-out)"
 done
 
-# Phase commands: in all three adapters, composing skills that exist and that the model can load.
+# Phase commands: one source in commands-source/, and wrappers generated from it in each harness.
+for f in commands-source/*; do
+  [ -e "$f" ] || continue
+  n=${f##*/}; n=${n%.toml}
+  case " $PHASE_COMMANDS " in *" $n "*) [ "$f" = "commands-source/$n.toml" ] && continue ;; esac
+  fail "$f: commands-source/ holds only the phase command sources ($PHASE_COMMANDS, as <phase>.toml)"
+done
+sync_out=$(bash scripts/sync-commands.sh --check 2>&1) || fail "phase commands:"$'\n'"$sync_out"
 for n in $PHASE_COMMANDS; do
-  for f in .claude/commands/$n.md .opencode/commands/$n.md .gemini/commands/$n.toml; do
-    [ -f "$f" ] || { fail "phase command $f is missing (each phase command needs .claude, .opencode and .gemini)"; continue; }
-    n_named=0
-    for s in $(grep -oE '`[a-z0-9]+(-[a-z0-9]+)*`' "$f" | tr -d '`' | sort -u); do
-      case $CAPABILITIES in *" $s "*) continue ;; esac
-      n_named=$((n_named + 1))
-      if [ ! -f "$REPO_DIR/skills/$s/SKILL.md" ]; then
-        fail "$f: invokes skill '$s', which isn't in skills/"
-      elif front_matter "$REPO_DIR/skills/$s/SKILL.md" | grep -q $'^disable-model-invocation\t'; then
-        fail "$f: invokes skill '$s', which has disable-model-invocation (Claude Code can't load it from a command)"
-      fi
-    done
-    [ $n_named -gt 0 ] || fail "$f: invokes no skill"
+  for f in commands-source/$n.toml .claude/commands/$n.md .opencode/commands/$n.md .antigravity/commands/$n/SKILL.md; do
+    [ -f "$f" ] || fail "phase command $f is missing (each phase command needs a source in commands-source/ and wrappers in .claude, .opencode and .antigravity)"
   done
 done
+
+# The skills each command lists, and what each harness loads from this repo (harness-paths.json).
+while IFS= read -r msg; do
+  [ -n "$msg" ] && fail "$msg"
+done <<EOF
+$("$PYTHON" - "$REPO_DIR" "$SKILLS_DIR" "$PHASE_COMMANDS" <<'PY'
+import json, os, re, sys, tomllib
+repo, skills_dir, phases = sys.argv[1], sys.argv[2], sys.argv[3].split()
+
+def opted_out(skill_md):
+    m = re.match(r"---\n(.*?)\n---", open(skill_md, encoding="utf-8").read(), re.S)
+    return bool(m and re.search(r"^disable-model-invocation:", m.group(1), re.M))
+
+# A phase command lists the skills it invokes: each exists, stays model-invocable, and is the only
+# skill its prompt names.
+for n in phases:
+    src = f"commands-source/{n}.toml"
+    try:
+        c = tomllib.load(open(os.path.join(repo, src), "rb"))
+    except (OSError, tomllib.TOMLDecodeError):
+        continue  # sync-commands.sh --check reports it
+    listed = c.get("skills") or []
+    for s in listed:
+        md = os.path.join(skills_dir, s, "SKILL.md")
+        if not os.path.isfile(md):
+            print(f"{src}: lists skill '{s}', which isn't in skills/")
+        elif opted_out(md):
+            print(f"{src}: lists skill '{s}', which has disable-model-invocation (Claude Code can't load it from a command)")
+    for s in sorted(set(re.findall(r"`([a-z0-9]+(?:-[a-z0-9]+)*)`", c.get("prompt", "")))):
+        if os.path.isfile(os.path.join(skills_dir, s, "SKILL.md")) and s not in listed:
+            print(f"{src}: the prompt names skill '{s}', but skills doesn't list it")
+
+# No harness loads two primitives with the same name from this repo.
+data = json.load(open(os.path.join(repo, "skills/setup-agent-primitives/references/harness-paths.json")))
+
+def items(folder, kind):
+    """(name, path) of each primitive in folder, per the kind's layout."""
+    path = os.path.join(repo, folder)
+    if not os.path.isdir(path):
+        return []
+    out = []
+    for e in sorted(os.listdir(path)):
+        p = os.path.join(path, e)
+        if kind.get("layout", "folder") == "folder":
+            if os.path.isfile(os.path.join(p, "SKILL.md")):
+                out.append((e, os.path.join(folder, e)))
+        elif os.path.isfile(p) and os.path.splitext(e)[1] in kind.get("ext", []):
+            out.append((os.path.splitext(e)[0], os.path.join(folder, e)))
+    return out
+
+def clean(p):
+    return os.path.normpath(p.removeprefix("./"))
+
+def report(label, loaded, shared):
+    seen = {}
+    for kind, name, path in loaded:
+        key = name if shared else (kind, name)
+        real = os.path.realpath(os.path.join(repo, path))
+        if key in seen and seen[key][1] != real:
+            print(f"{label} loads '{name}' twice: {seen[key][0]} and {path}")
+        seen.setdefault(key, (path, real))
+
+for h, d in data["harnesses"].items():
+    plugin = d.get("plugin")
+    if plugin:
+        manifest_path = next((m for m in plugin["manifests"] if os.path.isfile(os.path.join(repo, m))), None)
+        manifest = json.load(open(os.path.join(repo, manifest_path))) if manifest_path else {}
+        loaded = []
+        for kind_name, kind in plugin["kinds"].items():
+            folders = [kind["default"]]
+            listed = manifest.get(kind.get("key", ""), None)
+            if listed is not None:
+                listed = [listed] if isinstance(listed, str) else listed
+                listed = [clean(x) for x in listed]
+                for x in listed:
+                    if not os.path.exists(os.path.join(repo, x)):
+                        print(f"{manifest_path}: {kind['key']} lists {x}, which doesn't exist")
+                folders = listed if kind.get("manifest") == "replace" else folders + listed
+            elif os.path.exists(os.path.join(repo, kind["default"])) and kind["default"] not in data["root_paths_in_use"]:
+                print(f"{kind['default']}/ at the repo root: the {d['label']} plugin loads it by default as {kind_name}s; rename it or point {manifest_path or 'the manifest'} elsewhere")
+            if listed is not None and kind.get("manifest") == "replace" and os.path.exists(os.path.join(repo, kind["default"])) \
+                    and kind["default"] not in listed and kind["default"] not in data["root_paths_in_use"]:
+                print(f"{kind['default']}/ at the repo root: the {d['label']} plugin ignores it and warns, because {manifest_path} sets {kind['key']}; rename it")
+            for f in dict.fromkeys(folders):
+                loaded += [(kind_name, n, p) for n, p in items(f, kind)]
+        for p in plugin.get("also_scans", []) + plugin.get("warns", []):
+            if os.path.exists(os.path.join(repo, p)) and p not in data["root_paths_in_use"]:
+                print(f"{p} at the repo root: the {d['label']} plugin scans it by default; rename it or add it to root_paths_in_use in harness-paths.json")
+        report(f"The {d['label']} plugin", loaded, d["shared_namespace"])
+    loaded = []
+    for kind_name, folders in d.get("workspace", {}).items():
+        kind = {"layout": "folder"} if kind_name == "skill" else {"layout": "file", "ext": [".md"]}
+        for f in folders:
+            loaded += [(kind_name, n, p) for n, p in items(f, kind)]
+    report(f"{d['label']}, with this repo open,", loaded, d["shared_namespace"])
+PY
+)
+EOF
 
 # Claude Code reserves /ship and replaces /verify and /simplify; a phase command name would collide.
 for dir in "$SKILLS_DIR"/*/; do
@@ -173,13 +244,13 @@ for n in $PHASE_COMMANDS; do
 done
 
 versions=""
-for f in plugin.json .claude-plugin/*.json .codex-plugin/*.json .cursor-plugin/*.json .agents/plugins/*.json; do
+for f in plugin.json .antigravity-plugin/*.json .claude-plugin/*.json .codex-plugin/*.json .cursor-plugin/*.json .agents/plugins/*.json; do
   [ -f "$f" ] || { fail "manifest $f is missing"; continue; }
-  if ! python3 -m json.tool "$f" >/dev/null 2>&1; then
+  if ! "$PYTHON" -m json.tool "$f" >/dev/null 2>&1; then
     fail "$f isn't valid JSON"
     continue
   fi
-  for v in $(python3 -c '
+  for v in $("$PYTHON" -c '
 import json, sys
 def walk(o):
     if isinstance(o, dict):
@@ -202,7 +273,7 @@ fi
 while IFS= read -r hit; do
   [ -n "$hit" ] && fail "old path: $hit"
 done <<EOF
-$(grep -rnE "$OLD_PATH_PATTERN" README.md AGENTS.md CONTRIBUTING.md skills legacy scripts .claude .gemini .opencode 2>/dev/null)
+$(grep -rnE "$OLD_PATH_PATTERN" README.md AGENTS.md CONTRIBUTING.md skills legacy scripts commands-source .claude .opencode .antigravity 2>/dev/null)
 EOF
 
 for f in * .[!.]*; do
@@ -216,4 +287,4 @@ if [ $ERRORS -gt 0 ]; then
   printf '%d problem(s).\n' "$ERRORS" >&2
   exit 1
 fi
-printf 'ok: %d skills, phase commands, wrappers, README, manifests, paths, top level\n' "$n_skills"
+printf 'ok: %d skills, phase commands (sources and wrappers in sync), wrappers, README, manifests, paths, top level\n' "$n_skills"

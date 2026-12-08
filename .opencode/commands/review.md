@@ -1,4 +1,5 @@
 ---
+# Generated from commands-source/review.toml by scripts/sync-commands.sh; edit that file, not this one.
 description: "Review: deslop the change, then an independent review against the plan and notes"
 ---
 

@@ -1,4 +1,5 @@
 ---
+# Generated from commands-source/test.toml by scripts/sync-commands.sh; edit that file, not this one.
 description: "Verify: run the plan's acceptance checks and the project's checks yourself"
 ---
 

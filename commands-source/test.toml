@@ -1,4 +1,8 @@
+phase = "Verify"
 description = "Verify: run the plan's acceptance checks and the project's checks yourself"
+argument-hint = "[plan path]"
+skills = ["run-checks"]
+plan-mode = false
 
 prompt = """
 Invoke the `run-checks` skill.

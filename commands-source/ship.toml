@@ -1,4 +1,8 @@
+phase = "Ship"
 description = "Ship: quiz you on the change, then offer a buy-in doc and an ELI5"
+argument-hint = "[target]"
+skills = ["quiz", "buy-in-doc", "eli5"]
+plan-mode = false
 
 prompt = """
 Invoke the `quiz` skill on the change.

@@ -1,4 +1,5 @@
 ---
+# Generated from commands-source/build.toml by scripts/sync-commands.sh; edit that file, not this one.
 description: "Build: a fresh builder builds the plan alone, keeping notes and logging deviations"
 argument-hint: "[plan path]"
 disable-model-invocation: true
