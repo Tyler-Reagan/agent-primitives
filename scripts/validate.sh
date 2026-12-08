@@ -10,6 +10,7 @@ ERRORS=0
 fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
+PHASE_COMMANDS="spec plan build test review ship"
 TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md plugin.json .gitignore .gitattributes "
 ADAPTERS=".opencode/commands:md .gemini/commands:toml"
 # Harness tool names and old paths that skill text must not name (see CONTRIBUTING.md).
@@ -112,6 +113,7 @@ for f in .opencode/commands/*.md; do
   [ -f "$f" ] || continue
   n=${f##*/}; n=${n%.md}
   front_matter "$f" | grep -q $'^description\t.' || fail "$f: missing description"
+  case " $PHASE_COMMANDS " in *" $n "*) continue ;; esac
   [ -f "$REPO_DIR/skills/$n/SKILL.md" ] || fail "$f: no skill named '$n' in skills/"
 done
 # Claude Code runs a skill over a same-name .claude/commands file, so such a wrapper never runs.
