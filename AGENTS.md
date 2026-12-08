@@ -31,9 +31,10 @@ commands are defined there and not repeated here.
 ```
 AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md plugin.json   top level (nothing else)
 skills/<name>/                     portable skills (flat; name = folder)
-  setup-agent-primitives/          writes the per-harness capability rule
-    references/harnesses.md        capability × harness table, detection, rule locations
-    references/rule-template.md    the rule text
+  check-install/                   read-only install check (the only harness-aware skill)
+    references/harness-paths.json  what each harness loads and from where; validate.sh reads it too
+    scripts/status.py              the check itself: JSON per harness, writes nothing
+    scripts/harness_data.py        loader shared with validate.sh
 legacy/<harness>/<name>/           harness-bound skills (pathfinder), outside the portable set
 commands-source/<phase>.toml       the six phase commands' source
 .claude/commands/                  generated phase-command wrappers (Claude Code, through the plugin)

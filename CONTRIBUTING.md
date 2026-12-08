@@ -8,7 +8,7 @@ How to write and change a skill here. Adapted from Addy Osmani's
 
 Every harness already ships some of what a dev-workflow skill could do: plan modes, review
 commands, goal loops, question forms. Before adding a skill or a step, check it against the
-built-ins of each harness in [`skills/setup-agent-primitives/references/harnesses.md`](skills/setup-agent-primitives/references/harnesses.md)
+built-ins of each harness in [`research/harness-capabilities-2026-12-07.md`](research/harness-capabilities-2026-12-07.md)
 and build only what none of them already does. When a harness does have the feature, the skill says what it needs and the agent uses its own
 tool for it (see "Intents, not tools").
 
@@ -42,17 +42,17 @@ settings under `metadata`.
 
 **The one exception, the opt-out.** The phase commands carry the opt-out (see Phase commands),
 so a skill a command invokes must stay model-invocable: in Claude Code an opted-out skill is out of
-context and a command can't load it. A skill that no command invokes, with side effects (writes
-config) or a flow the user should start themselves, may carry a top-level
+context and a command can't load it. A skill that no command invokes, with side effects or a flow
+the user should start themselves, may carry a top-level
 `disable-model-invocation: true`. It must then also carry `metadata.opencode/autoinvoke: false`,
 and its description must end with "Only when the user explicitly asks." (Antigravity and Codex
 have no flag that reads it, so the sentence does the job there.) One skill opts out:
-`setup-agent-primitives`.
+`check-install`.
 
 ```yaml
 ---
-name: setup-agent-primitives
-description: Writes a small always-applied rule … Use when … Only when the user explicitly asks.
+name: check-install
+description: Checks how agent-primitives is installed … Use when … Only when the user explicitly asks.
 license: MIT
 disable-model-invocation: true
 metadata:
@@ -100,14 +100,14 @@ Harness tool names may appear only in:
 
 - the adapter folders (`.claude/`, `.opencode/`, `.antigravity/`, the plugin manifests);
 - `legacy/`;
-- `skills/setup-agent-primitives/` until #8 replaces it.
+- `skills/check-install/references/` and `skills/check-install/scripts/` (harness folders and file names).
 
 `scripts/validate.sh` greps `skills/` for the common tool names, for the old capability labels,
 and for `references/harness/`.
 
 ## Wrappers
 
-A skill the user runs by name (`setup-agent-primitives`, `deslop`, `quiz`) gets a thin same-name
+A skill the user runs by name (`check-install`, `deslop`, `quiz`) gets a thin same-name
 command wrapper, but only where the harness doesn't already make a skill `/name`:
 
 | File | Shape |
@@ -169,7 +169,9 @@ script's `PHASES` and `PHASE_NAMES`, and in `validate.sh`'s `PHASE_COMMANDS`.
 - every skill a command lists exists and is model-invocable, and matches the prompt;
 - no harness loads two primitives with the same name from this repo, through its plugin or with
   the repo open, and no root path is one a harness scans by default unless it's in
-  `root_paths_in_use` (both from `skills/setup-agent-primitives/references/harness-paths.json`);
+  `root_paths_in_use` (both from `skills/check-install/references/harness-paths.json`, through
+  check-install's shared loader `scripts/harness_data.py`), and its `our_names` match the repo's
+  skills and commands;
 - a `.claude/commands` file has `description` and `disable-model-invocation: true`, every
   `.opencode` command is a phase command or a same-name wrapper, no skill folder takes a reserved
   name, and the README lists every skill and phase command.
