@@ -10,9 +10,10 @@ built-ins (`opencode plugin list --builtin`, the built-in commands `/init`, `/re
 |---|---|
 | `skills/pathfinder/` | Pathfinder for OpenCode: one task end to end on Thariq Shihipar's "find your unknowns" loop (0.4.0, V2-native) |
 | `skills/quiz/` | Quiz before merge: an HTML report on a diff with a quiz you must pass; run it yourself with `@quiz [target]` |
+| `skills/shrink-diff/` | Repo-, harness-, and agent-agnostic diff consolidation skill: cuts net lines and files across fixtures, tests, and production code (`@shrink-diff` / `/shrink-diff`) |
 | `keyboard-doctor` (not here) | ZMK/QMK firmware skills, loaded from `~/src/github.com/claude-components/plugins/keyboard-doctor/skills` as a second `skills` entry (one source for both harnesses) |
 | `commands/deslop.md` | Slop pass on a diff: OpenCode's own `rmslop` command, adapted to any repo; run it as `/deslop [target]` |
-| `agy/` | Antigravity (`agy` CLI & App) versions of `pathfinder` and `deslop` as skills, with [agy/README.md](agy/README.md) |
+| `agy/` | Antigravity (`agy` CLI & App) versions of `pathfinder` and `deslop` as skills, plus a symlink to `shrink-diff`, with [agy/README.md](agy/README.md) |
 | `install.sh`, `uninstall.sh` | Link or unlink this repo's commands (OpenCode, `--cursor`) and Antigravity skills (`--agy`), chosen from a menu or by name (`lib/common.sh` holds what they share) |
 | `NOTES.md` | Rolling feedback from real use (includes the Hermes-era entries, inherited 2026-12-01) |
 | `WANTS.md` | What Tyler values in the coding workflow, in his words (moved from hermes-components) |
@@ -40,6 +41,11 @@ don't create a second file):
 so they only run when you load them from the `@` popup: `@quiz [target]`, `@pathfinder <task>`.
 Typed text alone loads nothing. Keep only the OpenCode variant (and `agy`, if you use it)
 installed on a machine.
+
+`shrink-diff` uses the standard Agent Skills `SKILL.md` format with no harness-specific tools or
+paths. OpenCode loads `skills/shrink-diff` from the `skills` array above, `./install.sh --agy
+shrink-diff` links the skill for Antigravity, and other harnesses can symlink `skills/shrink-diff`
+directly into `~/.cursor/skills/`, `~/.claude/skills/`, or `~/.agents/skills/`.
 
 Commands can't be discovered from a config path, so they're linked into
 `~/.config/opencode/commands/`. Run the installer and pick which ones you want:

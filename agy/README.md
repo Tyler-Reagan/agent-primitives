@@ -14,6 +14,7 @@ is automatically exposed as a `/<name>` slash command.
 |---|---|
 | `skills/pathfinder/` | Pathfinder for Antigravity: one task end to end on Thariq Shihipar's "find your unknowns" loop (`/pathfinder <task>`) |
 | `skills/deslop/` | Slop pass on a diff, packaged as an `agy` skill so it registers as `/deslop [target]` |
+| `skills/shrink-diff` | Symlink to `../../skills/shrink-diff`: repo-, harness-, and agent-agnostic diff consolidation skill (`/shrink-diff [target]`) |
 
 ## Install
 
