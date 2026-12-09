@@ -15,8 +15,8 @@ unknowns. This skill closes that gap before anything is specified or planned. **
 find; decisions are the user's** (surface open choices with recommended defaults for `write-spec`
 or `write-plan` to settle with the user).
 
-When working on a plan, plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path
-the user gives. When invoked by `write-spec`, findings feed into `docs/spec-<slug>.md`.
+When working on a plan, findings feed into `docs/plan-<slug>.md` (or a path the user gives).
+When invoked by `write-spec`, findings feed into `docs/spec-<slug>.md`.
 
 ## When to Use
 
@@ -44,9 +44,8 @@ Read code only; do not edit source files.
    run the command.
 6. **Record.** When called from `write-spec`, hand back verified facts (`file:line`), open
    unknowns ("to verify"), and open choices with recommended defaults for `docs/spec-<slug>.md`.
-   When run standalone before planning, record them in the task's plan file in
-   `<workspace>/agent-pages/` (create it as `write-plan` defines if there is none) under
-   **Unknowns** and **Decisions**.
+   When run standalone before planning, record them in `docs/plan-<slug>.md` (create it as
+   `write-plan` defines if there is none) under **Unknowns** and **Decisions**.
 7. **Tell the user** the unknowns that matter most, each in a line or two with what it changes,
    and how to prompt better for the build (the blindspot pass's last ask).
 
@@ -70,4 +69,4 @@ Read code only; do not edit source files.
 
 - [ ] Every finding under Unknowns has file:line (or a URL) and was checked live.
 - [ ] Every open choice has a recommended default ready for `write-spec` or `write-plan`.
-- [ ] Findings are recorded in the active spec (`docs/spec-<slug>.md`) or plan file (`<workspace>/agent-pages/`).
+- [ ] Findings are recorded in the active spec (`docs/spec-<slug>.md`) or plan (`docs/plan-<slug>.md`).

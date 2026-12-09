@@ -20,14 +20,14 @@ Because `npx skills` installs skills without phase-command wrappers, invoke the 
 
 - **Ideate:** `collect-seed`, `plant-seed`
 - **Define:** `write-spec`, `find-unknowns`
-- **Plan:** `write-plan`, `make-pages`
+- **Plan:** `write-plan`
 - **Build:** `build-from-plan`
 - **Verify:** `run-checks`
 - **Review:** `deslop`, `review-against-plan`
 - **Ship:** `shipping-and-launch`, `git-workflow-and-versioning`, `documentation-and-adrs`
 - **Meta:** `magus`
 - **Understand:** `quiz`, `buy-in-doc`, `eli5`
-- **Out of band:** `/check-install`
+- **Out of band:** `make-pages`, `/check-install`
 
 ## Verify
 

@@ -1,96 +1,131 @@
 ---
 name: write-plan
-description: "Writes a task's plan file, the contract a builder with no access to the conversation can follow: route, decisions, unknowns, steps and acceptance checks. Use when a task's decisions are settled and it needs a plan before building, when the user asks for a plan, or in the Plan phase (/plan)."
-license: MIT
-metadata:
-  author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
+description: "Writes an implementation plan in docs/plan-<slug>.md from an approved spec or clear requirements, decomposing work into vertically sliced, dependency-ordered tasks with acceptance checks and verification checkpoints for a fresh builder. Use when a spec is approved and needs implementable tasks before building, when a task feels too large to start, when the user asks for a plan, or in the Plan phase (/plan)."
 ---
 
 # Write plan
 
 ## Overview
 
-The plan is the contract. A builder starts from the plan file alone, so a gap in it surfaces as
-a deviation instead of being filled from memory. One file per task holds everything the builder
-needs: the approved spec (`docs/spec-<slug>.md` when present), what `find-unknowns` found, and the
-steps to build it.
-
-Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives.
+The plan (`docs/plan-<slug>.md`) is the contract between Plan (`/plan`) and Build (`/build`). A fresh builder starts from the plan file alone with no access to the planning conversation, so every gap surfaces as a deviation. Decompose work into small, vertically sliced, dependency-ordered tasks that each leave the system in a working, verifiable state.
 
 ## When to Use
 
-- The decisions are settled (or have defaults) and the work needs steps before building.
-- The user asks for a plan, or to resume one.
-- Not for a one-file change with an obvious approach: just make it.
+- An approved spec exists in `docs/spec-<slug>.md` and needs implementable tasks before building.
+- Requirements are clear and decisions are settled, and the work needs ordered steps and acceptance checks.
+- A task feels too large or touches multiple files and needs vertical slicing and checkpoints.
+- Invoked directly or via `/plan [spec or plan path]`.
 
-## The plan file
+**When NOT to use:** Single-file changes with an obvious approach.
 
-`<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-<slug>.md` (or the path the user gave). The user asking
-for a plan is the request for a plan file. Its implementation notes go next to it, in
-`<plan>-notes.md`, kept by the builder (`build-from-plan`).
+## Process
+
+Read code only; do not edit source files.
+
+### 1. Read the spec and territory
+
+- Read the approved spec (`docs/spec-<slug>.md`, or the path given). Pull in its Capability Map (if multi-capability), Boundaries, Success Criteria, and Unknowns & Decisions.
+- Read the relevant codebase sections to confirm real file paths, existing patterns, and test/build commands.
+- **Never overwrite an incomplete plan.** If `docs/plan-<slug>.md` already exists with unchecked tasks:
+  - Same work being replanned -> update it in place.
+  - Different work -> **stop and ask** the user before overwriting or renaming.
+
+### 2. Map the dependency graph
+
+Identify what depends on what (for example: schema -> types -> API -> UI, or core utility -> callers -> tests). Order implementation bottom-up so foundations land first and high-risk work fails fast.
+
+### 3. Slice vertically
+
+Build one complete, testable feature path at a time rather than horizontal layers (all schema, then all API, then all UI). Each slice should deliver working functionality that can be verified on its own.
+
+### 4. Size tasks and add checkpoints
+
+Target **S** (1-2 files) or **M** (3-5 files) tasks. Break down any task that:
+
+- Touches more than ~5 files (L or XL).
+- Cannot state its acceptance criteria in 3 or fewer bullets.
+- Touches two independent subsystems or has "and" in its title.
+
+Add an explicit verification checkpoint after every 2-3 tasks (tests pass, build succeeds, core flow verified).
+
+### 5. Write `docs/plan-<slug>.md`
+
+Create `docs/` if needed. Every decision keeps a default that stands if nobody answers; a missing decision goes to the user before it enters a task.
 
 ```markdown
 ---
 task: "<the task in one line>"
 ---
 
-# <title>
+# Plan: [Feature / Task Name]
+
+Source spec: docs/spec-<slug>.md (omit if no spec)
 
 ## Route
-Phases in the order this task intends, each with what it ran; ✓ when done, ← here for now.
+Phases in order; mark done with ✓ and current with ←.
 
 ## Decisions
 | # | Decision | Recommended / settled | Alternatives | Why | Settled by |
 
 ## Unknowns
-Found (fact, file:line) and still to verify (what, and the default if it can't be).
+Found (fact, file:line) and still to verify (what, and the default if it cannot be).
 
-## Steps
-Numbered. Each: what, the files it touches, how to verify it, and whether to commit (message).
+## Dependency Graph & Risks
+[Short dependency order + any high/medium risks and mitigations]
+
+## Tasks
+
+### Task 1: [Short descriptive title]
+- **Scope:** [S: 1-2 files | M: 3-5 files]
+- **Depends on:** [Task numbers or None]
+- **Read first:** [files the fresh builder must read before editing]
+- **Files:** [exact paths to touch]
+- **Acceptance criteria:**
+  - [ ] [Specific, testable condition]
+- **Verify:** `[exact command]` -> [expected output]
+- **Commit:** [commit message, or "no commit yet"; never push]
+
+### Checkpoint: After Tasks 1-2
+- [ ] All tests pass and build succeeds
+- [ ] Core flow works end-to-end
 
 ## Acceptance checks
-Numbered commands with the output that passes.
+Numbered commands anyone can run, with the expected output that passes.
 ```
 
-## Process
+If the plan has three or more decisions that benefit from visual review, offer to generate a decisions-first page using `make-pages`. The Markdown file stays the contract.
 
-Read code only; do not edit source files.
+### 6. Human Approval Gate & Hard Turn-Stop (CRITICAL)
 
-1. **Find the file.** Read the approved spec in `docs/spec-<slug>.md` when present. Then
-   open the plan path the user gave, else the newest file in `<workspace>/agent-pages/` by
-   filename timestamp whose `task` matches; create one if there's none. Say which in one line.
-2. **Route first**, updated in place as phases are added, skipped or reordered.
-3. **Decisions:** every decision has a default that stands if nobody answers. A missing one goes
-   to the user (or back to `write-spec`), not into a step.
-4. **Steps** so a builder with no conversation could follow them: real paths, the order, what
-   each step reads first, and the build rules that matter here (commit or not, never push).
-5. **Acceptance checks:** commands anyone can run, with the expected output. Prefer checks that
-   fail loudly over ones that need judgment.
-6. **Three or more decisions:** offer a decisions-first page (`make-pages`) with Thariq's prompt:
-   "Write an implementation plan for [X] as HTML, but lead with the decisions I'm most likely to
-   tweak: data model changes, new type interfaces, and anything user-facing. Bury the mechanical
-   refactoring at the bottom." The Markdown file stays the contract.
-7. **End of planning.** Say the plan's path and that building starts when the user says so (or
-   runs `/build`). Do not start building until the user explicitly approves.
+Once `docs/plan-<slug>.md` is saved:
+
+1. Summarize the plan path, task count, checkpoints, and any decisions still on defaults.
+2. Ask the user for explicit approval or requested changes.
+3. **STOP YOUR TURN IMMEDIATELY.** Do not start `/build` (`build-from-plan`) or edit source code in this turn. Building begins only after the user approves the plan in a later turn.
 
 ## Common Rationalizations
 
 | Rationalization | Reality |
-|---|---|
-| "The builder can ask if something's unclear." | It can't. Every open point needs a default in the file. |
-| "I'll put the plan in chat." | Chat isn't read by the builder or by the next session. The file is. |
-| "Acceptance checks are obvious from the steps." | Write them out with expected output; they're what proves the build. |
-| "They said it looks good, so I'll start." | Approval of the plan isn't the go to build. Ask, or wait for `/build`. |
+| --- | --- |
+| "The builder can ask if something is unclear." | A fresh builder has no access to this conversation. Every open point needs a default in the plan. |
+| "Horizontal layers are cleaner to list." | Horizontal slices leave nothing verifiable until the end. Vertical slices prove each path early. |
+| "One large task is simpler than three small ones." | Tasks over ~5 files drift and fail verification. Break L/XL tasks into S/M slices. |
+| "Acceptance checks are obvious from the tasks." | Write the exact commands and expected outputs; they are what prove the build. |
+| "The old plan looks stale; I will overwrite it." | Unchecked tasks may be mid-build in another session. Stop and ask first. |
+| "The plan is saved, so I will start building." | Saving the plan is a hard checkpoint. Stop the turn and wait for explicit user approval. |
 
 ## Red Flags
 
-- A step that says "as discussed" or relies on something only the conversation has.
-- A Decisions row with no default, or a decision buried in a step.
-- No acceptance checks, or checks without expected output.
-- Code edits while the plan is being written.
+- A task that says "as discussed" or relies on context only in chat.
+- A Decisions row with no default, or a decision buried inside a task.
+- Tasks without acceptance criteria, exact files, or verification commands.
+- Horizontal slicing or XL tasks touching 5+ files with no checkpoints.
+- Overwriting an existing `docs/plan-<slug>.md` with unchecked tasks for different work without asking.
+- Editing source code or starting `/build` in the same turn that saved the plan.
 
 ## Verification
 
-- [ ] The file is in `<workspace>/agent-pages/` (or the path given) with `task` front matter and the five sections in order.
-- [ ] Every decision has a default; every step names its files and its verification.
-- [ ] Every acceptance check is a runnable command with its expected output.
+- [ ] Read `docs/spec-<slug>.md` (when present) and checked for existing incomplete plans before writing.
+- [ ] Saved `docs/plan-<slug>.md` with `task` front matter, Decisions (each with a default), Unknowns, Dependency Graph, vertically sliced S/M Tasks with checkpoints, and Acceptance checks.
+- [ ] Every task names exact files, acceptance criteria, and a verification command with expected output.
+- [ ] Stopped the turn immediately after saving and asked for explicit human approval before `/build`.

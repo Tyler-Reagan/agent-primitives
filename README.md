@@ -22,7 +22,7 @@ Portable development-workflow skills and lifecycle phase commands, written OpenC
 | Review before merge  | `/review` | Deslop and ensure quality                                |
 | Ship with confidence | `/ship`   | Verify readiness, rollout, and rollback before shipping  |
 
-Seeds live in `docs/seeds/` (`[idea-name].md` and `[idea-name].planted.md`) and specs live in `docs/spec-<slug>.md` (the checkpoint artifact passed from `/spec` to `/plan`). Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globally): `/plan` adds the route, steps, and acceptance checks, and `/build` hands the plan to a fresh builder that keeps `<plan>-notes.md`.
+Seeds live in `docs/seeds/` (`[idea-name].md` and `[idea-name].planted.md`), specs live in `docs/spec-<slug>.md` (the checkpoint artifact passed from `/spec` to `/plan`), and plans live in `docs/plan-<slug>.md` (passed from `/plan` to `/build`, which keeps `<plan>-notes.md`). Visual HTML pages from `make-pages` live in `docs/pages/`.
 
 Phase commands and `check-install` run only when you invoke them; all other skills stay model-invocable so phase commands and agents can load them.
 
@@ -67,7 +67,7 @@ In OpenCode, the plugin points the Plan agent (used by `/spec` and `/plan`) at `
 
 ## All 18 Skills
 
-The commands above are entry points. The pack includes 18 skills total — 11 lifecycle skills plus 7 non-lifecycle skills across **Meta**, **Ideate**, **Understand**, and **Out of band**. Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
+The commands above are entry points. The pack includes 18 skills total — 10 lifecycle skills plus 8 non-lifecycle skills across **Meta**, **Ideate**, **Understand**, and **Out of band**. Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
 
 Under the six lifecycle phases, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when applicable in that phase or invoked directly).
 
@@ -93,10 +93,9 @@ Under the six lifecycle phases, **Run** shows whether the phase command invokes 
 
 ### Plan (`/plan`) - Break it down
 
-| Skill                                      | Run         | What It Does                                                                                                                               | Use When                                                                                |
-| ------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| [`write-plan`](skills/write-plan/SKILL.md) | Always      | Writes the task's plan file (route, decisions, unknowns, steps, and acceptance checks) as a standalone contract a fresh builder can follow | Decisions are settled and you need a plan before building                               |
-| [`make-pages`](skills/make-pages/SKILL.md) | Conditional | Makes an HTML page (or Markdown with Mermaid) for side-by-side options, fake-data mocks, decisions-first plans, or explainers              | Seeing beats reading, you ask for a page or mock, or a plan has three or more decisions |
+| Skill                                      | Run    | What It Does                                                                                                                                                              | Use When                                                                  |
+| ------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`write-plan`](skills/write-plan/SKILL.md) | Always | Writes a vertically sliced, dependency-ordered plan in `docs/plan-<slug>.md` (from `docs/spec-<slug>.md`) with checkpoints and acceptance checks for a fresh builder | A spec is approved or decisions are settled and you need tasks before building |
 
 ### Build (`/build`) - Write the code
 
@@ -137,6 +136,7 @@ Under the six lifecycle phases, **Run** shows whether the phase command invokes 
 
 | Skill                                            | What It Does                                                                                                                         | Use When                                                                                             |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| [`make-pages`](skills/make-pages/SKILL.md)       | Phase-agnostic visual tool: makes a standalone HTML or Markdown+Mermaid page in `docs/pages/` for options, mocks, or explainers      | Seeing beats reading in Ideate, Define, Plan, or on demand (model-invocable)                         |
 | [`check-install`](skills/check-install/SKILL.md) | Read-only scan of local skill directories for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | Verifying or troubleshooting your install with `/check-install` (only when you explicitly invoke it) |
 
 ## Repo
