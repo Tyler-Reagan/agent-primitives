@@ -11,10 +11,12 @@ metadata:
 ## Overview
 
 The prompt is the map, the codebase is the territory, and the gap between them is the user's
-unknowns. This skill closes that gap before anything is planned. **Facts are yours to find;
-decisions are the user's** (those go to `interview-me`).
+unknowns. This skill closes that gap before anything is specified or planned. **Facts are yours to
+find; decisions are the user's** (surface open choices with recommended defaults for `write-spec`
+or `write-plan` to settle with the user).
 
-Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives.
+When working on a plan, plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path
+the user gives. When invoked by `write-spec`, findings feed into `docs/spec-<slug>.md`.
 
 ## When to Use
 
@@ -26,9 +28,9 @@ Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the
 
 Read code only; do not edit source files.
 
-1. **Standing notes.** Read `AGENTS.md` if it isn't loaded, and `CONTEXT.md`, `WANTS.md` or
-   `NOTES.md` at the project root when present. If the task contradicts a recorded decision,
-   quote it in one line and ask the user whether it's reversed.
+1. **Standing context.** Read `AGENTS.md` if it is not loaded, and check `docs/seeds/` and
+   `docs/spec-*.md` for related seeds or specs when present. If the task contradicts a recorded
+   decision, quote it in one line and ask the user whether it is reversed.
 2. **Several goals at once:** if they touch the same artifact, offer one pilot whose result is
    the evidence for the rest.
 3. **Pick a technique**, usually one, sometimes none:
@@ -40,11 +42,11 @@ Read code only; do not edit source files.
    user's decisions.
 5. **Check facts live** before you show them, including names the user drops: open the file,
    run the command.
-6. **Record.** Write the findings into the task's plan file in `<workspace>/agent-pages/`;
-   create it as `write-plan` defines if there's none. Findings go
-   under **Unknowns**: each resolved one as a fact with file:line, each open one as "to verify".
-   Turn every open choice into a row in **Decisions** with a recommended default, for
-   `interview-me` to settle.
+6. **Record.** When called from `write-spec`, hand back verified facts (`file:line`), open
+   unknowns ("to verify"), and open choices with recommended defaults for `docs/spec-<slug>.md`.
+   When run standalone before planning, record them in the task's plan file in
+   `<workspace>/agent-pages/` (create it as `write-plan` defines if there is none) under
+   **Unknowns** and **Decisions**.
 7. **Tell the user** the unknowns that matter most, each in a line or two with what it changes,
    and how to prompt better for the build (the blindspot pass's last ask).
 
@@ -61,11 +63,11 @@ Read code only; do not edit source files.
 
 - A finding with no file:line, or one nobody opened.
 - A question to the user that a read could have answered.
-- Code edited before the plan exists.
-- A contradiction with `CONTEXT.md` or `WANTS.md` passed over silently.
+- Code edited before the spec or plan exists.
+- A contradiction with `AGENTS.md`, `docs/seeds/`, or `docs/spec-*.md` passed over silently.
 
 ## Verification
 
-- [ ] The plan file exists in `<workspace>/agent-pages/` (or the path given) with its `task` front matter.
 - [ ] Every finding under Unknowns has file:line (or a URL) and was checked live.
-- [ ] Every open choice is a Decisions row with a recommended default.
+- [ ] Every open choice has a recommended default ready for `write-spec` or `write-plan`.
+- [ ] Findings are recorded in the active spec (`docs/spec-<slug>.md`) or plan file (`<workspace>/agent-pages/`).

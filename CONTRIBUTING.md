@@ -21,12 +21,12 @@ references/*.md                          canonical shared checklists synced into
 ```
 
 Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phase
-(Define · Plan · Build · Verify · Review · Ship) and non-lifecycle groups (Meta · Understand ·
-Out of band) live in the phase commands and the README index, not in the folders. Meta holds
-`magus`, Understand holds on-demand explanation/comprehension skills (`quiz`, `buy-in-doc`,
-`eli5`), and `check-install` is out of band. Don't add an empty `scripts/` or `references/`
-folder. Keep `SKILL.md` under 500 lines, and edit shared checklists only in root `references/`
-(then run `scripts/sync-references.sh`).
+(Define · Plan · Build · Verify · Review · Ship) and non-lifecycle groups (Meta · Ideate ·
+Understand · Out of band) live in the phase commands and the README index, not in the folders. Meta
+holds `magus`, Ideate holds pre-spec seed skills (`collect-seed`, `plant-seed`), Understand holds
+on-demand explanation/comprehension skills (`quiz`, `buy-in-doc`, `eli5`), and `check-install` is
+out of band. Don't add an empty `scripts/` or `references/` folder. Keep `SKILL.md` under 500 lines,
+and edit shared checklists only in root `references/` (then run `scripts/sync-references.sh`).
 
 ## Front matter
 
