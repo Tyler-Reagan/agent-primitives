@@ -14,6 +14,7 @@ The plugin reads `skills/` and `.opencode/commands/` from the repo when it loads
 
 - Every skill is registered; `check-install` is not auto-invoked and runs only as `/check-install`.
 - Every phase command is registered. `/spec` and `/plan` switch the session to the Plan agent first.
+- The Plan agent writes plan files and pages to `<workspace>/agent-pages/` instead of `~/.opencode/plan` (see [Plan mode](#plan-mode)).
 
 > **Note:** The plugin's `/review` replaces OpenCode's built-in `/review` command. The `review-against-plan` skill accounts for this and uses a fresh read-only subagent instead of calling `/review`.
 
@@ -65,30 +66,30 @@ cp /path/to/agent-primitives/.opencode/commands/*.md ~/.config/opencode/commands
 
 This adds `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, and `/check-install`. The same note about `/review` applies.
 
-## Plan agent permissions
+## Plan mode
 
-Add edit rules in `~/.config/opencode/opencode.json` so the Plan agent can write HTML pages to `<workspace>/agent-pages/` without editing source code:
+`/spec` and `/plan` run on OpenCode's built-in Plan agent, which edits no project files. OpenCode tells it to write plan files only in `~/.opencode/plan`, but the browser pane refuses files outside the workspace or inside hidden folders, so pages written there can't be shown. The plugin changes two things on the Plan agent and keeps the rest:
+
+- Its instructions name `<workspace>/agent-pages/` as the plan folder, in place of `~/.opencode/plan`.
+- Two edit rules allow `agent-pages/*` and `*/agent-pages/*`. Both are needed: edits inside the workspace are checked as relative paths and edits outside it as absolute ones, and `**/agent-pages/*` would miss the relative case. Every other edit is still denied, and the denial message names `agent-pages/` instead of `~/.opencode/plan`.
+
+No config is needed. Remove any `agents.plan.permissions` rules for `agent-pages/` you added for older versions; they are harmless but repeat the plugin's. Do not allow broader patterns such as `**/*.html`, which would let the Plan agent edit source files.
+
+Without the plugin, config can add the edit rules but not change the instructions (OpenCode lets only plugins set them), so the Plan agent keeps writing to `~/.opencode/plan`.
+
+Also add `agent-pages/` to `~/.config/git/ignore` (see [Getting Started](getting-started.md#one-time-settings)).
+
+### Optional: Code Mode agents
+
+Enable Code Mode agents so a builder and its checks run in one script:
 
 ```jsonc
 {
-  "agents": {
-    "plan": {
-      "permissions": [
-        { "action": "edit", "resource": "agent-pages/*", "effect": "allow" },
-        { "action": "edit", "resource": "*/agent-pages/*", "effect": "allow" }
-      ]
-    }
-  },
-  // Optional: enable Code Mode agents so a builder and its checks run in one script
   "experimental": {
     "codemode_agents": true
   }
 }
 ```
-
-Both `agent-pages/*` and `*/agent-pages/*` are required because `**/agent-pages/**` does not match relative workspace paths. Pages live inside `<workspace>/agent-pages/` because OpenCode's browser pane refuses files outside the workspace or inside hidden folders.
-
-Also add `agent-pages/` to `~/.config/git/ignore` (see [Getting Started](getting-started.md#one-time-settings)).
 
 ## Verify
 

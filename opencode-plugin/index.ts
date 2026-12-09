@@ -1,4 +1,5 @@
-// Registers skills/* as skills and .opencode/commands/* as commands.
+// Registers skills/* as skills and .opencode/commands/* as commands, and points the Plan agent's
+// plan files at <workspace>/agent-pages/.
 import { Plugin, Skill } from "@opencode/plugin"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -79,9 +80,43 @@ function commands() {
     })
 }
 
+// OpenCode's Plan agent is told to write plan files only in ~/.opencode/plan, which the browser pane
+// can't open (outside the workspace, and hidden). /spec and /plan run there, and their skills write
+// plans and pages to <workspace>/agent-pages/. Same text otherwise, with agent-pages/ as the plan dir.
+const PLAN_SELECTED = `You are in Plan mode. Discuss the plan with the user directly in the conversation. Do not create or update plan files unless the user or a skill you are following asks you to; when they do, write them only in the agent-pages/ folder at the root of the workspace. HTML pages written there can be shown to the user in the browser.
+
+Do not modify any other files or ask a subagent to do so.
+
+You remain in Plan mode until the user switches agents. If the user asks you to implement changes, do not do so. Tell them they need to switch agents.`
+
 export default Plugin.define({
   id: "agent-primitives",
   async setup(ctx) {
+    await ctx.agent.transform((editor) => {
+      // update() would create a fresh, unrestricted "plan" agent if the user disabled it.
+      if (!editor.get("plan")) return
+      editor.update("plan", (agent) => {
+        const unselected = typeof agent.instructions === "object" ? agent.instructions.unselected : ""
+        agent.instructions = { selected: PLAN_SELECTED, unselected }
+        // Edit targets are workspace-relative inside the workspace and absolute outside it.
+        agent.permissions.push(
+          { action: "edit", resource: "agent-pages/*", effect: "allow" },
+          { action: "edit", resource: "*/agent-pages/*", effect: "allow" },
+        )
+      })
+    })
+    // OpenCode rewrites every denied Plan-mode edit to name ~/.opencode/plan; name agent-pages/ instead.
+    await ctx.tool.hook("execute.after", (event) => {
+      if (event.agent !== "plan" || event.status !== "error") return
+      const denied = event.error
+      if (!denied.message.includes("outside the Plan directory")) return
+      // Tool.Error isn't exported from @opencode/plugin; reuse the class of the error being replaced.
+      const ToolError = denied.constructor as new (fields: { message: string }) => typeof denied
+      event.error = new ToolError({
+        message: `Cannot use ${event.tool} to modify files outside the plan folder: agent-pages/ at the root of the workspace`,
+      })
+    })
+
     const found = skills()
     await ctx.skill.transform((editor) => {
       for (const skill of found) editor.add(skill)

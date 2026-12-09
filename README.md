@@ -63,7 +63,7 @@ See [`docs/getting-started.md`](docs/getting-started.md) for the full walkthroug
 echo 'agent-pages/' >> ~/.config/git/ignore
 ```
 
-OpenCode users also need the Plan-agent `agent-pages/` edit rules in `~/.config/opencode/opencode.json` (see [`docs/opencode-setup.md`](docs/opencode-setup.md#plan-agent-permissions)).
+In OpenCode, the plugin points the Plan agent (used by `/spec` and `/plan`) at `agent-pages/`; no config is needed (see [`docs/opencode-setup.md`](docs/opencode-setup.md#plan-mode)).
 
 ## All 16 Skills
 

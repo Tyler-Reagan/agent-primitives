@@ -64,7 +64,7 @@ Do not copy this repository's `AGENTS.md` or `CLAUDE.md` into your own projects.
    git clone https://github.com/ThariqS/html-effectiveness ~/Projects/reference-repos/html-effectiveness
    ```
 
-3. If you use OpenCode, add the Plan-agent edit permissions described in [OpenCode Setup](opencode-setup.md#plan-agent-permissions).
+3. If you use OpenCode without the plugin, read [OpenCode Setup](opencode-setup.md#plan-mode): the Plan agent can't write to `agent-pages/` without it.
 
 ## Verify your install
 

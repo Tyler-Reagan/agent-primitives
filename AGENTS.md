@@ -24,7 +24,10 @@ opt-out, intent wording, wrappers and phase commands are defined there and not r
   out-of-band `check-install`.
 - Every manifest carries the same `version`, `package.json` included.
 - The OpenCode plugin (`package.json` → `opencode-plugin/index.ts`) reads `skills/` and
-  `.opencode/commands/` at load; it injects no rule and copies nothing.
+  `.opencode/commands/` at load and copies nothing. Its only change to OpenCode's own behavior:
+  the Plan agent's plan folder becomes `<workspace>/agent-pages/` (instructions, two edit rules,
+  and the denied-edit message), so `/spec` and `/plan` can write and show their pages. It injects
+  no other rule.
 - Skill text states goals in plain language ("ask the user", "build in a fresh context", "show the
   page"), never names harness-specific tools, and has no `references/harness/`.
 - A builder working from a plan commits only as the plan says and never pushes.
