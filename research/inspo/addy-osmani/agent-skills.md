@@ -13,6 +13,7 @@ Source: [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (M
   - Verification requires concrete evidence (command output, rendered page), not assertions.
 - **Multi-harness distribution:** Single shared `skills/` core paired with native plugin manifests (`.claude-plugin/`, `.antigravity-plugin/`, `.cursor-plugin/`, `plugin.json`) and universal `npx skills add` support.
 - **User-facing `docs/` layout:** `docs/getting-started.md` plus dedicated `<harness>-setup.md` guides for each supported harness.
+- **Operating behaviours:** `magus` (Meta) takes `using-agent-skills`' core operating behaviours as its rules: surface assumptions, manage confusion, push back, enforce simplicity, scope discipline, verify with evidence.
 
 ## Where `agent-primitives` diverges
 
@@ -21,3 +22,4 @@ Source: [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (M
 - **No specialist personas or pack-level checklists:** Review and verification stay inside the core skills (`deslop`, `review-against-plan`, `run-checks`) without separate `agents/` or `references/` packs.
 - **Single source of truth for phase commands:** Commands live once in `commands-source/<phase>.toml`; `scripts/sync-commands.sh` generates every harness wrapper and the README lifecycle index.
 - **No Gemini CLI support:** Antigravity replaces Gemini CLI.
+- **A user-only meta skill, no router:** `magus` runs only when the user invokes it; neither the model nor a session hook loads it (Addy's own session-start hook is unwired for the same reason: native description routing would run a second router). It has no decision tree over the skills, only a where-to-start table of which phases a task skips.
