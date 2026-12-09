@@ -32,7 +32,7 @@ Copy the phase commands and `/name` wrappers into OpenCode's global commands dir
 cp /path/to/agent-primitives/.opencode/commands/*.md ~/.config/opencode/commands/
 ```
 
-This adds `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, `/deslop`, `/quiz`, and `/check-install`.
+This adds `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, and `/check-install`.
 
 > **Note:** Installing `agent-primitives`'s `/review` command replaces OpenCode's built-in `/review` command. The `review-against-plan` skill accounts for this and uses a fresh read-only subagent instead of calling `/review`.
 

@@ -89,8 +89,8 @@ Harness tool names may appear only in the adapter folders (`.claude/`, `.opencod
 
 ## Wrappers
 
-A skill the user runs by name (`check-install`, `deslop`, `quiz`) gets a thin same-name
-command wrapper, but only where the harness doesn't already make a skill `/name`:
+An opted-out skill outside the lifecycle (`check-install`) gets a thin same-name command wrapper
+where the harness doesn't already make a skill `/name`:
 
 | File | Shape |
 |---|---|
@@ -119,7 +119,6 @@ one; `validate.sh` rejects any root path a harness scans unless it's meant to be
 | `.claude/commands/<phase>.md` | generated: front matter `description`, `argument-hint`, `disable-model-invocation: true`; the plugin loads it as `/agent-primitives:<phase>` |
 | `.opencode/commands/<phase>.md` | generated: front matter `description`, and `agent: plan` when `plan-mode` is true |
 | `.antigravity/commands/<phase>/SKILL.md` | generated: a skill named `<phase>` with `disable-model-invocation: true`, run only as `/<phase>` (Antigravity has no command files); `.antigravity-plugin/plugin.json` adds the folder to the plugin's skills |
-| README.md, between the `lifecycle-index` markers | generated: the phase tables |
 
 The source's fields, all required, nothing else (TOML, read with Python 3.11+'s `tomllib`):
 
@@ -145,8 +144,8 @@ script's `PHASES` and `PHASE_NAMES`, and in `validate.sh`'s `PHASE_COMMANDS`.
 
 `scripts/validate.sh` checks that:
 
-- each phase command has its source and all three wrappers, and every generated file (wrappers,
-  README index) matches what `sync-commands.sh` would write;
+- each phase command has its source and all three wrappers, and every generated wrapper matches
+  what `sync-commands.sh` would write;
 - `commands-source/` holds only the sources, each with exactly the fields above;
 - every skill a command lists exists and is model-invocable, and matches the prompt;
 - every path listed in the plugin manifests exists, no manifest loads two primitives with the same

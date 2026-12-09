@@ -1,6 +1,5 @@
 #!/bin/bash
-# Generates every phase command's harness wrappers, and the README's lifecycle index, from its
-# source in commands-source/<phase>.toml.
+# Generates every phase command's harness wrappers from its source in commands-source/<phase>.toml.
 #   scripts/sync-commands.sh          rewrite the generated files
 #   scripts/sync-commands.sh --check  change nothing; exit 1 if a generated file is missing or stale
 # Edit commands-source/*.toml, never the generated files. Needs Python 3.11+ (tomllib).
@@ -20,7 +19,6 @@ repo, check = sys.argv[1], sys.argv[2] == "--check"
 PHASES = ["spec", "plan", "build", "test", "review", "ship"]
 PHASE_NAMES = ["Define", "Plan", "Build", "Verify", "Review", "Ship"]
 FIELDS = {"phase": str, "description": str, "argument-hint": str, "skills": list, "plan-mode": bool, "prompt": str}
-INDEX_BEGIN, INDEX_END = "<!-- lifecycle-index:begin -->", "<!-- lifecycle-index:end -->"
 
 def load(n):
     src = f"commands-source/{n}.toml"
@@ -76,39 +74,10 @@ def wrappers(n, src, c):
             body.replace("{{args}}", f"whatever the user typed after /{n}")),
     }
 
-def index(cmds):
-    out = [
-        INDEX_BEGIN,
-        "<!-- Generated from commands-source/ by scripts/sync-commands.sh; edit those files, not this block. -->",
-        "",
-        "| Phase | Command | What it does | Skills |",
-        "|---|---|---|---|",
-    ]
-    for n, (src, c) in cmds.items():
-        what = re.sub(r"^[A-Za-z]+: ", "", c["description"])
-        what = what[0].upper() + what[1:] + (" (in plan mode)" if c["plan-mode"] else "")
-        skills = []
-        for s in c["skills"]:
-            cell = f"[`{s}`](skills/{s}/SKILL.md)"
-            if os.path.isfile(os.path.join(repo, ".opencode/commands", f"{s}.md")):
-                cell += f" (also `/{s}`)"
-            skills.append(cell)
-        out.append(f"| {c['phase']} | `/{n} {c['argument-hint']}` | {what} | {', '.join(skills)} |")
-    out.append(
-        "| Meta | `/check-install` | Read-only: scans local skill folders for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | [`check-install`](skills/check-install/SKILL.md) |"
-    )
-    out += ["", INDEX_END]
-    return "\n".join(out)
-
 cmds = {n: load(n) for n in PHASES}
 want = {}
 for n, (src, c) in cmds.items():
     want.update(wrappers(n, src, c))
-readme = open(os.path.join(repo, "README.md"), encoding="utf-8").read()
-m = re.search(re.escape(INDEX_BEGIN) + r".*?" + re.escape(INDEX_END), readme, re.S)
-if not m:
-    sys.exit(f"README.md needs the markers {INDEX_BEGIN} and {INDEX_END} where the lifecycle index goes")
-want["README.md"] = readme[:m.start()] + index(cmds) + readme[m.end():]
 
 stale = []
 for rel, text in want.items():
