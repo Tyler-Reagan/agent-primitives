@@ -44,8 +44,8 @@ context and a command can't load it. A skill that no command invokes, with side 
 the user should start themselves, may carry a top-level
 `disable-model-invocation: true`. It must then also carry `metadata.opencode/autoinvoke: false`,
 and its description must end with "Only when the user explicitly asks." (Antigravity has no flag
-that reads it, so the sentence does the job there.) Two skills opt out: `magus` (Meta)
-and `check-install` (out of band).
+that reads it, so the sentence does the job there.) One skill opts out: `check-install`
+(out of band). `magus` (Meta) stays model-invocable.
 
 ```yaml
 ---
@@ -90,7 +90,7 @@ Harness tool names may appear only in the adapter folders (`.claude/`, `.opencod
 
 ## Wrappers
 
-An opted-out skill outside the phase commands (`magus`, `check-install`) gets a thin same-name
+An opted-out skill outside the phase commands (`check-install`) gets a thin same-name
 command wrapper where the harness doesn't already make a skill `/name`:
 
 | File | Shape |

@@ -23,7 +23,7 @@ claude --plugin-dir /path/to/agent-primitives
 
 ## Usage
 
-Plugin commands load under the `agent-primitives` namespace:
+Phase commands load under the `agent-primitives` namespace:
 
 - `/agent-primitives:spec <task>`
 - `/agent-primitives:plan [plan path]`
@@ -31,12 +31,12 @@ Plugin commands load under the `agent-primitives` namespace:
 - `/agent-primitives:test [plan path]`
 - `/agent-primitives:review [target]`
 - `/agent-primitives:ship [target]`
-- `/agent-primitives:magus`
-- `/agent-primitives:check-install`
+
+Out-of-band install check (user-invoked only): `/agent-primitives:check-install`.
 
 Because plugin commands are namespaced, Claude Code's built-in `/plan` and `/review` commands stay intact, and the reserved `/ship` name does not block `/agent-primitives:ship`.
 
-Skills remain model-invocable so phase commands can load them. Standalone skills can also be invoked directly by name.
+Skills (including `magus`) remain model-invocable so phase commands and agents can load them. Any skill can also be invoked directly by name (for example `/agent-primitives:magus`).
 
 ## How it works
 
