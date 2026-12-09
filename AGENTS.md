@@ -20,7 +20,8 @@ opt-out, intent wording, wrappers and phase commands are defined there and not r
 - Each wrapped skill has a wrapper in `.opencode/commands/`, and none in `.claude/commands/`
   (Claude Code runs the skill instead).
 - Only native, current install routes: no Gemini CLI (Antigravity replaces it).
-- The README's lifecycle index lists every skill and phase command.
+- The README lists every skill and phase command; the lifecycle index lists every skill except
+  out-of-band `check-install`.
 - Every manifest carries the same `version`, `package.json` included.
 - The OpenCode plugin (`package.json` → `opencode-plugin/index.ts`) reads `skills/` and
   `.opencode/commands/` at load; it injects no rule and copies nothing.
@@ -33,9 +34,9 @@ opt-out, intent wording, wrappers and phase commands are defined there and not r
 ```
 AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md package.json plugin.json   top level (nothing else)
 skills/<name>/                     portable skills (flat; name = folder)
-  magus/                           Meta: session working rules and where a task starts
   check-install/                   read-only scan for duplicate/broken installs and gitignore
     scripts/status.py              the check itself: JSON output, writes nothing
+  magus/                           Meta: session working rules and where a task starts
 commands-source/<phase>.toml       the six phase commands' source
 .claude/commands/                  generated phase-command wrappers (Claude Code, through the plugin)
 .opencode/commands/                generated phase-command wrappers, plus thin /name skill wrappers

@@ -8,12 +8,12 @@ metadata:
   opencode/autoinvoke: false
 ---
 
-# magus
+# Magus
 
 ## Overview
 
 The working rules for an attended session. Once invoked, the rules below hold for the rest of
-the session. magus routes only what the phase commands and skill descriptions don't: where a
+the session. `magus` routes only what the phase commands and skill descriptions don't: where a
 task starts and which phases it skips.
 
 ## When to Use
@@ -26,7 +26,7 @@ task starts and which phases it skips.
 1. **Surface assumptions.** Before non-trivial work, list your assumptions about requirements,
    architecture and scope, and invite correction.
 2. **Stop on confusion.** When the request, the plan and the code disagree, stop, name the
-   conflict and ask which wins.
+   conflict and ask which wins, with your recommendation.
 3. **Candor over agreement.** When an approach has a problem, give the concrete downside and an
    alternative. "No" and "this doesn't earn its place" are valid answers. The user decides with
    full information.
@@ -41,16 +41,18 @@ task starts and which phases it skips.
 8. **Smallest change that meets the goal.** Prefer the boring solution. If 100 lines would do,
    1000 is a failure.
 
+During a build from a plan, its build rules win over rules 1 and 2.
+
 ## Where to start
 
 | The task | Start at | Skips |
 |---|---|---|
-| One file, obvious approach | make it, then `/test` | `/spec`, `/plan`, `/build` |
+| One file, obvious approach | make it, then `/test` and `/review` | `/spec`, `/plan`, `/build` |
 | Files and approach already named | `/plan` | `/spec` |
 | Unfamiliar code, open forks, or several goals | `/spec` | nothing |
 | A plan with Steps and Acceptance checks | `/build` | `/spec`, `/plan` |
 | A diff or branch with no plan | `/test`, then `/review` (reviews the diff alone) | `/spec`, `/plan`, `/build` |
-| About to merge | `/ship` | — |
+| About to merge | `/ship` | nothing |
 
 Phase commands carry their own skills; when unsure, start at `/spec`.
 
@@ -66,7 +68,7 @@ Phase commands carry their own skills; when unsure, start at `/spec`.
 ## Red Flags
 
 - Work begun with unstated assumptions.
-- A diff touching files the task didn't name.
+- A diff touching files the task or its plan didn't name.
 - A question whose answer was in the code.
 - "Done" with no output.
 - An irreversible action without a pause.
