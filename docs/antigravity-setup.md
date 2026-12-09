@@ -30,8 +30,8 @@ Antigravity represents commands as skills. Phase commands arrive as namespaced s
 - `/agent-primitives:test [plan path]`
 - `/agent-primitives:review [target]`
 - `/agent-primitives:ship [target]`
-- `/agent-primitives:magus`
-- `/agent-primitives:check-install`
+
+Out-of-band install check (user-invoked only): `/agent-primitives:check-install`. Other skills (including `magus`) stay model-invocable and can also be invoked directly as `/agent-primitives:<name>`.
 
 Because plugin skills are namespaced, Antigravity's built-in `/plan` command stays intact.
 

@@ -1,30 +1,29 @@
 ---
 name: magus
-description: "Sets the working rules for an attended session and says where a task enters the lifecycle and which phases it skips. Use when the user starts a session or task with /magus or asks to work in magus mode. Only when the user explicitly asks."
+description: Sets the working rules for an attended session and routes where a task enters the development lifecycle (and which phases it skips). Use when starting a non-trivial task without a phase command, or when deciding which workflow phase or skill applies.
 license: MIT
-disable-model-invocation: true
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (poteto-mode) and Addy Osmani (using-agent-skills)
-  opencode/autoinvoke: false
 ---
 
 # Magus
 
 ## Overview
 
-The working rules for an attended session. Once invoked, the rules below hold for the rest of
+The working rules for an attended session. Once loaded, the rules below hold for the rest of
 the session. `magus` routes only what the phase commands and skill descriptions don't: where a
 task starts and which phases it skips.
 
 ## When to Use
 
-- The user runs `/magus`, at the start of a session or a task.
-- Not as a substitute for a phase command: start the phase the table names.
+- A non-trivial task arrives without an explicit phase command, or the right starting phase is unclear.
+- Not when the user already ran a phase command (`/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`), named a specific skill (`deslop`, `quiz`), or asked a pure question or trivial one-liner.
+- Not as a substitute for a phase or its skills: route to the phase the table names.
 
 ## Rules
 
-1. **Surface assumptions.** Before non-trivial work, list your assumptions about requirements,
-   architecture and scope, and invite correction.
+1. **Surface assumptions.** Before non-trivial work where requirements, architecture, or scope
+   have ambiguity, list your assumptions and invite correction.
 2. **Stop on confusion.** When the request, the plan and the code disagree, stop, name the
    conflict and ask which wins, with your recommendation.
 3. **Candor over agreement.** When an approach has a problem, give the concrete downside and an
@@ -45,16 +44,16 @@ During a build from a plan, its build rules win over rules 1 and 2.
 
 ## Where to start
 
-| The task | Start at | Skips |
-|---|---|---|
-| One file, obvious approach | make it, then `/test` and `/review` | `/spec`, `/plan`, `/build` |
-| Files and approach already named | `/plan` | `/spec` |
-| Unfamiliar code, open forks, or several goals | `/spec` | nothing |
-| A plan with Steps and Acceptance checks | `/build` | `/spec`, `/plan` |
-| A diff or branch with no plan | `/test`, then `/review` (reviews the diff alone) | `/spec`, `/plan`, `/build` |
-| About to merge | `/ship` | nothing |
+| The task | Phase command | Skills | Skips |
+|---|---|---|---|
+| One file, obvious approach | make it, then `/test` and `/review` | `run-checks`, `deslop`, `review-against-plan` | `/spec`, `/plan`, `/build` |
+| Files and approach already named | `/plan` | `write-plan`, `make-pages` | `/spec` |
+| Unfamiliar code, open forks, or several goals | `/spec` | `find-unknowns`, `interview-me` | nothing |
+| A plan with Steps and Acceptance checks | `/build` | `build-from-plan` | `/spec`, `/plan` |
+| A diff or branch with no plan | `/test`, then `/review` (reviews the diff alone) | `run-checks`, `deslop`, `review-against-plan` | `/spec`, `/plan`, `/build` |
+| About to merge | `/ship` | `quiz`, `buy-in-doc`, `eli5` | nothing |
 
-Phase commands carry their own skills; when unsure, start at `/spec`.
+Phase commands are user-invoked; recommend the command when the user should steer the phase switch, or invoke the phase's skills directly when continuing in-turn. When unsure, start at Define (`/spec` / `find-unknowns`).
 
 ## Common Rationalizations
 
