@@ -1,6 +1,6 @@
 # Getting Started
 
-`agent-primitives` provides development-workflow skills and lifecycle phase commands for Claude Code, OpenCode, Cursor, and Antigravity (desktop app and CLI). Every skill works on its own, or as part of the six-phase lifecycle.
+`agent-primitives` provides development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop app and CLI). Every skill works on its own, or as part of the six-phase lifecycle.
 
 ## The lifecycle
 
@@ -24,6 +24,12 @@ Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globall
 
 Do not combine `npx skills add` and a native plugin in the same harness. Several harnesses read shared directories (`~/.agents/skills`, `~/.claude/skills`), so two routes cause duplicate skills.
 
+- **OpenCode (recommended):** one plugin brings every skill and phase command:
+
+  ```sh
+  opencode plugin add github:Tyler-Reagan/agent-primitives#main
+  ```
+
 - **Universal (skills only):**
 
   ```sh
@@ -33,8 +39,8 @@ Do not combine `npx skills add` and a native plugin in the same harness. Several
   ```
 
 - **Per-harness setup (native plugins and phase commands):**
+  - [OpenCode](opencode-setup.md) (recommended)
   - [Claude Code](claude-code-setup.md)
-  - [OpenCode](opencode-setup.md)
   - [Cursor](cursor-setup.md)
   - [Antigravity](antigravity-setup.md)
 
@@ -60,7 +66,7 @@ Do not copy this repository's `AGENTS.md` or `CLAUDE.md` into your own projects.
 
 Run `check-install` in any harness after installing, updating a harness, or moving a local clone:
 
-- **Claude Code / Antigravity:** `/agent-primitives:check-install`
 - **OpenCode / Cursor:** `/check-install`
+- **Claude Code / Antigravity:** `/agent-primitives:check-install`
 
 `check-install` is read-only. It scans shared skill folders for duplicate installs, broken symlinks, and retired skill names, and checks that `agent-pages/` is ignored by Git.

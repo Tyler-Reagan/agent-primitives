@@ -3,10 +3,10 @@
 For agents working on this repo itself. The reusable assets are the skills in `skills/`; don't
 copy this file into other projects or a global config.
 
-agent-primitives is Tyler's set of development-workflow skills, written once for every harness
-(Claude Code, OpenCode, Cursor, Antigravity — desktop app and CLI). Read [CONTRIBUTING.md](CONTRIBUTING.md)
-before adding or changing a skill: front matter, the opt-out, intent wording, wrappers and phase
-commands are defined there and not repeated here.
+agent-primitives is Tyler's set of development-workflow skills, written once for every harness:
+OpenCode first (recommended), then Claude Code, Cursor and Antigravity — desktop app and CLI.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding or changing a skill: front matter, the
+opt-out, intent wording, wrappers and phase commands are defined there and not repeated here.
 
 ## Invariants
 

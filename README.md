@@ -1,6 +1,6 @@
 # agent-primitives
 
-Portable development-workflow skills and lifecycle phase commands for Claude Code, OpenCode, Cursor, and Antigravity (desktop apps and CLI). Skills stay lean and harness-agnostic, stating goals in plain language so any agent maps them to its own tools.
+Portable development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop apps and CLI). Skills stay lean and harness-agnostic, stating goals in plain language so any agent maps them to its own tools.
 
 ## Phase Commands
 
@@ -25,12 +25,18 @@ Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globall
 
 Phase commands and `check-install` run only when you invoke them; the skills a phase command calls stay model-invocable so it can load them.
 
+- **OpenCode:** the plugin's `/review` replaces OpenCode's built-in `/review`.
 - **Claude Code & Antigravity:** plugin commands load namespaced as `/agent-primitives:<phase>`, leaving built-in `/plan` and `/review` intact.
-- **OpenCode:** `/review` replaces OpenCode's built-in `/review`.
 
 ## Quick Start
 
-Install all skills into any supported harness with one command:
+**OpenCode (recommended):** one plugin brings every skill and phase command:
+
+```sh
+opencode plugin add github:Tyler-Reagan/agent-primitives#main
+```
+
+**Any harness, skills only:**
 
 ```sh
 npx skills add Tyler-Reagan/agent-primitives                 # all skills
@@ -40,14 +46,14 @@ npx skills add Tyler-Reagan/agent-primitives --skill deslop  # single skill
 
 `npx skills` installs skills only. Use a native plugin route below to include phase commands. **Use one route per harness** to avoid duplicate skill loads.
 
-| Harness         | Route                                                       | Guide                                                    |
-| --------------- | ----------------------------------------------------------- | -------------------------------------------------------- |
-| **Claude Code** | Native plugin (skills + `/agent-primitives:<phase>`)        | [`docs/claude-code-setup.md`](docs/claude-code-setup.md) |
-| **OpenCode**    | Config path or `npx skills`, plus `.opencode/commands/*.md` | [`docs/opencode-setup.md`](docs/opencode-setup.md)       |
-| **Cursor**      | `npx skills add`                                            | [`docs/cursor-setup.md`](docs/cursor-setup.md)           |
-| **Antigravity** | Native plugin (skills + `/agent-primitives:<phase>`)        | [`docs/antigravity-setup.md`](docs/antigravity-setup.md) |
+| Harness                    | Route                                                | Guide                                                    |
+| -------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| **OpenCode** (recommended) | Native plugin (skills + phase commands)              | [`docs/opencode-setup.md`](docs/opencode-setup.md)       |
+| **Claude Code**            | Native plugin (skills + `/agent-primitives:<phase>`) | [`docs/claude-code-setup.md`](docs/claude-code-setup.md) |
+| **Cursor**                 | `npx skills add`                                     | [`docs/cursor-setup.md`](docs/cursor-setup.md)           |
+| **Antigravity**            | Native plugin (skills + `/agent-primitives:<phase>`) | [`docs/antigravity-setup.md`](docs/antigravity-setup.md) |
 
-See [`docs/getting-started.md`](docs/getting-started.md) for the full walkthrough. After installing, add the [one-time settings](#one-time-settings) and run `check-install` to verify your setup (`/agent-primitives:check-install` in Claude Code and Antigravity, `/check-install` in OpenCode and Cursor).
+See [`docs/getting-started.md`](docs/getting-started.md) for the full walkthrough. After installing, add the [one-time settings](#one-time-settings) and run `check-install` to verify your setup (`/check-install` in OpenCode and Cursor, `/agent-primitives:check-install` in Claude Code and Antigravity).
 
 ### One-time settings
 
@@ -60,15 +66,16 @@ OpenCode users also need the Plan-agent `agent-pages/` edit rules in `~/.config/
 
 ## Repo
 
-| Path                                             | Purpose                                                            |
-| ------------------------------------------------ | ------------------------------------------------------------------ |
-| `skills/`                                        | Portable `SKILL.md` workflows shared across every harness          |
-| `commands-source/`                               | Single source of truth (`<phase>.toml`) for the six phase commands |
-| `.claude/commands/`, `.claude-plugin/`           | Claude stuff                                                       |
-| `.opencode/commands/`, `.opencode/skills`        | OpenCode stuff                                                     |
-| `.antigravity/commands/`, `.antigravity-plugin/` | Antigravity stuff                                                  |
-| `.cursor-plugin/`, `plugin.json`                 | Native plugin and marketplace manifests                            |
-| `docs/`                                          | Getting-started guide and per-harness setup guides                 |
-| `research/`                                      | Stateful notes on design philosophy and `inspo/` references        |
-| `scripts/`                                       | Grab-bag of scripts for maintaining and validating the repo        |
-| `AGENTS.md`, `CONTRIBUTING.md`                   | Contributor invariants, repo map, and skill authoring guide        |
+| Path                                                                          | Purpose                                                                                                                                                           |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skills/`                                                                     | Portable `SKILL.md` workflows shared across every harness                                                                                                         |
+| `commands-source/`                                                            | Single source of truth (`<phase>.toml`) for the six phase commands                                                                                                |
+| `package.json`, `opencode-plugin/`, `.opencode/commands/`, `.opencode/skills` | OpenCode: the plugin's manifest and entry, generated phase commands and `/check-install` wrapper, project skill discovery                                         |
+| `.claude-plugin/`, `.claude/commands/`                                        | Claude Code: plugin and marketplace manifests, generated phase commands                                                                                           |
+| `.antigravity-plugin/`, `.antigravity/commands/`                              | Antigravity: plugin manifest, generated phase commands (as `/name`-only skills)                                                                                   |
+| `.cursor-plugin/`                                                             | Cursor: plugin manifest                                                                                                                                           |
+| `plugin.json`                                                                 | Agent Plugins manifest                                                                                                                                            |
+| `docs/`                                                                       | Getting-started guide and per-harness setup guides                                                                                                                |
+| `research/`                                                                   | Stateful notes on design philosophy and `inspo/` references                                                                                                       |
+| `scripts/`                                                                    | `validate.sh` (repo checks before every commit), `sync-commands.sh` (writes the phase-command wrappers from `commands-source/`), `python.sh` (finds Python 3.11+) |
+| `AGENTS.md`, `CONTRIBUTING.md`                                                | Contributor invariants, repo map, and skill authoring guide                                                                                                       |
