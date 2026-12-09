@@ -3,10 +3,10 @@
 For agents working on this repo itself. The reusable assets are the skills in `skills/`; don't
 copy this file into other projects or a global config.
 
-agent-primitives is Tyler's set of development-workflow skills, written once for every harness
-(Claude Code, OpenCode, Cursor, Antigravity — desktop app and CLI). Read [CONTRIBUTING.md](CONTRIBUTING.md)
-before adding or changing a skill: front matter, the opt-out, intent wording, wrappers and phase
-commands are defined there and not repeated here.
+agent-primitives is Tyler's set of development-workflow skills, written once for every harness:
+OpenCode first (recommended), then Claude Code, Cursor and Antigravity — desktop app and CLI.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding or changing a skill: front matter, the
+opt-out, intent wording, wrappers and phase commands are defined there and not repeated here.
 
 ## Invariants
 
@@ -21,7 +21,9 @@ commands are defined there and not repeated here.
   (Claude Code runs the skill instead).
 - Only native, current install routes: no Gemini CLI (Antigravity replaces it).
 - The README's lifecycle index lists every skill and phase command.
-- Every manifest carries the same `version`.
+- Every manifest carries the same `version`, `package.json` included.
+- The OpenCode plugin (`package.json` → `opencode-plugin/index.ts`) reads `skills/` and
+  `.opencode/commands/` at load; it injects no rule and copies nothing.
 - Skill text states goals in plain language ("ask the user", "build in a fresh context", "show the
   page"), never names harness-specific tools, and has no `references/harness/`.
 - A builder working from a plan commits only as the plan says and never pushes.
@@ -29,7 +31,7 @@ commands are defined there and not repeated here.
 ## Repo map
 
 ```
-AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md plugin.json   top level (nothing else)
+AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md package.json plugin.json   top level (nothing else)
 skills/<name>/                     portable skills (flat; name = folder)
   check-install/                   read-only scan for duplicate/broken installs and gitignore
     scripts/status.py              the check itself: JSON output, writes nothing
@@ -39,6 +41,8 @@ commands-source/<phase>.toml       the six phase commands' source
                                    (not in .claude: skills are /name there)
 .antigravity/commands/<phase>/     generated phase commands as /name-only skills (Antigravity)
 .opencode/skills -> ../skills      OpenCode project discovery
+package.json                       OpenCode plugin manifest (entry: opencode-plugin/index.ts)
+opencode-plugin/index.ts           OpenCode plugin: registers skills/* and .opencode/commands/*
 .antigravity-plugin/ .claude-plugin/ .cursor-plugin/ plugin.json   install manifests
 scripts/python.sh                  finds Python 3.11+ for the scripts below
 scripts/sync-commands.sh           writes the phase-command wrappers from commands-source/

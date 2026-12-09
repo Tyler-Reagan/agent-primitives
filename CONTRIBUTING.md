@@ -82,7 +82,7 @@ never names harness-specific tools, env vars, or harness-specific workarounds, a
 (gitignored globally) or at a path the user gives.
 
 Harness tool names may appear only in the adapter folders (`.claude/`, `.opencode/`,
-`.antigravity/`, and the plugin manifests) and `skills/check-install/scripts/`.
+`.antigravity/`, `opencode-plugin/`, and the plugin manifests) and `skills/check-install/scripts/`.
 
 `scripts/validate.sh` greps `skills/` for common harness tool names and rejects
 `references/harness/`.
@@ -157,7 +157,7 @@ script's `PHASES` and `PHASE_NAMES`, and in `validate.sh`'s `PHASE_COMMANDS`.
 
 ## Versions
 
-One version for the whole repo, the same in every manifest: `plugin.json`,
+One version for the whole repo, the same in every manifest: `package.json`, `plugin.json`,
 `.antigravity-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`,
 `.cursor-plugin/plugin.json`. Bump all of them together.
 
