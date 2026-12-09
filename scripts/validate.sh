@@ -271,6 +271,15 @@ for n in $PHASE_COMMANDS; do
   grep -qF "\`/$n" README.md || fail "README.md doesn't list phase command /$n (as \`/$n …\`)"
 done
 
+if [ -f "$SKILLS_DIR/magus/SKILL.md" ]; then
+  for dir in "$SKILLS_DIR"/*/; do
+    [ -d "$dir" ] || continue
+    n=${dir%/}; n=${n##*/}
+    case " magus check-install " in *" $n "*) continue ;; esac
+    grep -qF "\`$n\`" "$SKILLS_DIR/magus/SKILL.md" || fail "skills/magus/SKILL.md doesn't route skill '$n' (as \`$n\`)"
+  done
+fi
+
 versions=""
 for f in package.json plugin.json .antigravity-plugin/*.json .claude-plugin/*.json .cursor-plugin/*.json; do
   [ -f "$f" ] || { fail "manifest $f is missing"; continue; }
@@ -315,4 +324,4 @@ if [ $ERRORS -gt 0 ]; then
   printf '%d problem(s).\n' "$ERRORS" >&2
   exit 1
 fi
-printf 'ok: %d skills, phase commands (sources and wrappers in sync), wrappers, README, manifests, paths, top level\n' "$n_skills"
+printf 'ok: %d skills, phase commands (sources and wrappers in sync), wrappers, README, magus routing, manifests, paths, top level\n' "$n_skills"

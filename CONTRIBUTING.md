@@ -169,5 +169,5 @@ scripts/validate.sh        # needs Python 3.11+; set AGENT_PRIMITIVES_PYTHON if 
 ```
 
 It checks the front matter, the opt-out, the phase commands, wrapper parity, the README index,
-the manifests' versions and JSON, tool names in skill text and the top-level file set. Update the
-README index when a skill is added, renamed or removed.
+`magus` routing, the manifests' versions and JSON, tool names in skill text and the top-level file
+set. Update the README index and `skills/magus/SKILL.md` when a skill is added, renamed or removed.

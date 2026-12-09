@@ -44,16 +44,26 @@ During a build from a plan, its build rules win over rules 1 and 2.
 
 ## Where to start
 
-| The task | Phase command | Skills | Skips |
+| The task | Phase command | Spine skills | Skips |
 |---|---|---|---|
 | One file, obvious approach | make it, then `/test` and `/review` | `run-checks`, `deslop`, `review-against-plan` | `/spec`, `/plan`, `/build` |
-| Files and approach already named | `/plan` | `write-plan`, `make-pages` | `/spec` |
+| Files and approach already named | `/plan` | `write-plan` | `/spec` |
 | Unfamiliar code, open forks, or several goals | `/spec` | `find-unknowns`, `interview-me` | nothing |
 | A plan with Steps and Acceptance checks | `/build` | `build-from-plan` | `/spec`, `/plan` |
 | A diff or branch with no plan | `/test`, then `/review` (reviews the diff alone) | `run-checks`, `deslop`, `review-against-plan` | `/spec`, `/plan`, `/build` |
-| About to merge | `/ship` | `quiz`, `buy-in-doc`, `eli5` | nothing |
+| About to merge | `/ship` | `quiz` | nothing |
 
-Phase commands are user-invoked; recommend the command when the user should steer the phase switch, or invoke the phase's skills directly when continuing in-turn. When unsure, start at Define (`/spec` / `find-unknowns`).
+Phase commands are user-invoked; recommend the command when the user should steer the phase switch, or invoke the spine skills directly when continuing in-turn. When unsure, start at Define (`/spec` / `find-unknowns`).
+
+## Conditional skills
+
+Skills not run on every pass — add them when their trigger applies (whether or not a phase command is active):
+
+| Trigger | Skill | Wired to |
+|---|---|---|
+| Seeing beats reading (mocks, side-by-side options, explainers, or 3+ plan decisions) | `make-pages` | `/plan` (conditional) |
+| Need a shareable pitch/write-up leading with the demo before shipping | `buy-in-doc` | `/ship` (optional) |
+| Need a plain visual explainer for someone with no prior context | `eli5` | `/ship` (optional) |
 
 ## Common Rationalizations
 

@@ -69,58 +69,60 @@ OpenCode users also need the Plan-agent `agent-pages/` edit rules in `~/.config/
 
 The commands above are entry points. The pack includes 13 skills total — 11 lifecycle skills, the `magus` meta-skill, and 1 out-of-band skill (`check-install`). Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
 
+The **Command** column shows whether a skill is wired into a phase command: `/<phase>` (always run), `(conditional)` / `(optional)` (invoked when applicable or accepted), or `—` (not wired to a phase command).
+
 ### Meta - Session rules and routing
 
-| Skill                            | What It Does                                                                                                        | Use When                                                                                              |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [`magus`](skills/magus/SKILL.md) | Sets working rules for an attended session and routes where a task enters the lifecycle (and which phases it skips) | Starting a non-trivial task without a phase command, or deciding which workflow phase or skill applies |
+| Skill                            | Command | What It Does                                                                                                        | Use When                                                                                              |
+| -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [`magus`](skills/magus/SKILL.md) | —       | Sets working rules for an attended session and routes where a task enters the lifecycle (and which phases it skips) | Starting a non-trivial task without a phase command, or deciding which workflow phase or skill applies |
 
 ### Define (`/spec`) - Clarify what to build
 
-| Skill                                            | What It Does                                                                                                                                                   | Use When                                                                                           |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| [`find-unknowns`](skills/find-unknowns/SKILL.md) | Surfaces unknowns in the code, domain, prior decisions, and existing solutions as facts with `file:line`, turning open choices into `Decisions` rows           | Starting in unfamiliar code or an unfamiliar field, or asking for a blindspot pass before planning |
-| [`interview-me`](skills/interview-me/SKILL.md)   | Puts open decisions to you one at a time—architecture-changing ones first—with options and a recommendation, recording answers in the plan's `Decisions` table | Decisions are still open before a plan is written, or you invoke "interview me" / "grill me"       |
+| Skill                                            | Command | What It Does                                                                                                                                                   | Use When                                                                                           |
+| ------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [`find-unknowns`](skills/find-unknowns/SKILL.md) | `/spec` | Surfaces unknowns in the code, domain, prior decisions, and existing solutions as facts with `file:line`, turning open choices into `Decisions` rows           | Starting in unfamiliar code or an unfamiliar field, or asking for a blindspot pass before planning |
+| [`interview-me`](skills/interview-me/SKILL.md)   | `/spec` | Puts open decisions to you one at a time—architecture-changing ones first—with options and a recommendation, recording answers in the plan's `Decisions` table | Decisions are still open before a plan is written, or you invoke "interview me" / "grill me"       |
 
 ### Plan (`/plan`) - Break it down
 
-| Skill                                      | What It Does                                                                                                                               | Use When                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| [`write-plan`](skills/write-plan/SKILL.md) | Writes the task's plan file (route, decisions, unknowns, steps, and acceptance checks) as a standalone contract a fresh builder can follow | Decisions are settled and you need a plan before building                               |
-| [`make-pages`](skills/make-pages/SKILL.md) | Makes an HTML page (or Markdown with Mermaid) for side-by-side options, fake-data mocks, decisions-first plans, or explainers              | Seeing beats reading, you ask for a page or mock, or a plan has three or more decisions |
+| Skill                                      | Command               | What It Does                                                                                                                               | Use When                                                                                |
+| ------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [`write-plan`](skills/write-plan/SKILL.md) | `/plan`               | Writes the task's plan file (route, decisions, unknowns, steps, and acceptance checks) as a standalone contract a fresh builder can follow | Decisions are settled and you need a plan before building                               |
+| [`make-pages`](skills/make-pages/SKILL.md) | `/plan` (conditional) | Makes an HTML page (or Markdown with Mermaid) for side-by-side options, fake-data mocks, decisions-first plans, or explainers              | Seeing beats reading, you ask for a page or mock, or a plan has three or more decisions |
 
 ### Build (`/build`) - Write the code
 
-| Skill                                                | What It Does                                                                                                                                    | Use When                                                  |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [`build-from-plan`](skills/build-from-plan/SKILL.md) | Hands the plan file alone to a fresh builder with no access to the planning conversation, keeping `<plan>-notes.md` and logging every deviation | A plan with steps and acceptance checks is ready to build |
+| Skill                                                | Command  | What It Does                                                                                                                                    | Use When                                                  |
+| ---------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [`build-from-plan`](skills/build-from-plan/SKILL.md) | `/build` | Hands the plan file alone to a fresh builder with no access to the planning conversation, keeping `<plan>-notes.md` and logging every deviation | A plan with steps and acceptance checks is ready to build |
 
 ### Verify (`/test`) - Prove it works
 
-| Skill                                      | What It Does                                                                                                                    | Use When                                                        |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| [`run-checks`](skills/run-checks/SKILL.md) | Runs the project's lint, build, and tests plus the plan's acceptance checks directly, recording real command output as evidence | A build has finished and before review, or verifying any change |
+| Skill                                      | Command | What It Does                                                                                                                    | Use When                                                        |
+| ------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| [`run-checks`](skills/run-checks/SKILL.md) | `/test` | Runs the project's lint, build, and tests plus the plan's acceptance checks directly, recording real command output as evidence | A build has finished and before review, or verifying any change |
 
 ### Review (`/review`) - Quality gates before merge
 
-| Skill                                                        | What It Does                                                                                                                                                                | Use When                                          |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [`deslop`](skills/deslop/SKILL.md)                           | Removes AI-generated slop (duplication, restating comments, needless defensive code, type escapes, style drift) from a change in place                                      | Cleaning up a diff, branch, or path before review |
-| [`review-against-plan`](skills/review-against-plan/SKILL.md) | Runs an independent read-only review against the plan's settled decisions and `<plan>-notes.md` deviations—not just the diff—reporting `DECISION-CHANGING` deviations first | A change built from a plan is ready for review    |
+| Skill                                                        | Command   | What It Does                                                                                                                                                                | Use When                                          |
+| ------------------------------------------------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [`deslop`](skills/deslop/SKILL.md)                           | `/review` | Removes AI-generated slop (duplication, restating comments, needless defensive code, type escapes, style drift) from a change in place                                      | Cleaning up a diff, branch, or path before review |
+| [`review-against-plan`](skills/review-against-plan/SKILL.md) | `/review` | Runs an independent read-only review against the plan's settled decisions and `<plan>-notes.md` deviations—not just the diff—reporting `DECISION-CHANGING` deviations first | A change built from a plan is ready for review    |
 
 ### Ship (`/ship`) - Ship with confidence
 
-| Skill                                      | What It Does                                                                                                     | Use When                                                                          |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [`quiz`](skills/quiz/SKILL.md)             | Generates an HTML report on the diff (context, intuition, what changed) with a quiz you must pass before merging | Making sure you understand a diff, branch, or PR before merging                   |
-| [`buy-in-doc`](skills/buy-in-doc/SKILL.md) | Packages the demo/prototype, plan, and implementation notes into one shareable doc, leading with the demo        | Sharing a pitch or write-up to get buy-in before shipping (or offered by `/ship`) |
-| [`eli5`](skills/eli5/SKILL.md)             | Explains a change or topic to someone with no prior context as one HTML page with big pictures and few words     | Explaining a change or topic to a newcomer (or offered by `/ship`)                |
+| Skill                                      | Command            | What It Does                                                                                                     | Use When                                                                          |
+| ------------------------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [`quiz`](skills/quiz/SKILL.md)             | `/ship`            | Generates an HTML report on the diff (context, intuition, what changed) with a quiz you must pass before merging | Making sure you understand a diff, branch, or PR before merging                   |
+| [`buy-in-doc`](skills/buy-in-doc/SKILL.md) | `/ship` (optional) | Packages the demo/prototype, plan, and implementation notes into one shareable doc, leading with the demo        | Sharing a pitch or write-up to get buy-in before shipping (or offered by `/ship`) |
+| [`eli5`](skills/eli5/SKILL.md)             | `/ship` (optional) | Explains a change or topic to someone with no prior context as one HTML page with big pictures and few words     | Explaining a change or topic to a newcomer (or offered by `/ship`)                |
 
 ### Out of band - Outside the lifecycle
 
-| Skill                                            | What It Does                                                                                                                         | Use When                                                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| [`check-install`](skills/check-install/SKILL.md) | Read-only scan of local skill directories for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | Verifying or troubleshooting your install with `/check-install` (only when you explicitly invoke it) |
+| Skill                                            | Command | What It Does                                                                                                                         | Use When                                                                                             |
+| ------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| [`check-install`](skills/check-install/SKILL.md) | —       | Read-only scan of local skill directories for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | Verifying or troubleshooting your install with `/check-install` (only when you explicitly invoke it) |
 
 ## Repo
 
