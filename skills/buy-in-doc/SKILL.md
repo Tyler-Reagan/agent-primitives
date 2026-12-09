@@ -1,6 +1,6 @@
 ---
 name: buy-in-doc
-description: Packages a change's prototype, plan and implementation notes into one doc the user can share to get buy-in on shipping it, leading with the demo. Use when the user asks for a buy-in doc, pitch or write-up to share before shipping, or takes it up when the Ship phase (/ship) offers it.
+description: Packages a change's prototype, plan and implementation notes into one doc the user can share to get buy-in on shipping it, leading with the demo. Use when the user asks for a buy-in doc, pitch or write-up to share before shipping.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
@@ -18,8 +18,7 @@ Plans and pages live in `<workspace>/agent-pages/` (gitignored globally).
 
 ## When to Use
 
-- The user asks for a buy-in doc, pitch or shareable write-up of a change.
-- `/ship` offers it and the user takes it up. Never run it unasked.
+- The user asks for a buy-in doc, pitch or shareable write-up of a change. Never run it unasked.
 
 ## Process
 

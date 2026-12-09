@@ -1,6 +1,6 @@
 ---
 name: quiz
-description: Checks that the user understands a change before they merge it, with an HTML report on the diff and a quiz they must pass. Use when the user asks to be quizzed on a diff, branch, commit range, PR or path before merging, or in the Ship phase (/ship).
+description: Checks that the user understands a change before they merge it, with an HTML report on the diff and a quiz they must pass. Use when the user asks to be quizzed on a diff, branch, commit range, PR or path before merging.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
@@ -16,7 +16,7 @@ prompt:
 > bottom that I must pass.
 
 The point is the user's understanding, not the code's quality: "the artifact won't let you feel
-done until you actually are". Run it only when the user asks for it or runs `/ship`; never offer
+done until you actually are". Run it only when the user asks for it; never offer
 it otherwise.
 
 Plans and reports live in `<workspace>/agent-pages/` (gitignored globally).
