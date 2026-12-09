@@ -21,7 +21,7 @@ Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globall
 | Verify | `/test [plan path]`  | Run the plan's acceptance checks and the project's checks yourself                                                              | [`run-checks`](skills/run-checks/SKILL.md)                                                                 |
 | Review | `/review [target]`   | Deslop the change, then an independent review against the plan and notes                                                        | [`deslop`](skills/deslop/SKILL.md), [`review-against-plan`](skills/review-against-plan/SKILL.md)           |
 | Ship   | `/ship [target]`     | Quiz you on the change, then offer a buy-in doc and an ELI5                                                                     | [`quiz`](skills/quiz/SKILL.md), [`buy-in-doc`](skills/buy-in-doc/SKILL.md), [`eli5`](skills/eli5/SKILL.md) |
-| Meta   | `/check-install`     | Read-only: scans local skill folders for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | [`check-install`](skills/check-install/SKILL.md)                                                           |
+| Meta   | `/magus`             | Working rules for the session and where a task starts (only when you invoke it)                                                 | [`magus`](skills/magus/SKILL.md)                                                                           |
 
 Phase commands and `check-install` run only when you invoke them; the skills a phase command calls stay model-invocable so it can load them.
 

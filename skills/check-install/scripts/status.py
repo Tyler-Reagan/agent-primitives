@@ -23,6 +23,7 @@ OUR_SKILLS = (
     "eli5",
     "find-unknowns",
     "interview-me",
+    "magus",
     "make-pages",
     "quiz",
     "review-against-plan",
