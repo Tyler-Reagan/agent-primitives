@@ -12,7 +12,7 @@ fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
 PHASE_COMMANDS="spec plan build test review ship"
-TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md plugin.json .gitignore .gitattributes "
+TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md package.json plugin.json .gitignore .gitattributes "
 # Harness tool names and old paths that skill text must not name (see CONTRIBUTING.md).
 TOOL_PATTERN='tools\.opencode|AskUserQuestion|AskQuestion|ask_question|invoke_subagent|browser\.tabs|subagent_type|~/\.opencode/plan|~/\.claude/plans|opencode-page[s]'
 OLD_PATH_PATTERN='src/github\.com|opencode-page[s]'
@@ -220,6 +220,25 @@ for manifest_rel in (
                     print(f"{manifest_rel} loads {key} '{name}' twice: {seen[name]} and {clean}/{e}")
                 seen[name] = f"{clean}/{e}"
 
+# package.json is the OpenCode plugin: its entry must exist, and its files must ship what the entry reads.
+pkg_path = os.path.join(repo, "package.json")
+if os.path.isfile(pkg_path):
+    try:
+        pkg = json.load(open(pkg_path, encoding="utf-8"))
+    except json.JSONDecodeError:
+        pkg = None
+    if isinstance(pkg, dict):
+        exports = pkg.get("exports")
+        entry = exports.get(".") if isinstance(exports, dict) else None
+        if not isinstance(entry, str):
+            print("package.json: exports['.'] (the OpenCode plugin entry) is missing")
+        elif not os.path.isfile(os.path.join(repo, os.path.normpath(entry))):
+            print(f"package.json: exports['.'] is {entry}, which doesn't exist")
+        files = pkg.get("files") or []
+        for need in ("skills", ".opencode/commands"):
+            if need not in files:
+                print(f"package.json: files doesn't list '{need}' (the plugin reads it)")
+
 # Keep check-install's OUR_SKILLS in sync with skills/.
 skills = sorted(e for e in os.listdir(skills_dir) if os.path.isfile(os.path.join(skills_dir, e, "SKILL.md")))
 status_py = os.path.join(repo, "skills/check-install/scripts/status.py")
@@ -253,7 +272,7 @@ for n in $PHASE_COMMANDS; do
 done
 
 versions=""
-for f in plugin.json .antigravity-plugin/*.json .claude-plugin/*.json .cursor-plugin/*.json; do
+for f in package.json plugin.json .antigravity-plugin/*.json .claude-plugin/*.json .cursor-plugin/*.json; do
   [ -f "$f" ] || { fail "manifest $f is missing"; continue; }
   if ! "$PYTHON" -m json.tool "$f" >/dev/null 2>&1; then
     fail "$f isn't valid JSON"
