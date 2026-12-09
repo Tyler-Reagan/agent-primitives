@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Writes a task's plan file, the contract a builder with no access to the conversation can follow: route, decisions, unknowns, steps and acceptance checks. Use when a task's decisions are settled and it needs a plan before building, when the user asks for a plan, or in the Plan phase (/plan).
+description: "Writes a task's plan file, the contract a builder with no access to the conversation can follow: route, decisions, unknowns, steps and acceptance checks. Use when a task's decisions are settled and it needs a plan before building, when the user asks for a plan, or in the Plan phase (/plan)."
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar

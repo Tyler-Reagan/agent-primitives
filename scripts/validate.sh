@@ -83,6 +83,27 @@ for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
 done
 [ $n_skills -gt 0 ] || fail "no skills found in $SKILLS_DIR"
 
+# The awk reader above is lenient; installers (npx skills) parse YAML strictly and skip a skill that
+# fails, e.g. an unquoted ": " inside a description.
+if command -v ruby >/dev/null 2>&1; then
+  while IFS= read -r hit; do
+    [ -n "$hit" ] && fail "skills/${hit#"$SKILLS_DIR"/}"
+  done <<EOF
+$(ruby -ryaml -e '
+ARGV.each do |f|
+  next unless File.file?(f)
+  m = File.read(f).match(/\A---\n(.*?)\n---[ \t]*$/m) or next
+  begin
+    YAML.safe_load(m[1]).is_a?(Hash) or puts "#{f}: front matter is not a YAML mapping"
+  rescue Psych::Exception => e
+    puts "#{f}: front matter is not valid YAML (#{e.message.sub(/\A\(<unknown>\): /, "")}); quote a value that contains \": \""
+  end
+end' "$SKILLS_DIR"/*/SKILL.md)
+EOF
+else
+  printf 'note: ruby not found, so front matter was not parsed as strict YAML\n' >&2
+fi
+
 # Tool names in skill text, outside the places CONTRIBUTING allows them.
 while IFS= read -r hit; do
   [ -n "$hit" ] || continue
