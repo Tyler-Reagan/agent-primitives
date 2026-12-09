@@ -31,6 +31,7 @@ Plugin commands load under the `agent-primitives` namespace:
 - `/agent-primitives:test [plan path]`
 - `/agent-primitives:review [target]`
 - `/agent-primitives:ship [target]`
+- `/agent-primitives:magus`
 - `/agent-primitives:check-install`
 
 Because plugin commands are namespaced, Claude Code's built-in `/plan` and `/review` commands stay intact, and the reserved `/ship` name does not block `/agent-primitives:ship`.

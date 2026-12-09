@@ -21,9 +21,9 @@ Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globall
 | Verify | `/test [plan path]`  | Run the plan's acceptance checks and the project's checks yourself                                                              | [`run-checks`](skills/run-checks/SKILL.md)                                                                 |
 | Review | `/review [target]`   | Deslop the change, then an independent review against the plan and notes                                                        | [`deslop`](skills/deslop/SKILL.md), [`review-against-plan`](skills/review-against-plan/SKILL.md)           |
 | Ship   | `/ship [target]`     | Quiz you on the change, then offer a buy-in doc and an ELI5                                                                     | [`quiz`](skills/quiz/SKILL.md), [`buy-in-doc`](skills/buy-in-doc/SKILL.md), [`eli5`](skills/eli5/SKILL.md) |
-| Meta   | `/check-install`     | Read-only: scans local skill folders for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | [`check-install`](skills/check-install/SKILL.md)                                                           |
+| Meta   | `/magus`             | Working rules for the session and where a task starts (only when you invoke it)                                                 | [`magus`](skills/magus/SKILL.md)                                                                           |
 
-Phase commands and `check-install` run only when you invoke them; the skills a phase command calls stay model-invocable so it can load them.
+Phase commands, `magus` and `check-install` run only when you invoke them; the skills a phase command calls stay model-invocable so it can load them.
 
 - **OpenCode:** the plugin's `/review` replaces OpenCode's built-in `/review`.
 - **Claude Code & Antigravity:** plugin commands load namespaced as `/agent-primitives:<phase>`, leaving built-in `/plan` and `/review` intact.
@@ -55,6 +55,8 @@ npx skills add Tyler-Reagan/agent-primitives --skill deslop  # single skill
 
 See [`docs/getting-started.md`](docs/getting-started.md) for the full walkthrough. After installing, add the [one-time settings](#one-time-settings) and run `check-install` to verify your setup (`/check-install` in OpenCode and Cursor, `/agent-primitives:check-install` in Claude Code and Antigravity).
 
+**Out of band:** `check-install` sits outside the lifecycle. It's a read-only check of your install (duplicate copies, broken symlinks, retired names, and a missing `agent-pages/` gitignore).
+
 ### One-time settings
 
 ```sh
@@ -70,7 +72,7 @@ OpenCode users also need the Plan-agent `agent-pages/` edit rules in `~/.config/
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `skills/`                                                                     | Portable `SKILL.md` workflows shared across every harness                                                                                                         |
 | `commands-source/`                                                            | Single source of truth (`<phase>.toml`) for the six phase commands                                                                                                |
-| `package.json`, `opencode-plugin/`, `.opencode/commands/`, `.opencode/skills` | OpenCode: the plugin's manifest and entry, generated phase commands and `/check-install` wrapper, project skill discovery                                         |
+| `package.json`, `opencode-plugin/`, `.opencode/commands/`, `.opencode/skills` | OpenCode: the plugin's manifest and entry, generated phase commands and the `/magus` and `/check-install` wrappers, project skill discovery                       |
 | `.claude-plugin/`, `.claude/commands/`                                        | Claude Code: plugin and marketplace manifests, generated phase commands                                                                                           |
 | `.antigravity-plugin/`, `.antigravity/commands/`                              | Antigravity: plugin manifest, generated phase commands (as `/name`-only skills)                                                                                   |
 | `.cursor-plugin/`                                                             | Cursor: plugin manifest                                                                                                                                           |

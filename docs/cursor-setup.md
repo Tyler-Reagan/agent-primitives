@@ -14,7 +14,7 @@ npx skills add Tyler-Reagan/agent-primitives --skill deslop
 
 ## Usage
 
-Skills load from `~/.agents/skills/` or `~/.cursor/skills/`. Invoke any skill directly as `/<name>` (for example `/deslop`, `/quiz`, `/check-install`) or let Cursor select skills from their descriptions.
+Skills load from `~/.agents/skills/` or `~/.cursor/skills/`. Invoke any skill directly as `/<name>` (for example `/deslop`, `/quiz`, `/magus`) or let Cursor select skills from their descriptions.
 
 Because `npx skills` installs skills without phase-command wrappers, invoke the phase skills directly:
 
@@ -24,7 +24,8 @@ Because `npx skills` installs skills without phase-command wrappers, invoke the 
 - **Verify:** `run-checks`
 - **Review:** `deslop`, `review-against-plan`
 - **Ship:** `quiz`, `buy-in-doc`, `eli5`
-- **Meta:** `/check-install`
+- **Meta:** `/magus`
+- **Out of band:** `/check-install`
 
 ## Verify
 

@@ -30,6 +30,7 @@ Antigravity represents commands as skills. Phase commands arrive as namespaced s
 - `/agent-primitives:test [plan path]`
 - `/agent-primitives:review [target]`
 - `/agent-primitives:ship [target]`
+- `/agent-primitives:magus`
 - `/agent-primitives:check-install`
 
 Because plugin skills are namespaced, Antigravity's built-in `/plan` command stays intact.
