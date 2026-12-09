@@ -18,6 +18,8 @@ Each phase command invokes the skills for that phase:
 5. **`/review [target]`** — Remove AI code slop, then run an independent review against the plan and build notes (`deslop`, `review-against-plan`).
 6. **`/ship [target]`** — Check understanding with a quiz, then offer a buy-in doc and an ELI5 (`quiz`, `buy-in-doc`, `eli5`).
 
+**Meta:** `/magus` sets the session's working rules and says where a task starts (only when you invoke it).
+
 Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globally), or at a path you pass explicitly.
 
 ## Choose one install route per harness

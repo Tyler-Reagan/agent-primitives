@@ -20,7 +20,8 @@ skills/<name>/references/*.md     optional; read only when the workflow reaches 
 
 Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phase
 (Define · Plan · Build · Verify · Review · Ship · Meta) lives in the phase commands and the
-README index, not in the folders. Don't add
+README index, not in the folders. Meta holds `magus` (in the README index, no phase command);
+`check-install` is out of band (outside the lifecycle and the index table). Don't add
 an empty `scripts/` or `references/` folder. Keep `SKILL.md` under 500 lines, and link supporting
 files directly from it (one level deep).
 
@@ -43,8 +44,8 @@ context and a command can't load it. A skill that no command invokes, with side 
 the user should start themselves, may carry a top-level
 `disable-model-invocation: true`. It must then also carry `metadata.opencode/autoinvoke: false`,
 and its description must end with "Only when the user explicitly asks." (Antigravity has no flag
-that reads it, so the sentence does the job there.) One skill opts out:
-`check-install`.
+that reads it, so the sentence does the job there.) Two skills opt out: `magus` (Meta)
+and `check-install` (out of band).
 
 ```yaml
 ---
@@ -89,8 +90,8 @@ Harness tool names may appear only in the adapter folders (`.claude/`, `.opencod
 
 ## Wrappers
 
-An opted-out skill outside the lifecycle (`check-install`) gets a thin same-name command wrapper
-where the harness doesn't already make a skill `/name`:
+An opted-out skill outside the phase commands (`magus`, `check-install`) gets a thin same-name
+command wrapper where the harness doesn't already make a skill `/name`:
 
 | File | Shape |
 |---|---|

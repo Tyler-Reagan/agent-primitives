@@ -33,6 +33,7 @@ opt-out, intent wording, wrappers and phase commands are defined there and not r
 ```
 AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md package.json plugin.json   top level (nothing else)
 skills/<name>/                     portable skills (flat; name = folder)
+  magus/                           Meta: session working rules and where a task starts
   check-install/                   read-only scan for duplicate/broken installs and gitignore
     scripts/status.py              the check itself: JSON output, writes nothing
 commands-source/<phase>.toml       the six phase commands' source
