@@ -51,19 +51,22 @@ During a build from a plan, its build rules win over rules 1 and 2.
 | Unfamiliar code, open forks, or several goals | `/spec` | `find-unknowns`, `interview-me` | nothing |
 | A plan with Steps and Acceptance checks | `/build` | `build-from-plan` | `/spec`, `/plan` |
 | A diff or branch with no plan | `/test`, then `/review` (reviews the diff alone) | `run-checks`, `deslop`, `review-against-plan` | `/spec`, `/plan`, `/build` |
-| About to merge | `/ship` | `quiz` | nothing |
+| About to merge or deploy | `/ship` | `shipping-and-launch` | nothing |
 
 Phase commands are user-invoked; recommend the command when the user should steer the phase switch, or invoke the spine skills directly when continuing in-turn. When unsure, start at Define (`/spec` / `find-unknowns`).
 
-## Conditional skills
+## Conditional & on-demand skills
 
 Skills not run on every pass — add them when their trigger applies (whether or not a phase command is active):
 
-| Trigger | Skill | Wired to |
+| Trigger | Skill | Group |
 |---|---|---|
-| Seeing beats reading (mocks, side-by-side options, explainers, or 3+ plan decisions) | `make-pages` | `/plan` (conditional) |
-| Need a shareable pitch/write-up leading with the demo before shipping | `buy-in-doc` | `/ship` (optional) |
-| Need a plain visual explainer for someone with no prior context | `eli5` | `/ship` (optional) |
+| Seeing beats reading (mocks, side-by-side options, explainers, or 3+ plan decisions) | `make-pages` | Plan (conditional) |
+| Committing, branching, splitting uncommitted work, opening PRs, or cutting releases | `git-workflow-and-versioning` | Ship (conditional) |
+| Recording an ADR, updating public docs/changelogs, or checking for doc drift | `documentation-and-adrs` | Ship (conditional) |
+| User wants to verify they understand a diff, branch, or PR before merging | `quiz` | Understand |
+| User wants a shareable pitch/write-up leading with the demo | `buy-in-doc` | Understand |
+| User wants a plain visual explainer for someone with no prior context | `eli5` | Understand |
 
 ## Common Rationalizations
 

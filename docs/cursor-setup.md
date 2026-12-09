@@ -23,8 +23,9 @@ Because `npx skills` installs skills without phase-command wrappers, invoke the 
 - **Build:** `build-from-plan`
 - **Verify:** `run-checks`
 - **Review:** `deslop`, `review-against-plan`
-- **Ship:** `quiz`, `buy-in-doc`, `eli5`
+- **Ship:** `shipping-and-launch`, `git-workflow-and-versioning`, `documentation-and-adrs`
 - **Meta:** `magus`
+- **Understand:** `quiz`, `buy-in-doc`, `eli5`
 - **Out of band:** `/check-install`
 
 ## Verify

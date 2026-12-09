@@ -20,14 +20,17 @@ OUR_SKILLS = (
     "buy-in-doc",
     "check-install",
     "deslop",
+    "documentation-and-adrs",
     "eli5",
     "find-unknowns",
+    "git-workflow-and-versioning",
     "interview-me",
     "magus",
     "make-pages",
     "quiz",
     "review-against-plan",
     "run-checks",
+    "shipping-and-launch",
     "write-plan",
 )
 RETIRED_SKILLS = ("pathfinder", "setup-agent-primitives")

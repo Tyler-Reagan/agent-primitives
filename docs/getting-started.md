@@ -16,9 +16,11 @@ Each phase command invokes the skills for that phase:
 3. **`/build [plan path]`** — Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
 4. **`/test [plan path]`** — Run the plan's acceptance checks and the project's test suite (`run-checks`).
 5. **`/review [target]`** — Remove AI code slop, then run an independent review against the plan and build notes (`deslop`, `review-against-plan`).
-6. **`/ship [target]`** — Check understanding with a quiz, then offer a buy-in doc and an ELI5 (`quiz`, `buy-in-doc`, `eli5`).
+6. **`/ship [target]`** — Run pre-launch readiness checks, rollout strategy, and rollback planning (`shipping-and-launch`; plus conditional `git-workflow-and-versioning` and `documentation-and-adrs`).
 
 **Meta:** `magus` sets the session's working rules and routes where a task enters the lifecycle (model-invocable, or invoke directly by name).
+
+**Understand:** `quiz`, `buy-in-doc`, and `eli5` sit outside the lifecycle and run on demand whenever a change or topic needs help being understood or shared.
 
 Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globally), or at a path you pass explicitly.
 

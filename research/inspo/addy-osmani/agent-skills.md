@@ -19,7 +19,7 @@ Source: [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (M
 
 - **Build only the gap:** `agent-skills` ships a broad production engineering catalog (26+ skills, specialist personas, domain checklists). `agent-primitives` builds only what harnesses do not already ship natively.
 - **Attended personal workflow:** Skills center on keeping one developer in the loop on decisions and understanding (Thariq's loop), rather than team-wide process enforcement or autonomous `/build auto` runs.
-- **No specialist personas or pack-level checklists:** Review and verification stay inside the core skills (`deslop`, `review-against-plan`, `run-checks`) without separate `agents/` or `references/` packs.
+- **No specialist personas (shared checklists synced selectively):** Review and verification stay inside the core skills without separate `agents/` personas. Shared checklists live canonically in root `references/` and sync into consuming skills' `references/shared/` via `scripts/sync-references.sh` so single-skill installs remain self-contained.
 - **Single source of truth for phase commands:** Commands live once in `commands-source/<phase>.toml`; `scripts/sync-commands.sh` generates every harness wrapper and the README lifecycle index.
 - **No Gemini CLI support:** Antigravity replaces Gemini CLI.
 - **Lean meta skill, no duplicated catalog:** `magus` stays model-invocable like `using-agent-skills` (with no session-start hook), but skips duplicating a 25-row skill discovery tree—keeping only a compact where-to-start table mapping tasks to phases and skills so it doesn't compete with native description routing.

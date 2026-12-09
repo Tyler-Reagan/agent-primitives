@@ -1,6 +1,6 @@
 ---
 name: eli5
-description: Explains a change or topic to someone who knows nothing about it, as one HTML page with big pictures and few words. Use when the user asks for an ELI5 or a plain explanation page, or takes it up when the Ship phase (/ship) offers it.
+description: Explains a change or topic to someone who knows nothing about it, as one HTML page with big pictures and few words. Use when the user asks for an ELI5 or a plain explanation page.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan)
@@ -15,8 +15,7 @@ about this topic, using a HTML artifact with big pictures and few words."
 
 ## When to Use
 
-- The user asks for an ELI5, or for a page to explain a change or topic to a newcomer.
-- `/ship` offers it and the user takes it up. Never run it unasked.
+- The user asks for an ELI5, or for a page to explain a change or topic to a newcomer. Never run it unasked.
 
 ## Process
 

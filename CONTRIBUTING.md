@@ -14,16 +14,19 @@ its own tools (see "Goals, not tools").
 ## Layout
 
 ```
-skills/<name>/SKILL.md            required; the folder name is the skill name
-skills/<name>/references/*.md     optional; read only when the workflow reaches them
+skills/<name>/SKILL.md                   required; the folder name is the skill name
+skills/<name>/references/*.md            optional; skill-private references
+skills/<name>/references/shared/*.md     generated copies synced from references/ by scripts/sync-references.sh
+references/*.md                          canonical shared checklists synced into consuming skills
 ```
 
 Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phase
-(Define · Plan · Build · Verify · Review · Ship · Meta) lives in the phase commands and the
-README index, not in the folders. Meta holds `magus` (in the README index, no phase command);
-`check-install` is out of band (outside the lifecycle and the index table). Don't add
-an empty `scripts/` or `references/` folder. Keep `SKILL.md` under 500 lines, and link supporting
-files directly from it (one level deep).
+(Define · Plan · Build · Verify · Review · Ship) and non-lifecycle groups (Meta · Understand ·
+Out of band) live in the phase commands and the README index, not in the folders. Meta holds
+`magus`, Understand holds on-demand explanation/comprehension skills (`quiz`, `buy-in-doc`,
+`eli5`), and `check-install` is out of band. Don't add an empty `scripts/` or `references/`
+folder. Keep `SKILL.md` under 500 lines, and edit shared checklists only in root `references/`
+(then run `scripts/sync-references.sh`).
 
 ## Front matter
 
@@ -168,6 +171,7 @@ One version for the whole repo, the same in every manifest: `package.json`, `plu
 scripts/validate.sh        # needs Python 3.11+; set AGENT_PRIMITIVES_PYTHON if python3 is older
 ```
 
-It checks the front matter, the opt-out, the phase commands, wrapper parity, the README index,
-`magus` routing, the manifests' versions and JSON, tool names in skill text and the top-level file
-set. Update the README index and `skills/magus/SKILL.md` when a skill is added, renamed or removed.
+It checks the front matter, the opt-out, the phase commands, shared references, wrapper parity,
+the README index, `magus` routing, the manifests' versions and JSON, tool names in skill text and
+the top-level file set. Update the README index and `skills/magus/SKILL.md` when a skill is added,
+renamed or removed.

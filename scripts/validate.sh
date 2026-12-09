@@ -147,6 +147,7 @@ for f in commands-source/*; do
   fail "$f: commands-source/ holds only the phase command sources ($PHASE_COMMANDS, as <phase>.toml)"
 done
 sync_out=$(bash scripts/sync-commands.sh --check 2>&1) || fail "phase commands:"$'\n'"$sync_out"
+sync_refs_out=$(bash scripts/sync-references.sh --check 2>&1) || fail "shared references:"$'\n'"$sync_refs_out"
 for n in $PHASE_COMMANDS; do
   for f in commands-source/$n.toml .claude/commands/$n.md .opencode/commands/$n.md .antigravity/commands/$n/SKILL.md; do
     [ -f "$f" ] || fail "phase command $f is missing (each phase command needs a source in commands-source/ and wrappers in .claude, .opencode and .antigravity)"
@@ -324,4 +325,4 @@ if [ $ERRORS -gt 0 ]; then
   printf '%d problem(s).\n' "$ERRORS" >&2
   exit 1
 fi
-printf 'ok: %d skills, phase commands (sources and wrappers in sync), wrappers, README, magus routing, manifests, paths, top level\n' "$n_skills"
+printf 'ok: %d skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level\n' "$n_skills"
