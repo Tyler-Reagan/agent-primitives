@@ -13,7 +13,7 @@ metadata:
 Rule-based checks come before any judgment: a review of code that doesn't build is wasted. Run
 them yourself; a builder's "all checks pass" is a claim, the command output is the evidence.
 
-Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives.
+Plans live in `docs/plan-<slug>.md`, or at a path the user gives.
 
 ## When to Use
 
@@ -24,7 +24,7 @@ Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the
 ## Process
 
 1. **Collect the checks.** The plan's Acceptance checks (the path given, else the newest plan in
-   `<workspace>/agent-pages/` whose task matches the change), plus the project's own
+   `docs/plan-*.md` whose task matches the change), plus the project's own
    lint, build and test commands (`AGENTS.md`, `package.json`, `Makefile`, the CI config).
 2. **Run each one yourself,** in the plan's order, from the repo root unless it says otherwise.
 3. **Record the real output.** Paste it into `<plan>-notes.md` under "Acceptance checks" when the

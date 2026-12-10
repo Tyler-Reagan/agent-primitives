@@ -14,7 +14,7 @@ A reviewer that sees only the diff checks the code. Given the plan and the notes
 that the decisions were built as settled and that each deviation was sound. The user's own look
 comes first, for the taste calls no reviewer can make for them.
 
-Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives. Run
+Plans live in `docs/plan-<slug>.md`, or at a path the user gives. Run
 the review in a fresh read-only context (or review it yourself against the plan if unavailable) so
 edits cannot sneak in.
 
@@ -26,9 +26,9 @@ edits cannot sneak in.
 
 ## Process
 
-1. **Find the plan and notes:** the paths given, else the newest plan in `<workspace>/agent-pages/`
-   whose task matches the change, and `<plan>-notes.md`. Pick the
-   diff: the branch against its base, plus uncommitted changes. Say both in one line.
+1. **Find the plan and notes:** the paths given, else the `docs/plan-*.md` whose task matches the
+   change, and `<plan>-notes.md`. Pick the diff: the branch against its base, plus uncommitted
+   changes. Say both in one line.
 2. **Offer the user a look first,** in one line: the diff (or `git diff`), for taste calls.
    Default: go on to the review.
 3. **Run the review** in a fresh read-only context on the diff (or review it yourself against the
