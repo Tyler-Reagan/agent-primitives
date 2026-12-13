@@ -64,7 +64,7 @@ Skills not run on every pass — add them when their trigger applies (whether or
 | Underspecified ask or raw idea needing intent extraction ("collect seed", "interview me", "grill me") | `collect-seed` | Ideate |
 | Rough concept or seed needing divergent exploration and stress-testing | `plant-seed` | Ideate |
 | Blindspot pass on unfamiliar code or domain outside `/spec` | `find-unknowns` | Define (conditional) |
-| Seeing beats reading (mocks, side-by-side options, explainers, or 3+ plan decisions) | `make-pages` | Plan (conditional) |
+| Seeing beats reading (mocks, side-by-side options, explainers, or 3+ decisions in Ideate, Define, or Plan) | `make-pages` | Out of band (phase-agnostic) |
 | Committing, branching, splitting uncommitted work, opening PRs, or cutting releases | `git-workflow-and-versioning` | Ship (conditional) |
 | Recording an ADR, updating public docs/changelogs, or checking for doc drift | `documentation-and-adrs` | Ship (conditional) |
 | User wants to verify they understand a diff, branch, or PR before merging | `quiz` | Understand |

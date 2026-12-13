@@ -13,7 +13,7 @@ metadata:
 The builder gets the plan, not the conversation, so a gap in the plan surfaces as a logged
 deviation instead of being filled from memory. You run the builder and read what it reports.
 
-Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives.
+Plans live in `docs/plan-<slug>.md`, or at a path the user gives.
 
 ## When to Use
 
@@ -22,9 +22,9 @@ Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the
 
 ## Process
 
-1. **Find the plan:** the path the user gave, else the newest plan in `<workspace>/agent-pages/`
-   by filename timestamp. Say which in one line. If a decision has no default or a step has no
-   verification, stop and ask the user: the builder can't.
+1. **Find the plan:** the path the user gave, else the `docs/plan-*.md` whose `task` matches the
+   request. If several match, ask which. Say which in one line. If a decision has no default or a
+   step has no verification, stop and ask the user: the builder can't.
 2. **Start the builder in a fresh context** (a subagent or fresh session) given only the plan
    path, the notes path (`<plan>-notes.md`, next to the plan), and the build rules below — no
    conversation history. If no fresh context is available, do the work from the plan file alone.

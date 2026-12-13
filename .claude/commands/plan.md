@@ -1,18 +1,17 @@
 ---
 # Generated from commands-source/plan.toml by scripts/sync-commands.sh; edit that file, not this one.
-description: "Plan: write the task's plan file (route, steps, acceptance checks) for a fresh builder"
-argument-hint: "[plan path]"
+description: "Plan: write a vertically sliced implementation plan in docs/plan-<slug>.md for a fresh builder"
+argument-hint: "[spec or plan path]"
 disable-model-invocation: true
 ---
 
-Invoke the `write-plan` skill, then `make-pages` if the plan has three or more decisions.
+Invoke the `write-plan` skill.
 
 Read the code, change none of it.
 
-1. Open the plan file: the path given, else the newest in `<workspace>/agent-pages/`; with none, start one (and suggest `/spec` if decisions are still open).
-2. Add the Route, the Unknowns still to verify, the Steps (files, verification, commits) and the Acceptance checks.
-3. Every decision keeps a default. A new open one goes to the user before it goes into a step.
-4. With three or more decisions, offer a decisions-first page.
-5. End with the plan's path. Building starts when the user runs `/build`.
+1. Read the approved spec (`docs/spec-<slug>.md`, or the path given) and check whether `docs/plan-<slug>.md` already exists with unchecked tasks before writing.
+2. Map the dependency graph, slice work vertically into S/M tasks (<=5 files each), and add verification checkpoints every 2-3 tasks.
+3. Write `docs/plan-<slug>.md` with Route, Decisions (each with a default), Unknowns, Tasks (files, read-first, acceptance criteria, verification command, commit rule), and Acceptance checks.
+4. Summarize the plan path and stop the turn for explicit user approval. Building starts when the user runs `/build`.
 
 The user's arguments: $ARGUMENTS

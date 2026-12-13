@@ -12,7 +12,7 @@
 Each phase command invokes the skills for that phase:
 
 1. **`/spec <task>`** — Run Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and write an approved spec in `docs/spec-<slug>.md` in plan mode (`write-spec`).
-2. **`/plan [plan path]`** — Write a plan file with the route, steps, and acceptance checks for a fresh builder (`write-plan`, `make-pages`).
+2. **`/plan [spec or plan path]`** — Write a vertically sliced implementation plan in `docs/plan-<slug>.md` with checkpoints and acceptance checks for a fresh builder (`write-plan`).
 3. **`/build [plan path]`** — Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
 4. **`/test [plan path]`** — Run the plan's acceptance checks and the project's test suite (`run-checks`).
 5. **`/review [target]`** — Remove AI code slop, then run an independent review against the plan and build notes (`deslop`, `review-against-plan`).
