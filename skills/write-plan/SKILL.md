@@ -11,8 +11,9 @@ metadata:
 ## Overview
 
 The plan is the contract. A builder starts from the plan file alone, so a gap in it surfaces as
-a deviation instead of being filled from memory. One file per task holds everything: what
-`find-unknowns` found, what `interview-me` settled, and the steps to build it.
+a deviation instead of being filled from memory. One file per task holds everything the builder
+needs: the approved spec (`docs/spec-<slug>.md` when present), what `find-unknowns` found, and the
+steps to build it.
 
 Plans live in `<workspace>/agent-pages/` (gitignored globally), or at a path the user gives.
 
@@ -55,11 +56,12 @@ Numbered commands with the output that passes.
 
 Read code only; do not edit source files.
 
-1. **Find the file.** The path the user gave, else the newest file in `<workspace>/agent-pages/`
-   by filename timestamp whose `task` matches; create one if there's none. Say which in one line.
+1. **Find the file.** Read the approved spec in `docs/spec-<slug>.md` when present. Then
+   open the plan path the user gave, else the newest file in `<workspace>/agent-pages/` by
+   filename timestamp whose `task` matches; create one if there's none. Say which in one line.
 2. **Route first**, updated in place as phases are added, skipped or reordered.
 3. **Decisions:** every decision has a default that stands if nobody answers. A missing one goes
-   to `interview-me`, not into a step.
+   to the user (or back to `write-spec`), not into a step.
 4. **Steps** so a builder with no conversation could follow them: real paths, the order, what
    each step reads first, and the build rules that matter here (commit or not, never push).
 5. **Acceptance checks:** commands anyone can run, with the expected output. Prefer checks that

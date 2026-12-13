@@ -1,18 +1,18 @@
 phase = "Define"
-description = "Define: find the unknowns in a task and settle its decisions with you"
+description = "Define: assess scope, find unknowns, and write an approved spec in docs/spec-<slug>.md"
 argument-hint = "<task>"
-skills = ["find-unknowns", "interview-me"]
+skills = ["write-spec"]
 plan-mode = true
 
 prompt = """
-Invoke the `find-unknowns` skill, then `interview-me`.
+Invoke the `write-spec` skill on the task below.
 
 Read the code, change none of it.
 
-1. Open the task's plan file in `<workspace>/agent-pages/` (the newest whose task matches), or start one.
-2. Find the unknowns: standing notes, the code, the domain. Facts with file:line go under Unknowns; open choices become Decisions rows with a default.
-3. Put the open decisions to the user, the ones that change the architecture first, and record each answer in the Decisions table.
-4. End with the plan file's path, the unknowns that matter most, and which decisions are still on defaults. Next: `/plan`.
+1. Run Phase 0: assess scope, gather codebase facts with `file:line`, and check `docs/seeds/` if present. If objectives, scope, or requirements are too unclear to specify, stop and suggest the user ideate first.
+2. If a shipped spec already exists for this area in `docs/spec-<slug>.md`, write a delta spec instead of overwriting it.
+3. Surface assumptions up front, resolve open choices, and write `docs/spec-<slug>.md` (including a Capability Map section if multi-capability) covering all six core areas, testable success criteria, out-of-scope items, and unknowns/decisions.
+4. Summarize the spec and stop the turn for explicit user approval. Next: `/plan`.
 
 The task: {{args}}
 """

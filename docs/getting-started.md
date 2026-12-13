@@ -11,7 +11,7 @@
 
 Each phase command invokes the skills for that phase:
 
-1. **`/spec <task>`** — Find unknown unknowns and settle key design decisions in plan mode (`find-unknowns`, `interview-me`).
+1. **`/spec <task>`** — Run Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and write an approved spec in `docs/spec-<slug>.md` in plan mode (`write-spec`).
 2. **`/plan [plan path]`** — Write a plan file with the route, steps, and acceptance checks for a fresh builder (`write-plan`, `make-pages`).
 3. **`/build [plan path]`** — Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
 4. **`/test [plan path]`** — Run the plan's acceptance checks and the project's test suite (`run-checks`).
@@ -19,6 +19,8 @@ Each phase command invokes the skills for that phase:
 6. **`/ship [target]`** — Run pre-launch readiness checks, rollout strategy, and rollback planning (`shipping-and-launch`; plus conditional `git-workflow-and-versioning` and `documentation-and-adrs`).
 
 **Meta:** `magus` sets the session's working rules and routes where a task enters the lifecycle (model-invocable, or invoke directly by name).
+
+**Ideate (standalone, before `/spec`):** `collect-seed` and `plant-seed` capture raw seeds (`docs/seeds/[idea-name].md`) and plant them through divergent/convergent exploration (`docs/seeds/[idea-name].planted.md`).
 
 **Understand:** `quiz`, `buy-in-doc`, and `eli5` sit outside the lifecycle and run on demand whenever a change or topic needs help being understood or shared.
 

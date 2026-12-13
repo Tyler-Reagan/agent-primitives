@@ -15,14 +15,14 @@ Portable development-workflow skills and lifecycle phase commands, written OpenC
 
 | What you're doing    | Command   | Key principle                                            |
 | -------------------- | --------- | -------------------------------------------------------- |
-| Define what to build | `/spec`   | Find unknowns and settle decisions first (plan mode)     |
+| Define what to build | `/spec`   | Assess scope, find unknowns, and write an approved spec (plan mode) |
 | Plan how to build it | `/plan`   | The plan is the contract for a fresh builder (plan mode) |
 | Build from the plan  | `/build`  | Fresh builder, logged deviations                         |
 | Prove it works       | `/test`   | Real command output is the evidence                      |
 | Review before merge  | `/review` | Deslop and ensure quality                                |
 | Ship with confidence | `/ship`   | Verify readiness, rollout, and rollback before shipping  |
 
-Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globally): `/spec` records unknowns and settled decisions, `/plan` adds the route, steps, and acceptance checks, and `/build` hands the plan to a fresh builder that keeps `<plan>-notes.md`.
+Seeds live in `docs/seeds/` (`[idea-name].md` and `[idea-name].planted.md`) and specs live in `docs/spec-<slug>.md` (the checkpoint artifact passed from `/spec` to `/plan`). Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globally): `/plan` adds the route, steps, and acceptance checks, and `/build` hands the plan to a fresh builder that keeps `<plan>-notes.md`.
 
 Phase commands and `check-install` run only when you invoke them; all other skills stay model-invocable so phase commands and agents can load them.
 
@@ -65,24 +65,31 @@ echo 'agent-pages/' >> ~/.config/git/ignore
 
 In OpenCode, the plugin points the Plan agent (used by `/spec` and `/plan`) at `agent-pages/`; no config is needed (see [`docs/opencode-setup.md`](docs/opencode-setup.md#plan-mode)).
 
-## All 16 Skills
+## All 18 Skills
 
-The commands above are entry points. The pack includes 16 skills total — 11 lifecycle skills plus 5 non-lifecycle skills across **Meta**, **Understand**, and **Out of band**. Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
+The commands above are entry points. The pack includes 18 skills total — 11 lifecycle skills plus 7 non-lifecycle skills across **Meta**, **Ideate**, **Understand**, and **Out of band**. Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
 
 Under the six lifecycle phases, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when applicable in that phase or invoked directly).
 
 ### Meta - Session rules and routing
 
-| Skill                            | What It Does                                                                                                        | Use When                                                                                              |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Skill                            | What It Does                                                                                                        | Use When                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | [`magus`](skills/magus/SKILL.md) | Sets working rules for an attended session and routes where a task enters the lifecycle (and which phases it skips) | Starting a non-trivial task without a phase command, or deciding which workflow phase or skill applies |
+
+### Ideate - Capture and plant seeds (standalone, before `/spec`)
+
+| Skill                                          | What It Does                                                                                                                                         | Use When                                                                                                   |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [`collect-seed`](skills/collect-seed/SKILL.md) | Runs a one-question-at-a-time interview with guesses attached until ~95% confidence, saving the confirmed seed to `docs/seeds/[idea-name].md`        | An ask is underspecified, or you invoke "collect seed" / "interview me" / "grill me"                       |
+| [`plant-seed`](skills/plant-seed/SKILL.md)     | Expands a raw concept or seed through divergent lenses, stress-tests assumptions, and converges on a proposal in `docs/seeds/[idea-name].planted.md` | A rough idea needs exploration and stress-testing before specifying, or `collect-seed` hands off a seed    |
 
 ### Define (`/spec`) - Clarify what to build
 
-| Skill                                            | Run    | What It Does                                                                                                                                                   | Use When                                                                                           |
-| ------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| [`find-unknowns`](skills/find-unknowns/SKILL.md) | Always | Surfaces unknowns in the code, domain, prior decisions, and existing solutions as facts with `file:line`, turning open choices into `Decisions` rows           | Starting in unfamiliar code or an unfamiliar field, or asking for a blindspot pass before planning |
-| [`interview-me`](skills/interview-me/SKILL.md)   | Always | Puts open decisions to you one at a time—architecture-changing ones first—with options and a recommendation, recording answers in the plan's `Decisions` table | Decisions are still open before a plan is written, or you invoke "interview me" / "grill me"       |
+| Skill                                            | Run         | What It Does                                                                                                                                                                           | Use When                                                                                              |
+| ------------------------------------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [`write-spec`](skills/write-spec/SKILL.md)       | Always      | Runs Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and writes an approved spec in `docs/spec-<slug>.md` (with inline Capability Map if needed) before `/plan`  | Starting a new feature or significant change, decomposing multi-capability work, or writing delta specs |
+| [`find-unknowns`](skills/find-unknowns/SKILL.md) | Conditional | Surfaces unknowns in the code, domain, prior decisions, and existing solutions as facts with `file:line`, turning open choices into defaults (called by `write-spec` or standalone) | Starting in unfamiliar code or an unfamiliar field, or asking for a blindspot pass before specifying  |
 
 ### Plan (`/plan`) - Break it down
 
@@ -112,11 +119,11 @@ Under the six lifecycle phases, **Run** shows whether the phase command invokes 
 
 ### Ship (`/ship`) - Deploy with confidence
 
-| Skill                                                                      | Run         | What It Does                                                                                                                      | Use When                                                                            |
-| -------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md)               | Always      | Pre-launch checklists, feature flag lifecycle, staged rollouts, rollback procedures, monitoring setup, and error-budget gates     | Preparing to deploy or release a change                                             |
-| [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | Conditional | Trunk-based development, atomic commits, splitting messy diffs, PR summaries, semantic versioning, tags, and curated changelogs   | Committing, branching, splitting uncommitted work, opening PRs, or cutting releases |
-| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md)         | Conditional | Architecture Decision Records (ADRs), API/README docs, changelog maintenance, and git-based documentation drift detection         | Recording design decisions, updating public docs, or checking for stale docs        |
+| Skill                                                                        | Run         | What It Does                                                                                                                    | Use When                                                                            |
+| ---------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md)                 | Always      | Pre-launch checklists, feature flag lifecycle, staged rollouts, rollback procedures, monitoring setup, and error-budget gates   | Preparing to deploy or release a change                                             |
+| [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | Conditional | Trunk-based development, atomic commits, splitting messy diffs, PR summaries, semantic versioning, tags, and curated changelogs | Committing, branching, splitting uncommitted work, opening PRs, or cutting releases |
+| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md)           | Conditional | Architecture Decision Records (ADRs), API/README docs, changelog maintenance, and git-based documentation drift detection       | Recording design decisions, updating public docs, or checking for stale docs        |
 
 ### Understand - Explain and verify understanding
 
@@ -134,17 +141,17 @@ Under the six lifecycle phases, **Run** shows whether the phase command invokes 
 
 ## Repo
 
-| Path                                                                          | Purpose                                                                                                                                                                                                    |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `skills/`                                                                     | Portable `SKILL.md` workflows shared across every harness                                                                                                                                                  |
-| `references/`                                                                 | Single source of truth for shared checklists synced into `skills/*/references/shared/`                                                                                                                     |
-| `commands-source/`                                                            | Single source of truth (`<phase>.toml`) for the six phase commands                                                                                                                                         |
-| `package.json`, `opencode-plugin/`, `.opencode/commands/`, `.opencode/skills` | OpenCode: the plugin's manifest and entry, generated phase commands and the `/check-install` wrapper, project skill discovery                                                                              |
-| `.claude-plugin/`, `.claude/commands/`                                        | Claude Code: plugin and marketplace manifests, generated phase commands                                                                                                                                    |
-| `.antigravity-plugin/`, `.antigravity/commands/`                              | Antigravity: plugin manifest, generated phase commands (as `/name`-only skills)                                                                                                                            |
-| `.cursor-plugin/`                                                             | Cursor: plugin manifest                                                                                                                                                                                    |
-| `plugin.json`                                                                 | Agent Plugins manifest                                                                                                                                                                                     |
-| `docs/`                                                                       | Getting-started guide and per-harness setup guides                                                                                                                                                         |
-| `research/`                                                                   | Stateful notes on design philosophy and `inspo/` references                                                                                                                                                  |
-| `scripts/`                                                                    | `validate.sh` (repo checks before every commit), `sync-commands.sh` (writes phase-command wrappers), `sync-references.sh` (syncs shared references into skills), `python.sh` (finds Python 3.11+)          |
-| `AGENTS.md`, `CONTRIBUTING.md`                                                | Contributor invariants, repo map, and skill authoring guide                                                                                                                                                |
+| Path                                                                          | Purpose                                                                                                                                                                                           |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skills/`                                                                     | Portable `SKILL.md` workflows shared across every harness                                                                                                                                         |
+| `references/`                                                                 | Single source of truth for shared checklists synced into `skills/*/references/shared/`                                                                                                            |
+| `commands-source/`                                                            | Single source of truth (`<phase>.toml`) for the six phase commands                                                                                                                                |
+| `package.json`, `opencode-plugin/`, `.opencode/commands/`, `.opencode/skills` | OpenCode: the plugin's manifest and entry, generated phase commands and the `/check-install` wrapper, project skill discovery                                                                     |
+| `.claude-plugin/`, `.claude/commands/`                                        | Claude Code: plugin and marketplace manifests, generated phase commands                                                                                                                           |
+| `.antigravity-plugin/`, `.antigravity/commands/`                              | Antigravity: plugin manifest, generated phase commands (as `/name`-only skills)                                                                                                                   |
+| `.cursor-plugin/`                                                             | Cursor: plugin manifest                                                                                                                                                                           |
+| `plugin.json`                                                                 | Agent Plugins manifest                                                                                                                                                                            |
+| `docs/`                                                                       | Getting-started guide and per-harness setup guides                                                                                                                                                |
+| `research/`                                                                   | Stateful notes on design philosophy and `inspo/` references                                                                                                                                       |
+| `scripts/`                                                                    | `validate.sh` (repo checks before every commit), `sync-commands.sh` (writes phase-command wrappers), `sync-references.sh` (syncs shared references into skills), `python.sh` (finds Python 3.11+) |
+| `AGENTS.md`, `CONTRIBUTING.md`                                                | Contributor invariants, repo map, and skill authoring guide                                                                                                                                       |

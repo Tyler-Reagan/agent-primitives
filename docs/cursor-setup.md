@@ -18,7 +18,8 @@ Skills load from `~/.agents/skills/` or `~/.cursor/skills/`. Invoke any skill di
 
 Because `npx skills` installs skills without phase-command wrappers, invoke the phase skills directly:
 
-- **Define:** `find-unknowns`, `interview-me`
+- **Ideate:** `collect-seed`, `plant-seed`
+- **Define:** `write-spec`, `find-unknowns`
 - **Plan:** `write-plan`, `make-pages`
 - **Build:** `build-from-plan`
 - **Verify:** `run-checks`
