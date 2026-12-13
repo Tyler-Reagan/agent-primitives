@@ -240,14 +240,11 @@ if os.path.isfile(pkg_path):
             if need not in files:
                 print(f"package.json: files doesn't list '{need}' (the plugin reads it)")
 
-# Validate agents/*.md front matter and keep skills/no-comments/references/comment-sicko.md in sync.
 agents_dir = os.path.join(repo, "agents")
 if os.path.isdir(agents_dir):
     for fname in sorted(os.listdir(agents_dir)):
-        if not fname.endswith(".md"):
-            continue
         fpath = os.path.join(agents_dir, fname)
-        if not os.path.isfile(fpath):
+        if not fname.endswith(".md") or not os.path.isfile(fpath):
             continue
         text = open(fpath, encoding="utf-8").read()
         m = re.match(r"---\n(.*?)\n---", text, re.S)

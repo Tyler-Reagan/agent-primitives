@@ -15,7 +15,7 @@ Portable development-workflow skills and lifecycle phase commands, written OpenC
 
 ## Commands
 
-7 slash commands grouped into three meta-phases: **Create** (`/spec`, `/plan`, `/build`), **Refine** (`/tidy`, `/test`, `/review` — a loop whenever checks fail or code changes), and **Release** (`/ship`). Each command invokes its phase's skills automatically; every skill also works on its own by name.
+7 slash commands grouped into three meta-phases: **Create** (`/spec`, `/plan`, `/build`), **Refine** (`/tidy`, `/test`, `/review`, looping whenever checks fail or code changes), and **Release** (`/ship`). Each command invokes its phase's skills automatically; every skill also works on its own by name.
 
 | Meta-phase | What you're doing         | Command   | Key principle                                                                  |
 | ---------- | ------------------------- | --------- | ------------------------------------------------------------------------------ |
@@ -72,7 +72,7 @@ In OpenCode, the plugin points the Plan agent (used by `/spec` and `/plan`) at `
 
 ## All 25 Skills
 
-The commands above are entry points. The pack includes 25 skills total — 17 lifecycle skills plus 8 non-lifecycle skills across **Meta**, **Ideate**, **Understand**, and **Out of band** — plus the dedicated `comment-sicko` subagent (`agents/comment-sicko.md`). Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
+The commands above are entry points. The pack includes 25 skills total (17 lifecycle skills and 8 non-lifecycle skills across Meta, Ideate, Understand, and Out of band), plus the dedicated `comment-sicko` subagent (`agents/comment-sicko.md`). Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
 
 Under the seven lifecycle phases, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when applicable in that phase or invoked directly).
 
@@ -131,7 +131,7 @@ Under the seven lifecycle phases, **Run** shows whether the phase command invoke
 
 | Skill                                                        | Run    | What It Does                                                                                                                                                                | Use When                                       |
 | ------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| [`review-against-plan`](skills/review-against-plan/SKILL.md) | Always | Runs an independent read-only review against the plan's settled decisions and `<plan>-notes.md` deviations—not just the diff—reporting `DECISION-CHANGING` deviations first | A tidied, tested change is ready for review    |
+| [`review-against-plan`](skills/review-against-plan/SKILL.md) | Always | Runs an independent read-only review against the plan's settled decisions and `<plan>-notes.md` deviations, rather than the diff alone, reporting `DECISION-CHANGING` deviations first | A tidied, tested change is ready for review    |
 
 ### Ship (`/ship`) - Deploy with confidence
 

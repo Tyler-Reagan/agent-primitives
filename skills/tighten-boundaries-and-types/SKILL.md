@@ -45,7 +45,7 @@ Default to the current diff against the default branch, plus uncommitted changes
 | "An extra null check or `try/catch` can't hurt." | Silent fallbacks on impossible internal states hide real bugs, inflate branching, and rot tests. |
 | "`as any` is just in one small place." | Every type escape punches a hole in compiler guarantees and gets copied by the next change. |
 | "I should validate inputs in every helper to be safe." | Re-validating inside trusted layers spreads boundary logic everywhere; parse once at the boundary and trust the type inside. |
-| "The surrounding file uses loose types, so I'll leave my `any`." | Match project conventions, not laziness — tighten types in the lines you introduced without refactoring unrelated code. |
+| "The surrounding file uses loose types, so I'll leave my `any`." | Match project conventions, not laziness. Tighten types in the lines you introduced without refactoring unrelated code. |
 
 ## Red Flags
 

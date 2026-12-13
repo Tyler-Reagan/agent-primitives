@@ -24,7 +24,7 @@ Defaults to the agent-facing files modified in the current diff (when invoked fr
 
 ## Process
 
-1. **Inventory and classify.** List every unstructured agent-facing file in scope (`AGENTS.md`, `CLAUDE.md`, rules folders, `skills/**`, agent-facing architecture or spec docs). For multi-file audits, record each file's byte size before and after edits. Classify each individual claim (not just whole files) into one of three buckets:
+1. **Inventory and classify.** List every unstructured agent-facing file in scope (`AGENTS.md`, `CLAUDE.md`, rules folders, `skills/**`, agent-facing architecture or spec docs). For multi-file audits, record each file's byte size before and after edits. Classify each individual claim (rather than whole files) into one of three buckets:
    - **Restates code or types** (already obvious from the codebase, package scripts, or existing compiler/lint checks).
    - **Mechanically enforceable** (a type, typed API, lint rule, validation script, or test could catch violations automatically).
    - **Irreducible judgment call** (taste, policy, operational guardrail, or process sequencing no static check can express).

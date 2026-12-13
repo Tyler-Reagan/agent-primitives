@@ -1,5 +1,3 @@
-// Registers skills/* as skills, agents/* as subagents, and .opencode/commands/* as commands, and
-// points the Plan agent's plan files at <workspace>/agent-pages/.
 import { Plugin, Skill } from "@opencode/plugin"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -72,7 +70,6 @@ function skills() {
 
 function agents() {
   const dir = join(ROOT, "agents")
-  if (!existsSync(dir)) return []
   return readdirSync(dir)
     .filter((file) => file.endsWith(".md"))
     .map((file) => {

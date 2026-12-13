@@ -25,8 +25,8 @@ Audit every test file added or modified in the current diff against the default 
 ## Process
 
 1. **Apply the two-edit test to every new or modified test.** Judge each test against two imagined edits:
-   - **Edit 1 — Break the behavior** (return a wrong value, skip or double an external side effect, raise the wrong error type). If the test still passes, it proves nothing. Common culprits: loose assertions (`toBeDefined`, `toBeTruthy`), expected values computed by the code under test, assertions on mock data the test constructed itself, or over-mocked setups that bypass the code under test.
-   - **Edit 2 — Change the internals** while keeping every observable result identical (rename a private helper, reorder internal calls, change an internal data structure, reword a non-contract error message). If the test fails, it is pinned to implementation rather than behavior.
+   - **Edit 1: Break the behavior.** (Return a wrong value, skip or double an external side effect, raise the wrong error type.) If the test still passes, it proves nothing. Common culprits: loose assertions (`toBeDefined`, `toBeTruthy`), expected values computed by the code under test, assertions on mock data the test constructed itself, or over-mocked setups that bypass the code under test.
+   - **Edit 2: Change the internals.** Keep every observable result identical (rename a private helper, reorder internal calls, change an internal data structure, reword a non-contract error message). If the test fails, it is pinned to implementation rather than behavior.
 2. **Keep, rewrite, or delete each test:**
    - **Keep** tests that catch Edit 1 and survive Edit 2.
    - **Rewrite** tests that guard real behavior through a brittle lens: drive the code through its public interface with concrete inputs, derive expected values from the requirement, assert what external boundaries receive rather than internal helper calls, and assert error types/codes callers branch on rather than exact prose.

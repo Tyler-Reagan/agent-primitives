@@ -44,7 +44,7 @@ During a build from a plan, its build rules win over rules 1 and 2.
 
 ## Where to start
 
-The lifecycle has three meta-phases: **Create** (`/spec` → `/plan` → `/build`, one-way), **Refine** (`/tidy` → `/test` → `/review`, a loop — if code fails or is altered, restart Refine at `/tidy`), and **Release** (`/ship`, one-way).
+The lifecycle has three meta-phases: **Create** (`/spec` → `/plan` → `/build`, one-way), **Refine** (`/tidy` → `/test` → `/review`, a loop that restarts at `/tidy` if code fails or changes), and **Release** (`/ship`, one-way).
 
 | The task | Phase command | Spine skills | Skips |
 |---|---|---|---|
