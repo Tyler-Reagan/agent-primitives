@@ -11,7 +11,7 @@ ERRORS=0
 fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
-PHASE_COMMANDS="spec plan build test review ship"
+PHASE_COMMANDS="spec plan build tidy test review ship"
 TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md package.json plugin.json .gitignore .gitattributes "
 # Harness tool names and old paths that skill text must not name (see CONTRIBUTING.md).
 TOOL_PATTERN='tools\.opencode|AskUserQuestion|AskQuestion|ask_question|invoke_subagent|browser\.tabs|subagent_type|~/\.opencode/plan|~/\.claude/plans|opencode-page[s]'
@@ -197,7 +197,7 @@ for manifest_rel in (
     if not os.path.isfile(mpath):
         continue
     m = json.load(open(mpath, encoding="utf-8"))
-    for key in ("skills", "commands"):
+    for key in ("skills", "commands", "agents"):
         val = m.get(key)
         if val is None:
             continue
@@ -213,7 +213,7 @@ for manifest_rel in (
                 ep = os.path.join(full, e)
                 if key == "skills" and os.path.isfile(os.path.join(ep, "SKILL.md")):
                     name = e
-                elif key == "commands" and e.endswith(".md") and os.path.isfile(ep):
+                elif key in ("commands", "agents") and e.endswith(".md") and os.path.isfile(ep):
                     name = e[:-3]
                 else:
                     continue
@@ -236,9 +236,37 @@ if os.path.isfile(pkg_path):
         elif not os.path.isfile(os.path.join(repo, os.path.normpath(entry))):
             print(f"package.json: exports['.'] is {entry}, which doesn't exist")
         files = pkg.get("files") or []
-        for need in ("skills", ".opencode/commands"):
+        for need in ("skills", "agents", ".opencode/commands"):
             if need not in files:
                 print(f"package.json: files doesn't list '{need}' (the plugin reads it)")
+
+# Validate agents/*.md front matter and keep skills/no-comments/references/comment-sicko.md in sync.
+agents_dir = os.path.join(repo, "agents")
+if os.path.isdir(agents_dir):
+    for fname in sorted(os.listdir(agents_dir)):
+        if not fname.endswith(".md"):
+            continue
+        fpath = os.path.join(agents_dir, fname)
+        if not os.path.isfile(fpath):
+            continue
+        text = open(fpath, encoding="utf-8").read()
+        m = re.match(r"---\n(.*?)\n---", text, re.S)
+        if not m:
+            print(f"agents/{fname}: missing front matter (--- ... ---)")
+            continue
+        nm = re.search(r"^name:\s*(.+)$", m.group(1), re.M)
+        dm = re.search(r"^description:\s*(.+)$", m.group(1), re.M)
+        if not nm or nm.group(1).strip().strip('"').strip("'") != fname[:-3]:
+            print(f"agents/{fname}: name must match filename '{fname[:-3]}'")
+        if not dm or not dm.group(1).strip():
+            print(f"agents/{fname}: missing description")
+    sicko_src = os.path.join(agents_dir, "comment-sicko.md")
+    sicko_ref = os.path.join(skills_dir, "no-comments", "references", "comment-sicko.md")
+    if os.path.isfile(sicko_src):
+        if not os.path.isfile(sicko_ref):
+            print("skills/no-comments/references/comment-sicko.md is missing (copy from agents/comment-sicko.md)")
+        elif open(sicko_src, encoding="utf-8").read() != open(sicko_ref, encoding="utf-8").read():
+            print("skills/no-comments/references/comment-sicko.md is out of date with agents/comment-sicko.md")
 
 # Keep check-install's OUR_SKILLS in sync with skills/.
 skills = sorted(e for e in os.listdir(skills_dir) if os.path.isfile(os.path.join(skills_dir, e, "SKILL.md")))

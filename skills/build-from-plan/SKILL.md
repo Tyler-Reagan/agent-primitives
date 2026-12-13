@@ -33,8 +33,8 @@ Plans live in `docs/plan-<slug>.md`, or at a path the user gives.
    decision goes back to the user as a question before Review.
 5. **A builder that died** (rate limit, crash): check its commits and notes first, then finish
    the tail yourself rather than starting over.
-6. **Hand on to Verify:** run the acceptance checks yourself (`run-checks`); the builder's word
-   isn't evidence.
+6. **Hand on to Refine:** tidy the change first (`/tidy`), then run the acceptance checks
+   yourself in Test (`/test` / `run-checks`); the builder's word isn't evidence.
 
 ### Build rules (paste into the builder's prompt)
 
@@ -54,7 +54,7 @@ Plans live in `docs/plan-<slug>.md`, or at a path the user gives.
 |---|---|
 | "I'll build it here, I have all the context." | That context is what hides the plan's gaps. Build from the file. |
 | "I'll summarize the discussion for the builder." | Then the plan is incomplete. Fix the plan, not the prompt. |
-| "The builder says all checks pass." | Run them yourself in Verify. |
+| "The builder says all checks pass." | Run them yourself in Test (`/test`). |
 | "The deviation was small, no need to ask." | If it changes a decision, it's the user's. |
 
 ## Red Flags

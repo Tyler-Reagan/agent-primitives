@@ -1,5 +1,5 @@
-// Registers skills/* as skills and .opencode/commands/* as commands, and points the Plan agent's
-// plan files at <workspace>/agent-pages/.
+// Registers skills/* as skills, agents/* as subagents, and .opencode/commands/* as commands, and
+// points the Plan agent's plan files at <workspace>/agent-pages/.
 import { Plugin, Skill } from "@opencode/plugin"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -70,6 +70,21 @@ function skills() {
     })
 }
 
+function agents() {
+  const dir = join(ROOT, "agents")
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => {
+      const { fields, body } = read(join(dir, file))
+      return {
+        name: fields.name || file.slice(0, -3),
+        description: fields.description ?? "",
+        instructions: body,
+      }
+    })
+}
+
 function commands() {
   const dir = join(ROOT, ".opencode", "commands")
   return readdirSync(dir)
@@ -93,17 +108,24 @@ export default Plugin.define({
   id: "agent-primitives",
   async setup(ctx) {
     await ctx.agent.transform((editor) => {
-      // update() would create a fresh, unrestricted "plan" agent if the user disabled it.
-      if (!editor.get("plan")) return
-      editor.update("plan", (agent) => {
-        const unselected = typeof agent.instructions === "object" ? agent.instructions.unselected : ""
-        agent.instructions = { selected: PLAN_SELECTED, unselected }
-        // Edit targets are workspace-relative inside the workspace and absolute outside it.
-        agent.permissions.push(
-          { action: "edit", resource: "agent-pages/*", effect: "allow" },
-          { action: "edit", resource: "*/agent-pages/*", effect: "allow" },
-        )
-      })
+      if (editor.get("plan")) {
+        editor.update("plan", (agent) => {
+          const unselected = typeof agent.instructions === "object" ? agent.instructions.unselected : ""
+          agent.instructions = { selected: PLAN_SELECTED, unselected }
+          // Edit targets are workspace-relative inside the workspace and absolute outside it.
+          agent.permissions.push(
+            { action: "edit", resource: "agent-pages/*", effect: "allow" },
+            { action: "edit", resource: "*/agent-pages/*", effect: "allow" },
+          )
+        })
+      }
+      for (const def of agents()) {
+        editor.update(def.name, (agent) => {
+          agent.description = def.description
+          agent.instructions = def.instructions
+          agent.mode = "subagent"
+        })
+      }
     })
     // OpenCode rewrites every denied Plan-mode edit to name ~/.opencode/plan; name agent-pages/ instead.
     await ctx.tool.hook("execute.after", (event) => {

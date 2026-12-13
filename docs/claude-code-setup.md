@@ -28,6 +28,7 @@ Phase commands load under the `agent-primitives` namespace:
 - `/agent-primitives:spec <task>`
 - `/agent-primitives:plan [plan path]`
 - `/agent-primitives:build [plan path]`
+- `/agent-primitives:tidy [target]`
 - `/agent-primitives:test [plan path]`
 - `/agent-primitives:review [target]`
 - `/agent-primitives:ship [target]`
@@ -40,7 +41,7 @@ Skills (including `magus`) remain model-invocable so phase commands and agents c
 
 ## How it works
 
-- `.claude-plugin/plugin.json` registers `skills/` and `.claude/commands/`.
+- `.claude-plugin/plugin.json` registers `skills/`, `agents/`, and `.claude/commands/`.
 - `.claude-plugin/marketplace.json` registers the repository for `/plugin marketplace add`.
 - `.claude/commands/*.md` carries `disable-model-invocation: true` so phase commands run only when you invoke them.
 

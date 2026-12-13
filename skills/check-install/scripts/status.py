@@ -19,23 +19,30 @@ OUR_SKILLS = (
     "build-from-plan",
     "buy-in-doc",
     "check-install",
+    "code-simplification",
     "collect-seed",
-    "deslop",
     "documentation-and-adrs",
     "eli5",
+    "encode-guardrails",
     "find-unknowns",
     "git-workflow-and-versioning",
     "magus",
     "make-pages",
+    "no-comments",
+    "no-prose",
     "plant-seed",
+    "prune-dead-code",
     "quiz",
     "review-against-plan",
     "run-checks",
     "shipping-and-launch",
+    "tighten-boundaries-and-types",
+    "trim-test-bloat",
+    "unslop",
     "write-plan",
     "write-spec",
 )
-RETIRED_SKILLS = ("interview-me", "pathfinder", "setup-agent-primitives")
+RETIRED_SKILLS = ("deslop", "interview-me", "pathfinder", "setup-agent-primitives")
 
 USER_SKILL_DIRS = (
     "~/.agents/skills",

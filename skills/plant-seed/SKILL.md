@@ -113,8 +113,8 @@ Seed: [docs/seeds/[idea-name].md](docs/seeds/[idea-name].md) (if present)
 | "I will ask 10 questions to be thorough." | More than 5 questions exhausts attention. If core intent is that murky, hand off to `collect-seed`. |
 | "All variations look good; I will avoid pushing back." | A yes-machine wastes the user's build cycle. Name weak assumptions and downsides plainly. |
 | "Hidden assumptions are obvious." | Unstated bets are where ideas fail after code is written. Write them down explicitly. |
-| "I will save the planted doc and start the spec right away." | Ideate and Define are separate gates. Confirm the planted seed and stop the turn. |
-| "The codebase doesn't matter yet." | Ignoring existing patterns inside an active repo produces fantasy options that fail in Define. |
+| "I will save the planted doc and start the spec right away." | Ideate and Spec are separate gates. Confirm the planted seed and stop the turn. |
+| "The codebase doesn't matter yet." | Ignoring existing patterns inside an active repo produces fantasy options that fail in Spec. |
 
 ## Red Flags
 

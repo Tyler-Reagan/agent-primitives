@@ -16,8 +16,8 @@ import json, os, re, sys, tomllib
 
 repo, check = sys.argv[1], sys.argv[2] == "--check"
 
-PHASES = ["spec", "plan", "build", "test", "review", "ship"]
-PHASE_NAMES = ["Define", "Plan", "Build", "Verify", "Review", "Ship"]
+PHASES = ["spec", "plan", "build", "tidy", "test", "review", "ship"]
+PHASE_NAMES = ["Spec", "Plan", "Build", "Tidy", "Test", "Review", "Ship"]
 FIELDS = {"phase": str, "description": str, "argument-hint": str, "skills": list, "plan-mode": bool, "prompt": str}
 
 def load(n):

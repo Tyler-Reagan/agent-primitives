@@ -1,13 +1,13 @@
 ---
 # Generated from commands-source/review.toml by scripts/sync-commands.sh; edit that file, not this one.
-description: "Review: deslop the change, then an independent review against the plan and notes"
+description: "Review: independent review of correctness, plan adherence, deviations, and conventions"
 ---
 
-Invoke the `deslop` skill, then `review-against-plan`.
+Invoke the `review-against-plan` skill.
 
-1. Deslop the change (the target given, else the branch since its merge-base plus uncommitted changes), then re-run the checks it could have broken.
+1. Confirm the change has been tidied (`/tidy`) and passed checks (`/test`).
 2. Offer the user a look at the diff for taste calls.
-3. Get an independent review with the plan path and the notes path.
-4. Report the findings with the deviations, DECISION-CHANGING ones first. Next: `/ship`.
+3. Get an independent read-only review with the plan path and the notes path, checking correctness, adherence to settled decisions, soundness of deviations, and project conventions.
+4. Report the findings with the deviations, DECISION-CHANGING ones first. If review leads to code edits, restart Refine at `/tidy`; otherwise next: `/ship`.
 
 The user's arguments: $ARGUMENTS
