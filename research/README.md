@@ -14,3 +14,4 @@ Notes on the design philosophies and skill frameworks of notable figures in the 
 ## Design philosophy
 
 - [`design-philosophy/attended-workflow.md`](design-philosophy/attended-workflow.md) — My personal guiding rules for an attended developer: serving human decisions, the life of a decision (Capture, Carry, Check, Codify), and the bitter lesson for agent scaffolding.
+- [`design-philosophy/principles-compendium.md`](design-philosophy/principles-compendium.md) — A reference of established design principles (KISS, Law of Demeter, Hyrum's Law and about 60 more), each read for agent skill frameworks and workflows, with known tensions and pstack's principles traced to their ancestors. A pool for building your own canon.
