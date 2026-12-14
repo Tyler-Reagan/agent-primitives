@@ -76,7 +76,7 @@ Files that V1 changes:
 - `README.md` and `AGENTS.md`: the phase lists. Manifests: `version`, and optionally `keywords`.
 - Only if D1 is accepted: `opencode-plugin/index.ts`, `AGENTS.md` (the plugin invariant),
   `CONTRIBUTING.md:89-90`, `docs/getting-started.md:33`, `docs/opencode-setup.md`, `README.md:71`,
-  and `skills/quiz/SKILL.md:22,31` (path text only).
+  `skills/buy-in-doc/SKILL.md:17`, and `skills/quiz/SKILL.md:22,31` (path text only).
 
 ## Code Style
 
@@ -132,7 +132,7 @@ The repo has no eval harness. V1 is verified in four ways:
   - The OpenCode Plan-agent change and the `AGENTS.md` invariant it touches (D1).
   - Bumping the version.
   - Porting any principle beyond the nine.
-  - Editing any skill other than `magus`, except the stale plan path in `quiz` (D1).
+  - Editing any skill other than `magus`, except the stale plan text in `quiz` and `buy-in-doc` (D1).
   - Pushing.
 - **Never:**
   - Put principle names in the body of a skill other than `magus`.
@@ -176,7 +176,7 @@ The repo has no eval harness. V1 is verified in four ways:
 13. `magus` has no `disable-model-invocation`, and `skills/magus/SKILL.md` stays under 500 lines.
 14. Outside `skills/magus/`, no skill body names a principle (front-matter attribution lines do not
     count). `git diff --stat origin/main -- skills/` shows changes only in `skills/magus/`, plus
-    `skills/quiz/SKILL.md` if D1 is accepted.
+    `skills/quiz/SKILL.md` and `skills/buy-in-doc/SKILL.md` if D1 is accepted.
 15. Manual walkthrough:
     - `/tidy` on a small diff reports a principles list, or "none".
     - A one-file task routed by `magus` gets a recommendation to run a phase command, not
@@ -230,8 +230,8 @@ The repo has no eval harness. V1 is verified in four ways:
     - `agent-pages/` is for generated pages: `make-pages`, and the `quiz` HTML.
     - Text left over from before `8a3e851` still says plans live in `agent-pages/`:
       `CONTRIBUTING.md:89-90`, `docs/getting-started.md:33`, `docs/opencode-setup.md:18`,
-      `opencode-plugin/index.ts:95-98`, and `skills/quiz/SKILL.md:22` and `:31`. `quiz` looks
-      for the plan in the wrong place.
+      `opencode-plugin/index.ts:95-98`, `skills/buy-in-doc/SKILL.md:17`, and
+      `skills/quiz/SKILL.md:22` and `:31`. `quiz` looks for the plan in the wrong place.
   - The OpenCode gap:
     - `/spec` and `/plan` run on the Plan agent (`agent: plan` in `.opencode/commands/spec.md` and
       `plan.md`).
