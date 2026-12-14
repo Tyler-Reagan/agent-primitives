@@ -113,7 +113,7 @@ at the skill; the behaviour lives in `SKILL.md`.
 
 ## Phase commands
 
-One command per lifecycle phase: `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`.
+One command per lifecycle phase: `/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`.
 Each phase has one or more skills, and its command invokes them; the README index lists which.
 
 Each command is written once, in `commands-source/<phase>.toml`; each harness gets its native
@@ -133,7 +133,7 @@ The source's fields, all required, nothing else (TOML, read with Python 3.11+'s 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `phase` | string | `Spec`, `Plan`, `Build`, `Tidy`, `Test`, `Review` or `Ship` |
+| `phase` | string | `Ideate`, `Spec`, `Plan`, `Build`, `Tidy`, `Test`, `Review` or `Ship` |
 | `description` | string | `<Phase>: <what it does>`; the README index drops the prefix |
 | `argument-hint` | string | what the user types after the command, e.g. `<task>`, `[plan path]` |
 | `skills` | list of strings | the skills the prompt invokes, in order |

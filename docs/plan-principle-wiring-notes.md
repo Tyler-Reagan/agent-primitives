@@ -10,7 +10,8 @@ cannot name its own hash).
 - Task 3: `4d36746` `magus` routing table loses the Spine skills column, Tidy conditional rows go, new Skill index section.
 - Task 4: `40b458d` Input/Output/Stop/`magus` contract block at the top of the spec, plan, build prompts; `magus` added to their `skills`; wrappers synced.
 - Task 5: `7df0d10` Contract blocks for tidy, test, review, ship; tidy's `Scope:` line became its `Input:` line; `magus` added to their `skills`; wrappers synced.
-- Task 6: (hash in a later commit) New `commands-source/ideate.toml` (plan mode); `ideate` added to the phase lists in both scripts; `magus` routes raw ideas to `/ideate` and drops the seed trigger rows; README lists `/ideate`; three wrappers generated.
+- Task 6: `f160102` New `commands-source/ideate.toml` (plan mode); `ideate` added to the phase lists in both scripts; `magus` routes raw ideas to `/ideate` and drops the seed trigger rows; README lists `/ideate`; three wrappers generated.
+- Task 7: (hash in a later commit) `AGENTS.md`, `CONTRIBUTING.md`, `docs/opencode-setup.md`, `docs/getting-started.md` name `/ideate` first and count eight phases.
 
 ## Deviations
 
@@ -23,6 +24,12 @@ cannot name its own hash).
   the new `Stop:` line. The plan only adds the block, so step 4 stays as it was.
 - Task 6: the README's ASCII lifecycle diagram (lines 5-14) still starts at SPEC. The plan's
   README changes do not name it, so it stays as it was.
+- Task 7: also fixed the lists of Plan-agent commands, which are stale now that `/ideate` has
+  `plan-mode = true`: `AGENTS.md` (plugin invariant), `docs/opencode-setup.md:17` and `:72`, and
+  `README.md:71` ("used by `/spec` and `/plan`"). `README.md` is not in Task 7's file list.
+  `CONTRIBUTING.md`'s `phase` field table also gains `Ideate`. The ASCII diagram in
+  `docs/getting-started.md` stays as it was (as in the README, Task 6); its numbered list is
+  unchanged, and the Ideate paragraph below it names `/ideate` instead.
 
 ## Task checks
 
@@ -113,6 +120,21 @@ $ grep -c "^agent: plan" .opencode/commands/ideate.md
 1
 $ bash scripts/sync-commands.sh --check; echo check=$?
 check=0
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Task 7
+
+```
+$ grep -c "ideate" AGENTS.md CONTRIBUTING.md docs/opencode-setup.md docs/getting-started.md
+AGENTS.md:2
+CONTRIBUTING.md:1
+docs/opencode-setup.md:4
+docs/getting-started.md:1
+$ grep -rniE "seven|7 slash" README.md AGENTS.md CONTRIBUTING.md docs/*.md | grep -v principle-wiring
+(no output)
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
 ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
 exit=0

@@ -1,6 +1,6 @@
 # Getting Started
 
-`agent-primitives` provides development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop app and CLI). Every skill works on its own, or as part of the seven-phase lifecycle.
+`agent-primitives` provides development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop app and CLI). Every skill works on its own, or as part of the eight-phase lifecycle.
 
 ## The lifecycle
 
@@ -26,7 +26,7 @@ Each phase command invokes the skills for that phase:
 
 **Meta:** `magus` sets the session's working rules and routes where a task enters the lifecycle (model-invocable, or invoke directly by name).
 
-**Ideate (standalone, before `/spec`):** `collect-seed` and `plant-seed` capture raw seeds (`docs/seeds/[idea-name].md`) and plant them through divergent/convergent exploration (`docs/seeds/[idea-name].planted.md`).
+**Ideate (`/ideate [idea or ask]`, optional, before `/spec`):** `collect-seed` and `plant-seed` capture raw seeds (`docs/seeds/[idea-name].md`) and plant them through divergent/convergent exploration (`docs/seeds/[idea-name].planted.md`).
 
 **Understand:** `quiz`, `buy-in-doc`, and `eli5` sit outside the lifecycle and run on demand whenever a change or topic needs help being understood or shared.
 
