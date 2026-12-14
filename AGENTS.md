@@ -25,9 +25,10 @@ opt-out, intent wording, wrappers and phase commands are defined there and not r
 - Every manifest carries the same `version`, `package.json` included.
 - The OpenCode plugin (`package.json` → `opencode-plugin/index.ts`) reads `skills/`, `agents/`, and
   `.opencode/commands/` at load and copies nothing. Its only change to OpenCode's own behavior:
-  the Plan agent's plan folder becomes `<workspace>/agent-pages/` (instructions, two edit rules,
-  and the denied-edit message), so `/spec` and `/plan` can write and show their pages. It injects
-  no other rule.
+  the Plan agent's plan folder becomes `<workspace>/agent-pages/` for pages, and it may also edit
+  the `docs/` phase artifacts (`docs/seeds/*`, `docs/spec-*.md`, `docs/plan-*.md`): instructions,
+  eight edit rules, and the denied-edit message. So `/spec` and `/plan` can write their artifacts
+  and show their pages. It injects no other rule.
 - Dedicated subagent definitions live in `agents/<name>.md`; `skills/no-comments/references/comment-sicko.md`
   stays byte-for-byte in sync with `agents/comment-sicko.md` so skills-only installs (`npx skills`,
   Antigravity) still work.

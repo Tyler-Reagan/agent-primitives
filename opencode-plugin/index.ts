@@ -93,9 +93,10 @@ function commands() {
 }
 
 // OpenCode's Plan agent is told to write plan files only in ~/.opencode/plan, which the browser pane
-// can't open (outside the workspace, and hidden). /spec and /plan run there, and their skills write
-// plans and pages to <workspace>/agent-pages/. Same text otherwise, with agent-pages/ as the plan dir.
-const PLAN_SELECTED = `You are in Plan mode. Discuss the plan with the user directly in the conversation. Do not create or update plan files unless the user or a skill you are following asks you to; when they do, write them only in the agent-pages/ folder at the root of the workspace. HTML pages written there can be shown to the user in the browser.
+// can't open (outside the workspace, and hidden). The plan-mode phase commands run there, and their
+// skills write seeds, specs and plans to <workspace>/docs/ and pages to <workspace>/agent-pages/. Same
+// text otherwise, with those two places in place of the plan dir.
+const PLAN_SELECTED = `You are in Plan mode. Discuss the plan with the user directly in the conversation. Do not create or update plan files unless the user or a skill you are following asks you to; when they do, write seeds, specs, and plans only at docs/seeds/, docs/spec-<slug>.md, and docs/plan-<slug>.md, and pages only in the agent-pages/ folder, both at the root of the workspace. HTML pages written in agent-pages/ can be shown to the user in the browser.
 
 Do not modify any other files or ask a subagent to do so.
 
@@ -113,6 +114,12 @@ export default Plugin.define({
           agent.permissions.push(
             { action: "edit", resource: "agent-pages/*", effect: "allow" },
             { action: "edit", resource: "*/agent-pages/*", effect: "allow" },
+            { action: "edit", resource: "docs/seeds/*", effect: "allow" },
+            { action: "edit", resource: "*/docs/seeds/*", effect: "allow" },
+            { action: "edit", resource: "docs/spec-*.md", effect: "allow" },
+            { action: "edit", resource: "*/docs/spec-*.md", effect: "allow" },
+            { action: "edit", resource: "docs/plan-*.md", effect: "allow" },
+            { action: "edit", resource: "*/docs/plan-*.md", effect: "allow" },
           )
         })
       }
@@ -124,7 +131,7 @@ export default Plugin.define({
         })
       }
     })
-    // OpenCode rewrites every denied Plan-mode edit to name ~/.opencode/plan; name agent-pages/ instead.
+    // OpenCode rewrites every denied Plan-mode edit to name ~/.opencode/plan; name docs/ and agent-pages/ instead.
     await ctx.tool.hook("execute.after", (event) => {
       if (event.agent !== "plan" || event.status !== "error") return
       const denied = event.error
@@ -132,7 +139,7 @@ export default Plugin.define({
       // Tool.Error isn't exported from @opencode/plugin; reuse the class of the error being replaced.
       const ToolError = denied.constructor as new (fields: { message: string }) => typeof denied
       event.error = new ToolError({
-        message: `Cannot use ${event.tool} to modify files outside the plan folder: agent-pages/ at the root of the workspace`,
+        message: `Cannot use ${event.tool} to modify files outside the plan folders: docs/ (seeds, specs, and plans) and agent-pages/ (pages) at the root of the workspace`,
       })
     })
 
