@@ -5,7 +5,10 @@ description: "Tidy: clean up comments, dead code, boundaries, types, complexity,
 disable-model-invocation: true
 ---
 
-Scope: the target given, else the branch since its merge-base plus uncommitted changes.
+Input: the target given, else the branch since its merge-base plus uncommitted changes.
+Output: edits in place, and a report. With a plan, add the report under "Tidy" in `<plan>-notes.md`.
+Stop: after the report.
+Follow the `magus` rules.
 
 Always run on code changes:
 1. `no-comments`: spawn Comment Sicko on the diff, fix accepted reshape flags, and encode or drop claimed constraints.

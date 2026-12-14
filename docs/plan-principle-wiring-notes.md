@@ -8,7 +8,8 @@ cannot name its own hash).
 - Task 1: `afd958a` Plan agent gets six `docs/` edit rules; instructions, comment, denial message, `AGENTS.md`, and `docs/opencode-setup.md` name both places.
 - Task 2: `de917fb` `CONTRIBUTING`, `getting-started`, `README`, `quiz`, `buy-in-doc` say seeds/specs/plans live in `docs/`, pages in `agent-pages/`.
 - Task 3: `4d36746` `magus` routing table loses the Spine skills column, Tidy conditional rows go, new Skill index section.
-- Task 4: (hash in a later commit) Input/Output/Stop/`magus` contract block at the top of the spec, plan, build prompts; `magus` added to their `skills`; wrappers synced.
+- Task 4: `40b458d` Input/Output/Stop/`magus` contract block at the top of the spec, plan, build prompts; `magus` added to their `skills`; wrappers synced.
+- Task 5: (hash in a later commit) Contract blocks for tidy, test, review, ship; tidy's `Scope:` line became its `Input:` line; `magus` added to their `skills`; wrappers synced.
 
 ## Deviations
 
@@ -17,6 +18,8 @@ cannot name its own hash).
   as the environment requires. Same command otherwise.
 - Task 1: the plugin comment says "the plan-mode phase commands" instead of naming `/spec` and
   `/plan`, so it stays true once `/ideate` (Task 6) also runs on the Plan agent.
+- Task 5: `ship.toml` step 4 ("Merging, tagging, and deploying stay the user's call.") now repeats
+  the new `Stop:` line. The plan only adds the block, so step 4 stays as it was.
 
 ## Task checks
 
@@ -75,6 +78,20 @@ exit=0
 ```
 $ for f in commands-source/{spec,plan,build}.toml; do for k in Input Output Stop; do grep -q "^$k:" $f || echo "$f $k"; done; grep -qF '`magus`' $f || echo "$f magus"; done
 (no output)
+$ bash scripts/sync-commands.sh --check; echo check=$?
+check=0
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Task 5
+
+```
+$ for f in commands-source/{tidy,test,review,ship}.toml; do for k in Input Output Stop; do grep -q "^$k:" $f || echo "$f $k"; done; grep -qF '`magus`' $f || echo "$f magus"; done
+(no output)
+$ grep -c "^Scope:" commands-source/tidy.toml
+0
 $ bash scripts/sync-commands.sh --check; echo check=$?
 check=0
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?

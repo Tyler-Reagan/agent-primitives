@@ -3,6 +3,11 @@
 description: "Review: independent review of correctness, plan adherence, deviations, and conventions"
 ---
 
+Input: the diff, plus the plan and `<plan>-notes.md` when they exist.
+Output: the findings and deviations. With a plan, add them under "Review" in `<plan>-notes.md`.
+Stop: after the findings.
+Follow the `magus` rules.
+
 Invoke the `review-against-plan` skill.
 
 1. Confirm the change has been tidied (`/tidy`) and passed checks (`/test`).

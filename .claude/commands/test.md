@@ -5,6 +5,11 @@ argument-hint: "[plan path]"
 disable-model-invocation: true
 ---
 
+Input: the plan's acceptance checks when a plan exists, plus the project's lint, build, and tests.
+Output: the real output under "Acceptance checks" in `<plan>-notes.md`; without a plan, a report in chat.
+Stop: after the report.
+Follow the `magus` rules.
+
 Invoke the `run-checks` skill.
 
 1. Run the plan's acceptance checks and the project's lint, build and tests yourself.
