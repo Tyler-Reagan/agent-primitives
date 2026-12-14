@@ -306,7 +306,6 @@ if [ -f "$SKILLS_DIR/magus/SKILL.md" ]; then
   done
 fi
 
-# Every principle cited in magus or a phase command resolves to a file in magus's Principles index.
 while IFS= read -r msg; do
   [ -n "$msg" ] && fail "$msg"
 done <<EOF
@@ -327,12 +326,13 @@ if os.path.isfile(magus):
         if not os.path.isfile(os.path.join(skills_dir, "magus", f)):
             print(f"skills/magus/SKILL.md: principle '{name}' points to {f}, which doesn't exist")
     listed = {os.path.basename(f) for _, f in rows}
-    for e in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
-        if not e.endswith(".md") or e == "LICENSE.md":
+    for path in sorted(glob.glob(os.path.join(pdir, "*.md"))):
+        e = os.path.basename(path)
+        if e == "LICENSE.md":
             continue
         if e not in listed:
             print(f"skills/magus/references/principles/{e}: not listed in the magus Principles index")
-        if "Lauren Tan" not in open(os.path.join(pdir, e), encoding="utf-8").read():
+        if "Lauren Tan" not in open(path, encoding="utf-8").read():
             print(f"skills/magus/references/principles/{e}: missing the pstack attribution (Lauren Tan)")
     sources = [("skills/magus/SKILL.md", magus)]
     sources += [(os.path.relpath(p, repo), p) for p in sorted(glob.glob(os.path.join(repo, "commands-source", "*.toml")))]

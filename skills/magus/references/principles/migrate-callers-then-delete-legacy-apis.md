@@ -2,7 +2,7 @@
 
 Migrate callers and delete the old API in the same wave instead of preserving compatibility layers.
 
-- Update tests to assert the new contract, and delete tests that only protect pre-refactor implementation details
+Update tests to assert the new contract, and delete tests that only protect pre-refactor implementation details.
 
 **When this applies:**
 - No external users depend on backward compatibility

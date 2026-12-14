@@ -59,7 +59,7 @@ The lifecycle has three meta-phases: **Create** (optional `/ideate`, then `/spec
 | A diff or branch with no plan | `/tidy`, `/test`, `/review` (reviews the diff alone) | `/spec`, `/plan`, `/build` |
 | About to merge or deploy | `/ship` | nothing |
 
-Phase commands are user-invoked. Recommend the phase command, and do not run a phase's skills in its place. When unsure, start at Spec (`/spec` / `write-spec`).
+Phase commands are user-invoked. Recommend the phase command, and do not run a phase's skills in its place. When unsure, recommend `/spec`.
 
 ## Skill index
 
@@ -76,8 +76,8 @@ Each phase command owns its skills and when they run. This index only names them
 
 ## Principles
 
-Read a principle's file before you cite it. Cite principles in this form, with names exactly as
-below. Rules 5 and 8 show the form.
+Read a principle's file before you cite it. Cite principles as rules 5 and 8 do, with names
+exactly as below.
 
 | Principle | Apply when | File |
 |---|---|---|
@@ -93,7 +93,7 @@ below. Rules 5 and 8 show the form.
 
 ## Conditional & on-demand skills
 
-Skills that no phase command lists. Add them when their trigger applies.
+No phase command lists these skills. Add them when their trigger applies.
 
 | Trigger | Skill | Group |
 |---|---|---|

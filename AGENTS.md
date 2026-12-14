@@ -24,11 +24,11 @@ opt-out, intent wording, wrappers and phase commands are defined there and not r
   out-of-band `check-install`.
 - Every manifest carries the same `version`, `package.json` included.
 - The OpenCode plugin (`package.json` → `opencode-plugin/index.ts`) reads `skills/`, `agents/`, and
-  `.opencode/commands/` at load and copies nothing. Its only change to OpenCode's own behavior:
-  the Plan agent's plan folder becomes `<workspace>/agent-pages/` for pages, and it may also edit
-  the `docs/` phase artifacts (`docs/seeds/*`, `docs/spec-*.md`, `docs/plan-*.md`): instructions,
-  eight edit rules, and the denied-edit message. So `/ideate`, `/spec`, and `/plan` can write their artifacts
-  and show their pages. It injects no other rule.
+  `.opencode/commands/` at load and copies nothing. Its only change to OpenCode's own behavior is
+  the Plan agent's instructions, edit rules, and denied-edit message. They let the Plan agent write
+  the `docs/` phase artifacts (`docs/seeds/*`, `docs/spec-*.md`, `docs/plan-*.md`) and pages in
+  `<workspace>/agent-pages/`, so `/ideate`, `/spec`, and `/plan` can write their artifacts and show
+  their pages. It injects no other rule.
 - Dedicated subagent definitions live in `agents/<name>.md`; `skills/no-comments/references/comment-sicko.md`
   stays byte-for-byte in sync with `agents/comment-sicko.md` so skills-only installs (`npx skills`,
   Antigravity) still work.
@@ -45,7 +45,7 @@ skills/<name>/                     portable skills (flat; name = folder)
     scripts/status.py              the check itself: JSON output, writes nothing
   magus/                           Meta: session working rules and where a task starts
 agents/<name>.md                   dedicated subagent definitions (e.g. comment-sicko.md)
-commands-source/<phase>.toml       the eight phase commands' source
+commands-source/<phase>.toml       the phase commands' source
 .claude/commands/                  generated phase-command wrappers (Claude Code, through the plugin)
 .opencode/commands/                generated phase-command wrappers, plus thin /name skill wrappers
                                    (not in .claude: skills are /name there)

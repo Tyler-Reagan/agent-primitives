@@ -1,17 +1,17 @@
 # Getting Started
 
-`agent-primitives` provides development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop app and CLI). Every skill works on its own, or as part of the eight-phase lifecycle.
+`agent-primitives` provides development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop app and CLI). Every skill works on its own, or as part of the phased lifecycle.
 
 ## The lifecycle
 
 Phases group into three meta-phases: **Create** (one-way), **Refine** (a loop whenever checks fail or code changes), and **Release** (one-way).
 
 ```text
-  CREATE (one-way)               REFINE (loop on failure/edit)      RELEASE
-  SPEC    →  PLAN    →  BUILD  →  TIDY   →  TEST   →  REVIEW   →   SHIP
-  /spec      /plan      /build    /tidy     /test     /review      /ship
-                                    ▲         │          │
-                                    └─────────┴──────────┘
+  CREATE (one-way, IDEATE optional)         REFINE (loop on failure/edit)      RELEASE
+  IDEATE  →  SPEC    →  PLAN    →  BUILD  →  TIDY   →  TEST   →  REVIEW   →   SHIP
+  /ideate    /spec      /plan      /build    /tidy     /test     /review      /ship
+                                               ▲         │          │
+                                               └─────────┴──────────┘
 ```
 
 Each phase command invokes the skills for that phase:

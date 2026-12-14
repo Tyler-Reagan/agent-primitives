@@ -3,19 +3,19 @@
 Portable development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop apps and CLI). Skills stay lean and harness-agnostic, stating goals in plain language so any agent maps them to its own tools.
 
 ```text
-  CREATE (one-way)                        REFINE (loop on failure/edit)           RELEASE
-┌──────┐    ┌──────┐    ┌───────┐      ┌──────┐    ┌──────┐    ┌────────┐      ┌──────┐
-│ SPEC │ ─▶ │ PLAN │ ─▶ │ BUILD │ ───▶ │ TIDY │ ─▶ │ TEST │ ─▶ │ REVIEW │ ───▶ │ SHIP │
-└──────┘    └──────┘    └───────┘      └──────┘    └──────┘    └────────┘      └──────┘
- /spec       /plan       /build         /tidy       /test       /review         /ship
-                                           ▲           │           │
-                                           └───────────┴───────────┘
-                                             if checks fail or code changes
+  CREATE (one-way, IDEATE optional)                     REFINE (loop on failure/edit)           RELEASE
+┌────────┐    ┌──────┐    ┌──────┐    ┌───────┐      ┌──────┐    ┌──────┐    ┌────────┐      ┌──────┐
+│ IDEATE │ ─▶ │ SPEC │ ─▶ │ PLAN │ ─▶ │ BUILD │ ───▶ │ TIDY │ ─▶ │ TEST │ ─▶ │ REVIEW │ ───▶ │ SHIP │
+└────────┘    └──────┘    └──────┘    └───────┘      └──────┘    └──────┘    └────────┘      └──────┘
+ /ideate       /spec       /plan       /build         /tidy       /test       /review         /ship
+                                                         ▲           │           │
+                                                         └───────────┴───────────┘
+                                                           if checks fail or code changes
 ```
 
 ## Commands
 
-8 slash commands grouped into three meta-phases: **Create** (`/ideate`, `/spec`, `/plan`, `/build`), **Refine** (`/tidy`, `/test`, `/review`, looping whenever checks fail or code changes), and **Release** (`/ship`). Each command invokes its phase's skills automatically; every skill also works on its own by name.
+The slash commands fall into three meta-phases: **Create** (`/ideate`, `/spec`, `/plan`, `/build`), **Refine** (`/tidy`, `/test`, `/review`, looping whenever checks fail or code changes), and **Release** (`/ship`). Each command invokes its phase's skills automatically; every skill also works on its own by name.
 
 | Meta-phase | What you're doing         | Command   | Key principle                                                                  |
 | ---------- | ------------------------- | --------- | ------------------------------------------------------------------------------ |
@@ -75,7 +75,7 @@ Seeds, specs, plans, and their notes live in `docs/` (`docs/seeds/`, `docs/spec-
 
 The commands above are entry points. The pack includes 25 skills total (17 lifecycle skills and 8 non-lifecycle skills across Meta, Ideate, Understand, and Out of band), plus the dedicated `comment-sicko` subagent (`agents/comment-sicko.md`). Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
 
-Under the eight lifecycle phases, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when applicable in that phase or invoked directly).
+Under the lifecycle phases, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when applicable in that phase or invoked directly).
 
 ### Meta - Session rules and routing
 
@@ -164,7 +164,7 @@ Under the eight lifecycle phases, **Run** shows whether the phase command invoke
 | `skills/`                                                                     | Portable `SKILL.md` workflows shared across every harness                                                                                                                                         |
 | `agents/`                                                                     | Dedicated subagent definitions (such as `comment-sicko.md`) loaded natively by OpenCode, Claude Code, and Cursor (with a synced skill reference fallback)                                         |
 | `references/`                                                                 | Single source of truth for shared checklists synced into `skills/*/references/shared/`                                                                                                            |
-| `commands-source/`                                                            | Single source of truth (`<phase>.toml`) for the eight phase commands                                                                                                                              |
+| `commands-source/`                                                            | Single source of truth (`<phase>.toml`) for the phase commands                                                                                                                                    |
 | `package.json`, `opencode-plugin/`, `.opencode/commands/`, `.opencode/skills`, `.opencode/agents` | OpenCode: the plugin's manifest and entry, generated phase commands and the `/check-install` wrapper, project skill and agent discovery                                           |
 | `.claude-plugin/`, `.claude/commands/`                                        | Claude Code: plugin and marketplace manifests, generated phase commands                                                                                                                           |
 | `.antigravity-plugin/`, `.antigravity/commands/`                              | Antigravity: plugin manifest, generated phase commands (as `/name`-only skills)                                                                                                                   |

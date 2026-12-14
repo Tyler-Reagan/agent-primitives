@@ -88,8 +88,8 @@ Skill text states what the step needs in plain English ("ask the user", "delegat
 read-only searches", "start a builder in a fresh context", "show the page or share its path"). It
 never names harness-specific tools, env vars, or harness-specific workarounds, and skills have no
 `references/harness/` folder. Seeds, specs, plans, and their notes live in `docs/`
-(`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`), and generated pages in
-`<workspace>/agent-pages/` (gitignored globally), or at a path the user gives.
+(`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`). Generated pages live in
+`<workspace>/agent-pages/`, which is gitignored globally. The user can give another path for either.
 
 Harness tool names may appear only in the adapter folders (`.claude/`, `.opencode/`,
 `.antigravity/`, `opencode-plugin/`, and the plugin manifests) and `skills/check-install/scripts/`.

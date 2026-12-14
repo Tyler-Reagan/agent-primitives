@@ -1,6 +1,6 @@
 # OpenCode Setup
 
-OpenCode is the recommended harness. One plugin brings every skill, custom subagent (`comment-sicko`), the eight phase commands (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), and `/check-install`; nothing is copied into your config.
+OpenCode is the recommended harness. One plugin brings every skill, custom subagent (`comment-sicko`), the phase commands (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), and `/check-install`; nothing is copied into your config.
 
 ## Install
 
@@ -71,8 +71,8 @@ This adds `/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/
 
 `/ideate`, `/spec`, and `/plan` run on OpenCode's built-in Plan agent, which edits no project files. OpenCode tells it to write plan files only in `~/.opencode/plan`, but the browser pane refuses files outside the workspace or inside hidden folders, so pages written there can't be shown. The plugin changes two things on the Plan agent and keeps the rest:
 
-- Its instructions name two places in place of `~/.opencode/plan`: `docs/seeds/`, `docs/spec-<slug>.md`, and `docs/plan-<slug>.md` for seeds, specs, and plans, and `<workspace>/agent-pages/` for pages.
-- Eight edit rules allow `agent-pages/*`, `docs/seeds/*`, `docs/spec-*.md`, and `docs/plan-*.md`, each in a relative form and an absolute form (`*/agent-pages/*`, `*/docs/seeds/*`, and so on). Both forms are needed: edits inside the workspace are checked as relative paths and edits outside it as absolute ones, and `**/agent-pages/*` would miss the relative case. Every other edit is still denied, and the denial message names `docs/` and `agent-pages/` instead of `~/.opencode/plan`.
+- Its instructions replace `~/.opencode/plan` with two places: `docs/` for seeds, specs, and plans, and `<workspace>/agent-pages/` for pages.
+- Edit rules allow `agent-pages/*`, `docs/seeds/*`, `docs/spec-*.md`, and `docs/plan-*.md`, each in a relative form and an absolute form (`*/agent-pages/*`, `*/docs/seeds/*`, and so on). Both forms are needed: edits inside the workspace are checked as relative paths and edits outside it as absolute ones, and `**/agent-pages/*` would miss the relative case. Every other edit is still denied, and the denial message names `docs/` and `agent-pages/` instead of `~/.opencode/plan`.
 
 No config is needed. Remove any `agents.plan.permissions` rules for `agent-pages/` you added for older versions; they are harmless but repeat the plugin's. Do not allow broader patterns such as `docs/*` or `**/*.html`, which would let the Plan agent edit other docs or source files.
 

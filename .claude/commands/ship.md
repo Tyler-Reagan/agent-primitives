@@ -15,6 +15,5 @@ Invoke the `shipping-and-launch` skill on the change.
 1. Run the applicable pre-launch checks (quality, security, performance, accessibility, infrastructure, documentation) — skip sections that don't apply to this repo or change and say which.
 2. Confirm rollout strategy (feature flags / staged rollout if applicable) and monitoring signals.
 3. Write a concrete rollback plan and summarize a GO / NO-GO readiness call with blockers and risks.
-4. Merging, tagging, and deploying stay the user's call.
 
 The user's arguments: $ARGUMENTS

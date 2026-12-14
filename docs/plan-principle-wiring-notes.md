@@ -385,3 +385,39 @@ Final run, on the working tree of the last commit (Tasks 1-13).
     --outfile <scratchpad>/plugin-check.js` → `build-exit=0`.
     The grep part passes:
     `grep -rniE "plans?[a-z ]* live in .*agent-pages" README.md CONTRIBUTING.md docs skills opencode-plugin | grep -v principle-wiring` → no output.
+
+## Tidy
+
+Scope: the branch since its merge-base with `origin/main`. Code: `opencode-plugin/index.ts`,
+`scripts/validate.sh`, `scripts/sync-commands.sh`. No tests changed, so `trim-test-bloat` did not
+run.
+
+- `no-comments`: Comment Sicko ran in a fresh context. It deleted 2 narration comments and trimmed
+  1 (5 lines), in `opencode-plugin/index.ts` and `scripts/validate.sh`. All 3 were accepted. Its
+  one flag, to wrap the principles heredoc in a named function, was rejected: that adds a wrapper
+  with one caller, and the check's failure messages already name what it checks.
+  Principles: Minimize Reader Load.
+- `prune-dead-code`: nothing dead in the code diff. `ship.toml` step 4 repeated its `Stop:` line;
+  deleted. Principles: Subtract Before You Add.
+- `tighten-boundaries-and-types`: no type escapes or redundant guards added. No change.
+- `code-simplification`: the principles listing loop in `validate.sh` uses one `glob` in place of
+  a conditional `listdir`, an `.md` filter, and a path join. A probe file still fails both checks
+  (not listed, no attribution), and the tree passes. Principles: Minimize Reader Load.
+- `unslop`: `AGENTS.md` invariant (mid-sentence colon), `CONTRIBUTING.md` (two parentheticals in
+  one sentence), `docs/opencode-setup.md` (instructions bullet), `magus` (fragment, "in this
+  form" with no form), and the orphan bullet in `migrate-callers-then-delete-legacy-apis.md`.
+  Added IDEATE to the lifecycle diagrams in `README.md` and `docs/getting-started.md`. The spec,
+  plan, and these notes are records of this task and were left as written.
+- `no-prose`: `magus` said "When unsure, start at Spec (`/spec` / `write-spec`)", which offers a
+  phase's skill in place of its command; now "When unsure, recommend `/spec`." The `AGENTS.md`
+  invariant no longer counts the plugin's edit rules, which the code states.
+- `encode-guardrails`: phase-count words went stale twice (when Tidy was added, and now
+  `/ideate`). Deleted the counts in `README.md` (3), `AGENTS.md`, `docs/getting-started.md`, and
+  `docs/opencode-setup.md` (2) instead of keeping them in sync.
+  Principles: Encode Lessons in Structure.
+
+Checks: `LANG=C.UTF-8 bash scripts/validate.sh` → `ok: 25 skills, ...`;
+`bash scripts/sync-commands.sh` regenerated the three `ship` wrappers; `bun build` → exit 0.
+
+Open: `validate.sh` without a UTF-8 locale prints a Ruby `invalid byte sequence in US-ASCII`
+traceback and still exits 0 (known before this branch; deferred in the spec).
