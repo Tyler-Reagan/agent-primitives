@@ -20,7 +20,7 @@ edits cannot sneak in.
 
 ## When to Use
 
-- A change built from a plan has passed its checks (`run-checks`) and been desloped.
+- A change built from a plan has been tidied (`/tidy`) and passed its checks (`run-checks`).
 - The user asks for a review of a change against its plan.
 - Without a plan, review the diff alone and say there was no plan to check against.
 

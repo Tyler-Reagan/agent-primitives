@@ -1,7 +1,7 @@
 ---
 # Generated from commands-source/spec.toml by scripts/sync-commands.sh; edit that file, not this one.
 name: spec
-description: "Define: assess scope, find unknowns, and write an approved spec in docs/spec-<slug>.md. Arguments: <task>. Only when the user explicitly asks."
+description: "Spec: assess scope, find unknowns, and write an approved spec in docs/spec-<slug>.md. Arguments: <task>. Only when the user explicitly asks."
 disable-model-invocation: true
 ---
 

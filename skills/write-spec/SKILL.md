@@ -1,13 +1,13 @@
 ---
 name: write-spec
-description: Creates a structured specification in docs/spec-<slug>.md before planning or coding, combining a Phase 0 scope check, codebase discovery via find-unknowns, optional seed lookup in docs/seeds/, and an explicit human approval gate. Use when starting a new feature or significant change, when requirements need grounding in real code and boundaries before planning, when decomposing a multi-capability request, when evolving a shipped spec with a delta spec, or in the Define phase (/spec).
+description: Creates a structured specification in docs/spec-<slug>.md before planning or coding, combining a Phase 0 scope check, codebase discovery via find-unknowns, optional seed lookup in docs/seeds/, and an explicit human approval gate. Use when starting a new feature or significant change, when requirements need grounding in real code and boundaries before planning, when decomposing a multi-capability request, when evolving a shipped spec with a delta spec, or in the Spec phase (/spec).
 ---
 
 # Write spec
 
 ## Overview
 
-Write a grounded specification before planning or writing code. The spec (`docs/spec-<slug>.md`) is the checkpoint artifact between Define (`/spec`) and Plan (`/plan`): it captures what we are building, why, what is out of scope, what the codebase actually looks like (`file:line`), and how we will know it is done.
+Write a grounded specification before planning or writing code. The spec (`docs/spec-<slug>.md`) is the checkpoint artifact between Spec (`/spec`) and Plan (`/plan`): it captures what we are building, why, what is out of scope, what the codebase actually looks like (`file:line`), and how we will know it is done.
 
 ## When to Use
 

@@ -1,6 +1,6 @@
 ---
 name: run-checks
-description: Runs a change's rule-based checks (lint, build, tests) and its plan's acceptance checks, and reports the real output as evidence. Use when a build has finished and before review, when the user asks to verify or test a change, or in the Verify phase (/test).
+description: Runs a change's rule-based checks (lint, build, tests) and its plan's acceptance checks, and reports the real output as evidence. Use when a tidied build is ready to verify before review, when the user asks to verify or test a change, or in the Test phase (/test).
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan)
@@ -17,7 +17,7 @@ Plans live in `docs/plan-<slug>.md`, or at a path the user gives.
 
 ## When to Use
 
-- A build from a plan just finished, or any change is about to be reviewed.
+- A build has been tidied (`/tidy`), or any change is about to be reviewed.
 - The user asks to verify, test or check a change.
 - Not to write new tests for a feature: that's the build's job, in the plan's steps.
 
@@ -33,7 +33,7 @@ Plans live in `docs/plan-<slug>.md`, or at a path the user gives.
    run, with why. Never mark it passed.
 5. **On a failure,** find the cause before fixing. Fix what the plan already covers and re-run
    every check the fix could affect; log the fix in the notes. A fix that would change a decision
-   goes to the user first.
+   goes to the user first. If the fix altered code meaningfully, restart Refine at `/tidy`.
 6. **Report** a table: check, pass/fail/not run, and the line of output that shows it.
 
 ## Common Rationalizations

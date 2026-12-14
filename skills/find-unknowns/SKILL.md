@@ -1,6 +1,6 @@
 ---
 name: find-unknowns
-description: Finds what the user doesn't know they don't know about a task (the code, the domain, prior decisions, existing solutions) before it is planned, as facts with file:line. Use when a task starts in unfamiliar code or an unfamiliar field, when the user asks for a blindspot pass or to find their unknowns, or in the Define phase (/spec).
+description: Finds what the user doesn't know they don't know about a task (the code, the domain, prior decisions, existing solutions) before it is planned, as facts with file:line. Use when a task starts in unfamiliar code or an unfamiliar field, when the user asks for a blindspot pass or to find their unknowns, or in the Spec phase (/spec).
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar

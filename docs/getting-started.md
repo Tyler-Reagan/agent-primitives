@@ -1,22 +1,28 @@
 # Getting Started
 
-`agent-primitives` provides development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop app and CLI). Every skill works on its own, or as part of the six-phase lifecycle.
+`agent-primitives` provides development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop app and CLI). Every skill works on its own, or as part of the seven-phase lifecycle.
 
 ## The lifecycle
 
+Phases group into three meta-phases: **Create** (one-way), **Refine** (a loop whenever checks fail or code changes), and **Release** (one-way).
+
 ```text
-  DEFINE      PLAN       BUILD       VERIFY     REVIEW       SHIP
-  /spec   →   /plan   →  /build   →  /test   →  /review   →  /ship
+  CREATE (one-way)               REFINE (loop on failure/edit)      RELEASE
+  SPEC    →  PLAN    →  BUILD  →  TIDY   →  TEST   →  REVIEW   →   SHIP
+  /spec      /plan      /build    /tidy     /test     /review      /ship
+                                    ▲         │          │
+                                    └─────────┴──────────┘
 ```
 
 Each phase command invokes the skills for that phase:
 
-1. **`/spec <task>`** — Run Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and write an approved spec in `docs/spec-<slug>.md` in plan mode (`write-spec`).
-2. **`/plan [spec or plan path]`** — Write a vertically sliced implementation plan in `docs/plan-<slug>.md` with checkpoints and acceptance checks for a fresh builder (`write-plan`).
-3. **`/build [plan path]`** — Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
-4. **`/test [plan path]`** — Run the plan's acceptance checks and the project's test suite (`run-checks`).
-5. **`/review [target]`** — Remove AI code slop, then run an independent review against the plan and build notes (`deslop`, `review-against-plan`).
-6. **`/ship [target]`** — Run pre-launch readiness checks, rollout strategy, and rollback planning (`shipping-and-launch`; plus conditional `git-workflow-and-versioning` and `documentation-and-adrs`).
+1. **`/spec <task>`**: Run Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and write an approved spec in `docs/spec-<slug>.md` in plan mode (`write-spec`).
+2. **`/plan [spec or plan path]`**: Write a vertically sliced implementation plan in `docs/plan-<slug>.md` with checkpoints and acceptance checks for a fresh builder (`write-plan`).
+3. **`/build [plan path]`**: Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
+4. **`/tidy [target]`**: Clean up comments and suppressions (`no-comments` via `comment-sicko`), dead code (`prune-dead-code`), defensive/type slop (`tighten-boundaries-and-types`), and complexity (`code-simplification`), plus conditional `trim-test-bloat`, `unslop`, `no-prose`, and `encode-guardrails`.
+5. **`/test [plan path]`**: Run the plan's acceptance checks and the project's test suite (`run-checks`). If fixing a failure alters code, restart Refine at `/tidy`.
+6. **`/review [target]`**: Run an independent read-only review of correctness, plan adherence, deviations, and conventions (`review-against-plan`). If review leads to code edits, restart Refine at `/tidy`.
+7. **`/ship [target]`**: Run pre-launch readiness checks, rollout strategy, and rollback planning (`shipping-and-launch`; plus conditional `git-workflow-and-versioning` and `documentation-and-adrs`).
 
 **Meta:** `magus` sets the session's working rules and routes where a task enters the lifecycle (model-invocable, or invoke directly by name).
 
@@ -41,7 +47,7 @@ Do not combine `npx skills add` and a native plugin in the same harness. Several
   ```sh
   npx skills add Tyler-Reagan/agent-primitives            # all skills
   npx skills add Tyler-Reagan/agent-primitives --list     # browse first
-  npx skills add Tyler-Reagan/agent-primitives --skill deslop
+  npx skills add Tyler-Reagan/agent-primitives --skill no-comments
   ```
 
 - **Per-harness setup (native plugins and phase commands):**

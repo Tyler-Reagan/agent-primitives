@@ -1,6 +1,6 @@
 ---
 # Generated from commands-source/spec.toml by scripts/sync-commands.sh; edit that file, not this one.
-description: "Define: assess scope, find unknowns, and write an approved spec in docs/spec-<slug>.md"
+description: "Spec: assess scope, find unknowns, and write an approved spec in docs/spec-<slug>.md"
 agent: plan
 ---
 

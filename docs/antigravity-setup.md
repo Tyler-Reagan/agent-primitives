@@ -27,6 +27,7 @@ Antigravity represents commands as skills. Phase commands arrive as namespaced s
 - `/agent-primitives:spec <task>`
 - `/agent-primitives:plan [plan path]`
 - `/agent-primitives:build [plan path]`
+- `/agent-primitives:tidy [target]`
 - `/agent-primitives:test [plan path]`
 - `/agent-primitives:review [target]`
 - `/agent-primitives:ship [target]`

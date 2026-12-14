@@ -1,5 +1,5 @@
-phase = "Define"
-description = "Define: assess scope, find unknowns, and write an approved spec in docs/spec-<slug>.md"
+phase = "Spec"
+description = "Spec: assess scope, find unknowns, and write an approved spec in docs/spec-<slug>.md"
 argument-hint = "<task>"
 skills = ["write-spec"]
 plan-mode = true

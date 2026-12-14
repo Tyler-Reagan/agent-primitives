@@ -10,7 +10,7 @@ Invoke the `build-from-plan` skill.
 1. Take the plan path given, else the `docs/plan-*.md` whose `task` matches; if several match, ask which; say which.
 2. Start a fresh builder (a subagent or fresh session) whose prompt is the plan path, the notes path and the build rules, and nothing from this conversation.
 3. When it reports, read the notes; put each DECISION-CHANGING deviation to the user.
-4. Next: `/test`.
+4. Next: `/tidy`.
 
 The user's arguments: {{args}}
 """

@@ -7,23 +7,24 @@ Install `agent-primitives` in Cursor with the `skills` CLI.
 ```sh
 npx skills add Tyler-Reagan/agent-primitives            # all skills
 npx skills add Tyler-Reagan/agent-primitives --list     # browse first
-npx skills add Tyler-Reagan/agent-primitives --skill deslop
+npx skills add Tyler-Reagan/agent-primitives --skill no-comments
 ```
 
 > **Note:** This repository includes `.cursor-plugin/plugin.json`, but native Cursor plugin installation is untested. Use `npx skills add` for now.
 
 ## Usage
 
-Skills load from `~/.agents/skills/` or `~/.cursor/skills/`. Invoke any skill directly as `/<name>` (for example `/deslop`, `/quiz`, `/magus`) or let Cursor select skills from their descriptions.
+Skills load from `~/.agents/skills/` or `~/.cursor/skills/`. Invoke any skill directly as `/<name>` (for example `/no-comments`, `/unslop`, `/quiz`, `/magus`) or let Cursor select skills from their descriptions.
 
 Because `npx skills` installs skills without phase-command wrappers, invoke the phase skills directly:
 
 - **Ideate:** `collect-seed`, `plant-seed`
-- **Define:** `write-spec`, `find-unknowns`
+- **Spec:** `write-spec`, `find-unknowns`
 - **Plan:** `write-plan`
 - **Build:** `build-from-plan`
-- **Verify:** `run-checks`
-- **Review:** `deslop`, `review-against-plan`
+- **Tidy:** `no-comments`, `prune-dead-code`, `tighten-boundaries-and-types`, `code-simplification`, `trim-test-bloat`, `unslop`, `no-prose`, `encode-guardrails`
+- **Test:** `run-checks`
+- **Review:** `review-against-plan`
 - **Ship:** `shipping-and-launch`, `git-workflow-and-versioning`, `documentation-and-adrs`
 - **Meta:** `magus`
 - **Understand:** `quiz`, `buy-in-doc`, `eli5`

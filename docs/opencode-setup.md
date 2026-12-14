@@ -1,6 +1,6 @@
 # OpenCode Setup
 
-OpenCode is the recommended harness. One plugin brings every skill, the six phase commands (`/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`), and `/check-install`; nothing is copied into your config.
+OpenCode is the recommended harness. One plugin brings every skill, custom subagent (`comment-sicko`), the seven phase commands (`/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), and `/check-install`; nothing is copied into your config.
 
 ## Install
 
@@ -10,9 +10,10 @@ opencode plugin add github:Tyler-Reagan/agent-primitives#main
 
 This adds the plugin to your global `~/.config/opencode/opencode.json`. Following `#main`, OpenCode checks for updates on startup and every 24 hours.
 
-The plugin reads `skills/` and `.opencode/commands/` from the repo when it loads:
+The plugin reads `skills/`, `agents/`, and `.opencode/commands/` from the repo when it loads:
 
 - Every skill is registered; `check-install` is not auto-invoked and runs only as `/check-install`.
+- Every subagent in `agents/` (such as `comment-sicko`) is registered as a subagent.
 - Every phase command is registered. `/spec` and `/plan` switch the session to the Plan agent first.
 - The Plan agent writes plan files and pages to `<workspace>/agent-pages/` instead of `~/.opencode/plan` (see [Plan mode](#plan-mode)).
 
@@ -64,7 +65,7 @@ Copy the phase commands and `/name` wrappers into OpenCode's global commands dir
 cp /path/to/agent-primitives/.opencode/commands/*.md ~/.config/opencode/commands/
 ```
 
-This adds `/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, and `/check-install`. The same note about `/review` applies.
+This adds `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`, and `/check-install`. The same note about `/review` applies.
 
 ## Plan mode
 

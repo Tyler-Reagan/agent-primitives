@@ -17,17 +17,21 @@ its own tools (see "Goals, not tools").
 skills/<name>/SKILL.md                   required; the folder name is the skill name
 skills/<name>/references/*.md            optional; skill-private references
 skills/<name>/references/shared/*.md     generated copies synced from references/ by scripts/sync-references.sh
+agents/<name>.md                         optional; dedicated subagent definitions loaded by plugins
 references/*.md                          canonical shared checklists synced into consuming skills
 ```
 
-Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phase
-(Define · Plan · Build · Verify · Review · Ship) and non-lifecycle groups (Meta · Ideate ·
-Understand · Out of band) live in the phase commands and the README index, not in the folders. Meta
-holds `magus`, Ideate holds pre-spec seed skills (`collect-seed`, `plant-seed`), Understand holds
-on-demand explanation/comprehension skills (`quiz`, `buy-in-doc`, `eli5`), and Out of band holds
-phase-agnostic `make-pages` (model-invocable) and `check-install` (opted out). Don't add an empty
-`scripts/` or `references/` folder. Keep `SKILL.md` under 500 lines, and edit shared checklists only
-in root `references/` (then run `scripts/sync-references.sh`).
+Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phases
+(grouped into Create: Spec · Plan · Build; Refine loop: Tidy · Test · Review; Release: Ship) and
+non-lifecycle groups (Meta · Ideate · Understand · Out of band) live in the phase commands and the
+README index, not in the folders. Meta holds `magus`, Ideate holds pre-spec seed skills
+(`collect-seed`, `plant-seed`), Understand holds on-demand explanation/comprehension skills (`quiz`,
+`buy-in-doc`, `eli5`), and Out of band holds phase-agnostic `make-pages` (model-invocable) and
+`check-install` (opted out). Dedicated subagents live in `agents/<name>.md` (with `name` and
+`description` front matter); when a skill delegates to one, keep a synced fallback copy under
+`skills/<name>/references/` so skills-only installs (`npx skills`, Antigravity) still work. Don't
+add an empty `scripts/` or `references/` folder. Keep `SKILL.md` under 500 lines, and edit shared
+checklists only in root `references/` (then run `scripts/sync-references.sh`).
 
 ## Front matter
 
@@ -108,9 +112,8 @@ at the skill; the behaviour lives in `SKILL.md`.
 
 ## Phase commands
 
-One command per lifecycle phase, after Addy's: `/spec` (Define), `/plan`, `/build`, `/test`
-(Verify), `/review`, `/ship`. Each phase has one or more skills, and its command invokes them;
-the README index lists which.
+One command per lifecycle phase: `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`.
+Each phase has one or more skills, and its command invokes them; the README index lists which.
 
 Each command is written once, in `commands-source/<phase>.toml`; each harness gets its native
 form, generated. Only native, current install routes get one: Gemini CLI is replaced by
@@ -129,7 +132,7 @@ The source's fields, all required, nothing else (TOML, read with Python 3.11+'s 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `phase` | string | `Define`, `Plan`, `Build`, `Verify`, `Review` or `Ship` |
+| `phase` | string | `Spec`, `Plan`, `Build`, `Tidy`, `Test`, `Review` or `Ship` |
 | `description` | string | `<Phase>: <what it does>`; the README index drops the prefix |
 | `argument-hint` | string | what the user types after the command, e.g. `<task>`, `[plan path]` |
 | `skills` | list of strings | the skills the prompt invokes, in order |
