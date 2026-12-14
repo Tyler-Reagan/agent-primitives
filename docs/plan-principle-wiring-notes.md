@@ -6,7 +6,8 @@ cannot name its own hash).
 ## Steps
 
 - Task 1: `afd958a` Plan agent gets six `docs/` edit rules; instructions, comment, denial message, `AGENTS.md`, and `docs/opencode-setup.md` name both places.
-- Task 2: (hash in a later commit) `CONTRIBUTING`, `getting-started`, `README`, `quiz`, `buy-in-doc` say seeds/specs/plans live in `docs/`, pages in `agent-pages/`.
+- Task 2: `de917fb` `CONTRIBUTING`, `getting-started`, `README`, `quiz`, `buy-in-doc` say seeds/specs/plans live in `docs/`, pages in `agent-pages/`.
+- Task 3: (hash in a later commit) `magus` routing table loses the Spine skills column, Tidy conditional rows go, new Skill index section.
 
 ## Deviations
 
@@ -39,6 +40,30 @@ exit=0
 ```
 $ grep -rniE "plans?[a-z ]* live in .*agent-pages|the plan in .*agent-pages" README.md CONTRIBUTING.md docs skills opencode-plugin | grep -v principle-wiring
 (no output)
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Checkpoint A
+
+```
+$ grep -cE 'resource: "(\*/)?docs/(seeds/\*|spec-\*\.md|plan-\*\.md)"' opencode-plugin/index.ts
+6
+$ bun build ... --outfile /tmp/claude-0/s/730573371686/scratchpad/plugin-check.js >/dev/null; echo build-exit=$?
+build-exit=0
+$ grep -rniE "plans?[a-z ]* live in .*agent-pages|the plan in .*agent-pages" README.md CONTRIBUTING.md docs skills opencode-plugin | grep -v principle-wiring
+(no output)
+validate.sh: ok (run before the Task 2 commit, see Task 2)
+```
+
+### Task 3
+
+```
+$ python3 -c "import tomllib,glob,re;m=open('skills/magus/SKILL.md').read();[print(f,s) for f in glob.glob('commands-source/*.toml') for s in tomllib.load(open(f,'rb'))['skills'] if s!='magus' and not re.search(...)]"
+(no output)
+$ grep -c "Tidy (conditional)" skills/magus/SKILL.md
+0
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
 ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
 exit=0
