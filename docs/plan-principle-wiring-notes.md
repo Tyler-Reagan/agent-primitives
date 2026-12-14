@@ -11,7 +11,8 @@ cannot name its own hash).
 - Task 4: `40b458d` Input/Output/Stop/`magus` contract block at the top of the spec, plan, build prompts; `magus` added to their `skills`; wrappers synced.
 - Task 5: `7df0d10` Contract blocks for tidy, test, review, ship; tidy's `Scope:` line became its `Input:` line; `magus` added to their `skills`; wrappers synced.
 - Task 6: `f160102` New `commands-source/ideate.toml` (plan mode); `ideate` added to the phase lists in both scripts; `magus` routes raw ideas to `/ideate` and drops the seed trigger rows; README lists `/ideate`; three wrappers generated.
-- Task 7: (hash in a later commit) `AGENTS.md`, `CONTRIBUTING.md`, `docs/opencode-setup.md`, `docs/getting-started.md` name `/ideate` first and count eight phases.
+- Task 7: `f1dce77` `AGENTS.md`, `CONTRIBUTING.md`, `docs/opencode-setup.md`, `docs/getting-started.md` name `/ideate` first and count eight phases.
+- Task 8: (hash in a later commit) `LICENSE.md` plus four adapted leaves (boundary, type system, subtract, migrate callers) in `skills/magus/references/principles/`, copied from the local pstack checkout.
 
 ## Deviations
 
@@ -30,6 +31,9 @@ cannot name its own hash).
   `CONTRIBUTING.md`'s `phase` field table also gains `Ideate`. The ASCII diagram in
   `docs/getting-started.md` stays as it was (as in the README, Task 6); its numbered list is
   unchanged, and the Ideate paragraph below it names `/ideate` instead.
+- Checkpoint B lists Acceptance checks 3-6, but check 5 (`spine skills directly` gone) can only
+  pass after Task 10, which removes that sentence. At Checkpoint B, check 5 printed the line, as
+  the plan's task order implies; it was re-run after Task 10.
 
 ## Task checks
 
@@ -134,6 +138,45 @@ CONTRIBUTING.md:1
 docs/opencode-setup.md:4
 docs/getting-started.md:1
 $ grep -rniE "seven|7 slash" README.md AGENTS.md CONTRIBUTING.md docs/*.md | grep -v principle-wiring
+(no output)
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Checkpoint B
+
+```
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+$ bash scripts/sync-commands.sh --check; echo check=$?
+check=0
+AC3: $ ls commands-source | wc -l
+8
+AC3: $ grep -F '`/ideate' README.md
+8 slash commands grouped into three meta-phases: **Create** (`/ideate`, `/spec`, `/plan`, `/build`), ...
+| Create     | Capture an idea           | `/ideate` | Capture a seed, then plant it (plan mode)                                      |
+... the Plan agent (used by `/ideate`, `/spec`, and `/plan`) write both; ...
+### Ideate (`/ideate`) - Capture and plant seeds
+AC4: (no output)
+AC5: $ grep -n "spine skills directly" skills/magus/SKILL.md
+59:Phase commands are user-invoked; recommend the command when the user should steer the phase switch, or invoke the spine skills directly when continuing in-turn. When unsure, start at Spec (`/spec` / `write-spec`).
+     (expected until Task 10; see Deviations)
+AC6: $ grep -cE "\| (trim-test-bloat|unslop|no-prose|encode-guardrails|collect-seed|plant-seed) \|" skills/magus/SKILL.md
+0
+AC6: $ grep -c "when tests were added" commands-source/tidy.toml
+1
+```
+
+### Task 8
+
+```
+$ ls skills/magus/references/principles/ | wc -l
+5
+$ grep -L "Lauren Tan" skills/magus/references/principles/*.md
+(no output)
+$ grep -rl "typescript-best-practices\|^---" skills/magus/references/principles/
 (no output)
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
 ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
