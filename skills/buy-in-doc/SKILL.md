@@ -14,7 +14,8 @@ Thariq Shihipar's prompt: "Package the prototype, the spec, and the implementati
 single doc I can drop in Slack to get buy-in on shipping [X]. Lead with the demo." The reader
 wasn't in the planning, so the doc shows what it does before saying how.
 
-Plans and pages live in `<workspace>/agent-pages/` (gitignored globally).
+Plans and their notes live in `docs/` (`docs/plan-<slug>.md`); pages live in
+`<workspace>/agent-pages/` (gitignored globally).
 
 ## When to Use
 
@@ -22,7 +23,7 @@ Plans and pages live in `<workspace>/agent-pages/` (gitignored globally).
 
 ## Process
 
-1. **Gather:** the plan in `<workspace>/agent-pages/` (or at the path given) and its
+1. **Gather:** the plan in `docs/plan-*.md` (or at the path given) and its
    `<plan>-notes.md`, the diff, and anything demoable: a prototype or mock page, screenshots, a
    command that shows it working.
 2. **Pick the format** as `make-pages` says: one HTML page when the demo is visual, else

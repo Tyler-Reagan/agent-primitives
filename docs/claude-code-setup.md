@@ -25,8 +25,9 @@ claude --plugin-dir /path/to/agent-primitives
 
 Phase commands load under the `agent-primitives` namespace:
 
+- `/agent-primitives:ideate [idea or ask]`
 - `/agent-primitives:spec <task>`
-- `/agent-primitives:plan [plan path]`
+- `/agent-primitives:plan [spec or plan path]`
 - `/agent-primitives:build [plan path]`
 - `/agent-primitives:tidy [target]`
 - `/agent-primitives:test [plan path]`

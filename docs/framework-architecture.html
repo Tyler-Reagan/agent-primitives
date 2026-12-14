@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>agent-primitives v0.3.0 — Framework Architecture</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #121722;
+    --surface-2: #182030;
+    --border: #263147;
+    --border-strong: #374766;
+    --text: #e6ecf5;
+    --muted: #93a2bc;
+    --dim: #64748b;
+    --create: #60a5fa;
+    --create-bg: rgba(96, 165, 250, 0.12);
+    --refine: #fbbf24;
+    --refine-bg: rgba(251, 191, 36, 0.12);
+    --release: #34d399;
+    --release-bg: rgba(52, 211, 153, 0.12);
+    --meta: #c084fc;
+    --meta-bg: rgba(192, 132, 252, 0.13);
+    --oob: #22d3ee;
+    --oob-bg: rgba(34, 211, 238, 0.12);
+    --danger: #f87171;
+    --danger-bg: rgba(248, 113, 113, 0.12);
+    --ok: #4ade80;
+    --ok-bg: rgba(74, 222, 128, 0.12);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg: #f6f8fc;
+    --surface: #ffffff;
+    --surface-2: #eef2f9;
+    --border: #d5dfee;
+    --border-strong: #a7b8d4;
+    --text: #0f172a;
+    --muted: #475569;
+    --dim: #64748b;
+    --create: #2563eb;
+    --create-bg: rgba(37, 99, 235, 0.1);
+    --refine: #b45309;
+    --refine-bg: rgba(217, 119, 6, 0.12);
+    --release: #059669;
+    --release-bg: rgba(5, 150, 105, 0.11);
+    --meta: #7c3aed;
+    --meta-bg: rgba(124, 58, 237, 0.1);
+    --oob: #0e7490;
+    --oob-bg: rgba(14, 116, 144, 0.1);
+    --danger: #dc2626;
+    --danger-bg: rgba(220, 38, 38, 0.1);
+    --ok: #15803d;
+    --ok-bg: rgba(21, 128, 61, 0.1);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 28px 24px 72px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .title-block h1 {
+    margin: 0 0 6px;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .badge.create { color: var(--create); border-color: var(--create); background: var(--create-bg); }
+  .badge.refine { color: var(--refine); border-color: var(--refine); background: var(--refine-bg); }
+  .badge.release { color: var(--release); border-color: var(--release); background: var(--release-bg); }
+  .badge.meta { color: var(--meta); border-color: var(--meta); background: var(--meta-bg); }
+  .badge.oob { color: var(--oob); border-color: var(--oob); background: var(--oob-bg); }
+  .badge.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
+
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 72ch;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+
+  button:hover {
+    background: var(--surface-2);
+    border-color: var(--create);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin: 22px 0;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .stat .num {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .stat .lbl {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.84rem;
+    border-color: var(--border);
+  }
+
+  .tab-btn.active {
+    background: var(--create-bg);
+    border-color: var(--create);
+    color: var(--create);
+    font-weight: 600;
+  }
+
+  section.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  section.panel.hidden { display: none; }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+
+  .panel-head .hint {
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  .svg-box {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .svg-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 760px;
+  }
+
+  .phase-node { cursor: pointer; transition: opacity 0.15s; }
+  .phase-node:hover rect.node-bg { stroke-width: 2.5; filter: brightness(1.08); }
+  .phase-node.selected rect.node-bg { stroke-width: 3; }
+
+  .inspector {
+    margin-top: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: 1.1fr 1.6fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 760px) {
+    .inspector { grid-template-columns: 1fr; }
+  }
+
+  .inspector h3 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .kv {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 6px 10px;
+    font-size: 0.88rem;
+  }
+
+  .kv dt {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .kv dd { margin: 0; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.83em;
+    background: rgba(148, 163, 184, 0.14);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .pill {
+    font-family: var(--mono);
+    font-size: 0.77rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 0.88rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--surface-2);
+  }
+
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .card-desc {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .card-meta {
+    font-size: 0.78rem;
+    color: var(--dim);
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .filter-btn {
+    padding: 5px 11px;
+    font-size: 0.8rem;
+    border-radius: 999px;
+  }
+
+  .filter-btn.active {
+    background: var(--meta-bg);
+    border-color: var(--meta);
+    color: var(--meta);
+    font-weight: 600;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 820px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  footer {
+    margin-top: 28px;
+    color: var(--dim);
+    font-size: 0.82rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>
+        agent-primitives
+        <span class="badge create">v0.3.0</span>
+        <span class="badge ok">OpenCode · Claude Code · Antigravity · Cursor</span>
+      </h1>
+      <p class="subtitle">
+        Visual architecture of the development-workflow framework. Eight phase commands, 25 portable skills,
+        and one dedicated subagent built from one source of truth.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" type="button">Light theme</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="num" style="color:var(--create)">8 Phases</div>
+      <div class="lbl">Create (4) · Refine (3) · Release (1)</div>
+    </div>
+    <div class="stat">
+      <div class="num" style="color:var(--meta)">25 Skills + 1 Agent</div>
+      <div class="lbl">19 lifecycle · 6 non-lifecycle · <code>comment-sicko</code></div>
+    </div>
+    <div class="stat">
+      <div class="num" style="color:var(--release)">4 Harnesses</div>
+      <div class="lbl">OpenCode · Claude Code · Antigravity · Cursor</div>
+    </div>
+    <div class="stat">
+      <div class="num" style="color:var(--oob)">2 Output Zones</div>
+      <div class="lbl"><code>docs/</code> artifacts · <code>agent-pages/</code> HTML</div>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Architecture views">
+    <button class="tab-btn active" data-tab="all" type="button">All Views</button>
+    <button class="tab-btn" data-tab="lifecycle" type="button">1. Lifecycle &amp; Contracts</button>
+    <button class="tab-btn" data-tab="wiring" type="button">2. Entry Points &amp; Routing</button>
+    <button class="tab-btn" data-tab="catalog" type="button">3. Skills Catalog</button>
+    <button class="tab-btn" data-tab="harnesses" type="button">4. Multi-Harness &amp; Plan Mode</button>
+  </nav>
+
+  <!-- PANEL 1: LIFECYCLE -->
+  <section class="panel" data-section="lifecycle">
+    <div class="panel-head">
+      <h2>1. End-to-end lifecycle, phase contracts, and artifact flow</h2>
+      <span class="hint">Select any phase box to inspect its Input, Output, Stop contract, and skills</span>
+    </div>
+
+    <div class="svg-box">
+      <svg viewBox="0 0 1120 340" role="img" aria-label="8-phase lifecycle diagram">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--muted)" />
+          </marker>
+          <marker id="arr-refine" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--refine)" />
+          </marker>
+          <marker id="arr-meta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--meta)" />
+          </marker>
+        </defs>
+
+        <!-- Meta-phase background bands -->
+        <rect x="14" y="16" width="538" height="176" rx="12" fill="var(--create-bg)" stroke="var(--create)" stroke-opacity="0.45" />
+        <text x="28" y="37" fill="var(--create)" font-size="11.5" font-weight="700" font-family="var(--mono)">CREATE · one-way (IDEATE optional · Plan Mode for /ideate /spec /plan)</text>
+
+        <rect x="572" y="16" width="388" height="176" rx="12" fill="var(--refine-bg)" stroke="var(--refine)" stroke-opacity="0.5" />
+        <text x="586" y="37" fill="var(--refine)" font-size="11.5" font-weight="700" font-family="var(--mono)">REFINE · loop back to /tidy on fix or edit</text>
+
+        <rect x="980" y="16" width="126" height="176" rx="12" fill="var(--release-bg)" stroke="var(--release)" stroke-opacity="0.5" />
+        <text x="994" y="37" fill="var(--release)" font-size="11.5" font-weight="700" font-family="var(--mono)">RELEASE</text>
+
+        <!-- Forward arrows -->
+        <line x1="138" y1="96" x2="156" y2="96" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#arr)" />
+        <line x1="270" y1="96" x2="288" y2="96" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#arr)" />
+        <line x1="402" y1="96" x2="420" y2="96" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#arr)" />
+        <line x1="534" y1="96" x2="586" y2="96" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)" />
+        <line x1="700" y1="96" x2="718" y2="96" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#arr)" />
+        <line x1="832" y1="96" x2="844" y2="96" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#arr)" />
+        <line x1="948" y1="96" x2="992" y2="96" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)" />
+
+        <!-- Refine loop arrows -->
+        <path d="M 775 138 L 775 168 L 642 168 L 642 142" fill="none" stroke="var(--refine)" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-refine)" />
+        <path d="M 896 138 L 896 178 L 642 178 L 642 142" fill="none" stroke="var(--refine)" stroke-width="1.8" stroke-dasharray="5 3" />
+        <text x="720" y="162" fill="var(--refine)" font-size="10.5" font-family="var(--mono)">checks fail or code edits</text>
+
+        <!-- Phase Nodes -->
+        <g class="phase-node selected" data-phase="ideate">
+          <rect class="node-bg" x="28" y="54" width="110" height="82" rx="9" fill="var(--surface)" stroke="var(--create)" stroke-width="1.8" />
+          <text x="83" y="76" text-anchor="middle" fill="var(--create)" font-size="12.5" font-weight="700" font-family="var(--mono)">/ideate</text>
+          <text x="83" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">collect-seed</text>
+          <text x="83" y="109" text-anchor="middle" fill="var(--muted)" font-size="10">plant-seed</text>
+          <text x="83" y="127" text-anchor="middle" fill="var(--create)" font-size="9.5" font-family="var(--mono)">plan-mode</text>
+        </g>
+
+        <g class="phase-node" data-phase="spec">
+          <rect class="node-bg" x="160" y="54" width="110" height="82" rx="9" fill="var(--surface)" stroke="var(--create)" stroke-width="1.8" />
+          <text x="215" y="76" text-anchor="middle" fill="var(--create)" font-size="12.5" font-weight="700" font-family="var(--mono)">/spec</text>
+          <text x="215" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">write-spec</text>
+          <text x="215" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">+ find-unknowns</text>
+          <text x="215" y="127" text-anchor="middle" fill="var(--create)" font-size="9.5" font-family="var(--mono)">approval gate</text>
+        </g>
+
+        <g class="phase-node" data-phase="plan">
+          <rect class="node-bg" x="292" y="54" width="110" height="82" rx="9" fill="var(--surface)" stroke="var(--create)" stroke-width="1.8" />
+          <text x="347" y="76" text-anchor="middle" fill="var(--create)" font-size="12.5" font-weight="700" font-family="var(--mono)">/plan</text>
+          <text x="347" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">write-plan</text>
+          <text x="347" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">S/M slices</text>
+          <text x="347" y="127" text-anchor="middle" fill="var(--create)" font-size="9.5" font-family="var(--mono)">approval gate</text>
+        </g>
+
+        <g class="phase-node" data-phase="build">
+          <rect class="node-bg" x="424" y="54" width="110" height="82" rx="9" fill="var(--surface)" stroke="var(--create)" stroke-width="1.8" />
+          <text x="479" y="76" text-anchor="middle" fill="var(--create)" font-size="12.5" font-weight="700" font-family="var(--mono)">/build</text>
+          <text x="479" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">build-from-plan</text>
+          <text x="479" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">fresh builder</text>
+          <text x="479" y="127" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">commits + notes</text>
+        </g>
+
+        <g class="phase-node" data-phase="tidy">
+          <rect class="node-bg" x="590" y="54" width="110" height="82" rx="9" fill="var(--surface)" stroke="var(--refine)" stroke-width="1.8" />
+          <text x="645" y="76" text-anchor="middle" fill="var(--refine)" font-size="12.5" font-weight="700" font-family="var(--mono)">/tidy</text>
+          <text x="645" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">4 always + 4 cond</text>
+          <text x="645" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">+ comment-sicko</text>
+          <text x="645" y="127" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">in-place edits</text>
+        </g>
+
+        <g class="phase-node" data-phase="test">
+          <rect class="node-bg" x="722" y="54" width="110" height="82" rx="9" fill="var(--surface)" stroke="var(--refine)" stroke-width="1.8" />
+          <text x="777" y="76" text-anchor="middle" fill="var(--refine)" font-size="12.5" font-weight="700" font-family="var(--mono)">/test</text>
+          <text x="777" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">run-checks</text>
+          <text x="777" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">real output</text>
+          <text x="777" y="127" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">evidence</text>
+        </g>
+
+        <g class="phase-node" data-phase="review">
+          <rect class="node-bg" x="846" y="54" width="102" height="82" rx="9" fill="var(--surface)" stroke="var(--refine)" stroke-width="1.8" />
+          <text x="897" y="76" text-anchor="middle" fill="var(--refine)" font-size="12.5" font-weight="700" font-family="var(--mono)">/review</text>
+          <text x="897" y="94" text-anchor="middle" fill="var(--text)" font-size="10">review-against</text>
+          <text x="897" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">read-only diff</text>
+          <text x="897" y="127" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">deviations</text>
+        </g>
+
+        <g class="phase-node" data-phase="ship">
+          <rect class="node-bg" x="994" y="54" width="100" height="82" rx="9" fill="var(--surface)" stroke="var(--release)" stroke-width="1.8" />
+          <text x="1044" y="76" text-anchor="middle" fill="var(--release)" font-size="12.5" font-weight="700" font-family="var(--mono)">/ship</text>
+          <text x="1044" y="94" text-anchor="middle" fill="var(--text)" font-size="10">shipping-and</text>
+          <text x="1044" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">GO / NO-GO</text>
+          <text x="1044" y="127" text-anchor="middle" fill="var(--release)" font-size="9.5" font-family="var(--mono)">rollback plan</text>
+        </g>
+
+        <!-- Artifacts bus below -->
+        <rect x="28" y="220" width="374" height="96" rx="10" fill="var(--surface)" stroke="var(--border-strong)" />
+        <text x="44" y="242" fill="var(--create)" font-size="11.5" font-weight="700" font-family="var(--mono)">CHECKPOINT ARTIFACTS (docs/)</text>
+        <text x="44" y="263" fill="var(--text)" font-size="11" font-family="var(--mono)">docs/seeds/&lt;idea&gt;.md · &lt;idea&gt;.planted.md</text>
+        <text x="44" y="281" fill="var(--text)" font-size="11" font-family="var(--mono)">docs/spec-&lt;slug&gt;.md  (Spec → Plan)</text>
+        <text x="44" y="299" fill="var(--text)" font-size="11" font-family="var(--mono)">docs/plan-&lt;slug&gt;.md  (Plan → Build)</text>
+
+        <rect x="424" y="220" width="670" height="96" rx="10" fill="var(--surface)" stroke="var(--meta)" stroke-opacity="0.7" />
+        <text x="440" y="242" fill="var(--meta)" font-size="11.5" font-weight="700" font-family="var(--mono)">SHARED TASK STATE: docs/plan-&lt;slug&gt;-notes.md</text>
+        <text x="440" y="264" fill="var(--text)" font-size="11" font-family="var(--mono)">/build → Steps &amp; Deviations   |   /tidy → Tidy report   |   /test → Acceptance checks</text>
+        <text x="440" y="284" fill="var(--text)" font-size="11" font-family="var(--mono)">/review → Review findings     |   /ship → Ship GO/NO-GO + rollback</text>
+        <text x="440" y="303" fill="var(--muted)" font-size="10.5">Each phase command declares an Input, Output, and Stop contract and invokes its owned skills.</text>
+
+        <!-- Artifact connectors -->
+        <line x1="83" y1="136" x2="83" y2="216" stroke="var(--create)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr)" />
+        <line x1="215" y1="136" x2="215" y2="216" stroke="var(--create)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr)" />
+        <line x1="347" y1="136" x2="347" y2="216" stroke="var(--create)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr)" />
+        <line x1="479" y1="136" x2="479" y2="216" stroke="var(--meta)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-meta)" />
+        <line x1="645" y1="192" x2="645" y2="216" stroke="var(--meta)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-meta)" />
+        <line x1="777" y1="192" x2="777" y2="216" stroke="var(--meta)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-meta)" />
+        <line x1="897" y1="192" x2="897" y2="216" stroke="var(--meta)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-meta)" />
+        <line x1="1044" y1="136" x2="1044" y2="216" stroke="var(--meta)" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arr-meta)" />
+      </svg>
+    </div>
+
+    <div class="inspector" id="phaseInspector" aria-live="polite"></div>
+  </section>
+
+  <!-- PANEL 2: ENTRY POINTS & ROUTING -->
+  <section class="panel" data-section="wiring">
+    <div class="panel-head">
+      <h2>2. Entry points and magus routing</h2>
+      <span class="hint">Phase commands own their skills and run conditions. <code>magus</code> routes unstructured asks and sets baseline operating behaviors.</span>
+    </div>
+
+    <div class="svg-box">
+      <svg viewBox="0 0 1120 330" role="img" aria-label="Entry points and routing diagram">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--muted)" />
+          </marker>
+          <marker id="a2m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--meta)" />
+          </marker>
+        </defs>
+
+        <!-- User -->
+        <rect x="20" y="126" width="132" height="74" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2" />
+        <text x="86" y="158" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">User Task</text>
+        <text x="86" y="178" text-anchor="middle" fill="var(--muted)" font-size="10.5">3 entry points</text>
+
+        <!-- Entry 1 -->
+        <rect x="210" y="20" width="260" height="82" rx="10" fill="var(--create-bg)" stroke="var(--create)" stroke-width="1.8" />
+        <text x="226" y="43" fill="var(--create)" font-size="12" font-weight="700" font-family="var(--mono)">Entry 1: Phase Command</text>
+        <text x="226" y="62" fill="var(--text)" font-size="11">/ideate /spec /plan /build</text>
+        <text x="226" y="79" fill="var(--text)" font-size="11">/tidy /test /review /ship</text>
+        <text x="226" y="94" fill="var(--muted)" font-size="10">Owns skill list, conditions, contracts</text>
+
+        <!-- Entry 2 -->
+        <rect x="210" y="124" width="260" height="82" rx="10" fill="var(--meta-bg)" stroke="var(--meta)" stroke-width="1.8" />
+        <text x="226" y="147" fill="var(--meta)" font-size="12" font-weight="700" font-family="var(--mono)">Entry 2: Unstructured Ask</text>
+        <text x="226" y="166" fill="var(--text)" font-size="11">Model auto-loads magus</text>
+        <text x="226" y="183" fill="var(--muted)" font-size="10.5">Routes to a phase command or skill</text>
+        <text x="226" y="198" fill="var(--muted)" font-size="10">Skipped when a phase command runs</text>
+
+        <!-- Entry 3 -->
+        <rect x="210" y="228" width="260" height="82" rx="10" fill="var(--oob-bg)" stroke="var(--oob)" stroke-width="1.8" />
+        <text x="226" y="251" fill="var(--oob)" font-size="12" font-weight="700" font-family="var(--mono)">Entry 3: Skill Alone</text>
+        <text x="226" y="270" fill="var(--text)" font-size="11">e.g. prune-dead-code, quiz, eli5</text>
+        <text x="226" y="287" fill="var(--muted)" font-size="10.5">Invoked directly by name or trigger</text>
+        <text x="226" y="302" fill="var(--muted)" font-size="10">Self-contained standalone workflow</text>
+
+        <!-- Magus core box -->
+        <rect x="540" y="94" width="260" height="126" rx="12" fill="var(--surface)" stroke="var(--meta)" stroke-width="2" />
+        <text x="558" y="118" fill="var(--meta)" font-size="13" font-weight="700" font-family="var(--mono)">magus (Meta Skill)</text>
+        <text x="558" y="140" fill="var(--text)" font-size="11">• 6 core operating behaviors</text>
+        <text x="558" y="159" fill="var(--text)" font-size="11">• Starting-phase routing table</text>
+        <text x="558" y="178" fill="var(--text)" font-size="11">• Name-only Skill index</text>
+        <text x="558" y="197" fill="var(--text)" font-size="11">• Conditional &amp; on-demand triggers</text>
+        <text x="558" y="213" fill="var(--muted)" font-size="10" font-family="var(--mono)">same role as using-agent-skills</text>
+
+        <!-- Portable skills box -->
+        <rect x="540" y="240" width="556" height="70" rx="10" fill="var(--surface)" stroke="var(--oob)" stroke-width="1.6" />
+        <text x="558" y="264" fill="var(--oob)" font-size="12" font-weight="700" font-family="var(--mono)">Portable Skill Bodies (skills/*/SKILL.md)</text>
+        <text x="558" y="284" fill="var(--text)" font-size="11">Plain English goals · No harness tool names · Self-contained references</text>
+        <text x="558" y="300" fill="var(--muted)" font-size="10">All phase skills remain model-invocable. Only phase commands and check-install opt out.</text>
+
+        <!-- Phase execution box -->
+        <rect x="850" y="20" width="246" height="82" rx="10" fill="var(--surface)" stroke="var(--create)" stroke-width="1.6" />
+        <text x="866" y="44" fill="var(--create)" font-size="12" font-weight="700" font-family="var(--mono)">Phase Execution</text>
+        <text x="866" y="64" fill="var(--text)" font-size="11">Input → Owned Skills → Output</text>
+        <text x="866" y="81" fill="var(--muted)" font-size="10.5">Stops at declared checkpoint</text>
+
+        <!-- Arrows -->
+        <path d="M 152 145 C 180 145, 180 61, 206 61" fill="none" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#a2)" />
+        <line x1="152" y1="163" x2="206" y2="163" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#a2)" />
+        <path d="M 152 181 C 180 181, 180 269, 206 269" fill="none" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#a2)" />
+
+        <line x1="470" y1="61" x2="846" y2="61" stroke="var(--create)" stroke-width="1.8" marker-end="url(#a2)" />
+        <line x1="470" y1="165" x2="536" y2="165" stroke="var(--meta)" stroke-width="1.8" marker-end="url(#a2m)" />
+        <path d="M 340 124 L 340 106" fill="none" stroke="var(--meta)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#a2m)" />
+        <line x1="470" y1="274" x2="536" y2="274" stroke="var(--oob)" stroke-width="1.8" marker-end="url(#a2)" />
+        <path d="M 973 102 L 973 236" fill="none" stroke="var(--create)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a2)" />
+        <path d="M 670 220 L 670 236" fill="none" stroke="var(--meta)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a2m)" />
+      </svg>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Entry point</th>
+          <th>Behavior</th>
+          <th>Skills invoked</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Phase command</strong> (<code>/tidy</code>, <code>/spec</code>, …)</td>
+          <td>Runs the phase contract (<code>Input</code>, <code>Output</code>, <code>Stop</code>) directly</td>
+          <td>Owned skills per <code>commands-source/&lt;phase&gt;.toml</code></td>
+        </tr>
+        <tr>
+          <td><strong>Task routed by <code>magus</code></strong></td>
+          <td>Applies the 6 core operating behaviors and routes where the task starts</td>
+          <td>Recommends the matching phase command (or invokes a standalone skill)</td>
+        </tr>
+        <tr>
+          <td><strong>Skill alone</strong> (direct call)</td>
+          <td>Runs standalone without phase-command wrappers or <code>magus</code></td>
+          <td>The named skill only</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- PANEL 3: SKILL CATALOG -->
+  <section class="panel" data-section="catalog">
+    <div class="panel-head">
+      <h2>3. Skills and dedicated subagent</h2>
+      <span class="hint">Filter by lifecycle group</span>
+    </div>
+
+    <div class="filters" id="skillFilters">
+      <button class="filter-btn active" data-filter="all" type="button">All Skills (25)</button>
+      <button class="filter-btn" data-filter="create" type="button">Create (6)</button>
+      <button class="filter-btn" data-filter="refine" type="button">Refine (10)</button>
+      <button class="filter-btn" data-filter="release" type="button">Release (3)</button>
+      <button class="filter-btn" data-filter="nonlifecycle" type="button">Meta, Understand, Out of Band (6)</button>
+    </div>
+
+    <div class="grid-cards" id="skillGrid"></div>
+  </section>
+
+  <!-- PANEL 4: MULTI-HARNESS & PLAN MODE -->
+  <section class="panel" data-section="harnesses">
+    <div class="panel-head">
+      <h2>4. Multi-harness build pipeline and OpenCode Plan-mode boundary</h2>
+      <span class="hint">Authored once, synced into native wrappers, verified by <code>scripts/validate.sh</code></span>
+    </div>
+
+    <div class="svg-box">
+      <svg viewBox="0 0 1120 340" role="img" aria-label="Multi-harness build and distribution pipeline">
+        <defs>
+          <marker id="a4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--muted)" />
+          </marker>
+        </defs>
+
+        <!-- Sources -->
+        <text x="20" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">SINGLE SOURCES OF TRUTH</text>
+        <rect x="20" y="36" width="230" height="62" rx="9" fill="var(--surface)" stroke="var(--create)" stroke-width="1.6" />
+        <text x="34" y="59" fill="var(--create)" font-size="11.5" font-weight="700" font-family="var(--mono)">commands-source/*.toml</text>
+        <text x="34" y="79" fill="var(--muted)" font-size="10.5">8 phase commands (TOML)</text>
+
+        <rect x="20" y="114" width="230" height="58" rx="9" fill="var(--surface)" stroke="var(--meta)" stroke-width="1.6" />
+        <text x="34" y="137" fill="var(--meta)" font-size="11.5" font-weight="700" font-family="var(--mono)">skills/&lt;name&gt;/SKILL.md</text>
+        <text x="34" y="156" fill="var(--muted)" font-size="10.5">25 flat portable skills</text>
+
+        <rect x="20" y="188" width="230" height="58" rx="9" fill="var(--surface)" stroke="var(--refine)" stroke-width="1.6" />
+        <text x="34" y="211" fill="var(--refine)" font-size="11.5" font-weight="700" font-family="var(--mono)">agents/comment-sicko.md</text>
+        <text x="34" y="230" fill="var(--muted)" font-size="10.5">Dedicated subagent definition</text>
+
+        <rect x="20" y="262" width="230" height="54" rx="9" fill="var(--surface)" stroke="var(--oob)" stroke-width="1.6" />
+        <text x="34" y="285" fill="var(--oob)" font-size="11.5" font-weight="700" font-family="var(--mono)">references/*.md</text>
+        <text x="34" y="303" fill="var(--muted)" font-size="10.5">Shared checklists</text>
+
+        <!-- Sync Scripts -->
+        <text x="315" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">GENERATORS &amp; SYNC</text>
+        <rect x="315" y="36" width="225" height="94" rx="9" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6" />
+        <text x="330" y="58" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--mono)">sync-commands.sh</text>
+        <text x="330" y="77" fill="var(--muted)" font-size="10.5">→ .opencode/commands/*.md</text>
+        <text x="330" y="94" fill="var(--muted)" font-size="10.5">→ .claude/commands/*.md</text>
+        <text x="330" y="111" fill="var(--muted)" font-size="10.5">→ .antigravity/commands/*/SKILL.md</text>
+
+        <rect x="315" y="188" width="225" height="82" rx="9" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6" />
+        <text x="330" y="211" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--mono)">sync-references.sh</text>
+        <text x="330" y="231" fill="var(--muted)" font-size="10.5">→ skills/no-comments/references/</text>
+        <text x="342" y="245" fill="var(--muted)" font-size="10">comment-sicko.md (byte-identical)</text>
+        <text x="330" y="261" fill="var(--muted)" font-size="10.5">→ skills/*/references/shared/</text>
+
+        <!-- Validator -->
+        <rect x="315" y="284" width="225" height="40" rx="9" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.6" />
+        <text x="427" y="309" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="700" font-family="var(--mono)">scripts/validate.sh (bash 3.2)</text>
+
+        <!-- Target Harnesses -->
+        <text x="615" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">HARNESS ADAPTERS (all manifests v0.3.0)</text>
+        <rect x="615" y="36" width="485" height="72" rx="9" fill="var(--release-bg)" stroke="var(--release)" stroke-width="1.8" />
+        <text x="631" y="58" fill="var(--release)" font-size="12" font-weight="700" font-family="var(--mono)">OpenCode (Recommended) · package.json → opencode-plugin/index.ts</text>
+        <text x="631" y="77" fill="var(--text)" font-size="10.5">Registers skills/, agents/, .opencode/commands/ at load; copies nothing.</text>
+        <text x="631" y="94" fill="var(--muted)" font-size="10.5">Plan agent switch for /ideate, /spec, /plan + 8 edit rules (docs/ and agent-pages/).</text>
+
+        <rect x="615" y="122" width="485" height="58" rx="9" fill="var(--surface)" stroke="var(--create)" stroke-width="1.5" />
+        <text x="631" y="145" fill="var(--create)" font-size="12" font-weight="700" font-family="var(--mono)">Claude Code · .claude-plugin/plugin.json &amp; marketplace.json</text>
+        <text x="631" y="165" fill="var(--muted)" font-size="10.5">Native plugin: skills/, agents/, and /agent-primitives:&lt;phase&gt; commands.</text>
+
+        <rect x="615" y="194" width="485" height="58" rx="9" fill="var(--surface)" stroke="var(--meta)" stroke-width="1.5" />
+        <text x="631" y="217" fill="var(--meta)" font-size="12" font-weight="700" font-family="var(--mono)">Antigravity · .antigravity-plugin/plugin.json</text>
+        <text x="631" y="237" fill="var(--muted)" font-size="10.5">Native plugin: skills/ and .antigravity/commands (&lt;phase&gt; as /name-only skills).</text>
+
+        <rect x="615" y="266" width="485" height="58" rx="9" fill="var(--surface)" stroke="var(--oob)" stroke-width="1.5" />
+        <text x="631" y="289" fill="var(--oob)" font-size="12" font-weight="700" font-family="var(--mono)">Cursor &amp; Universal · npx skills add / .cursor-plugin/plugin.json</text>
+        <text x="631" y="309" fill="var(--muted)" font-size="10.5">Skills-only route uses synced comment-sicko.md fallback; invoke skills directly.</text>
+
+        <!-- Connectors -->
+        <line x1="250" y1="67" x2="311" y2="67" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a4)" />
+        <line x1="250" y1="217" x2="311" y2="217" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a4)" />
+        <path d="M 250 289 C 280 289, 280 245, 311 245" fill="none" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a4)" />
+
+        <line x1="540" y1="68" x2="611" y2="68" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a4)" />
+        <path d="M 540 88 C 578 88, 578 148, 611 148" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a4)" />
+        <path d="M 540 108 C 570 108, 570 220, 611 220" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a4)" />
+        <path d="M 250 144 C 585 144, 580 292, 611 292" fill="none" stroke="var(--meta)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a4)" />
+      </svg>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-top">
+          <span class="card-title" style="color:var(--ok)">OpenCode Plan Agent: allowed edit globs</span>
+          <span class="badge ok">8 rules</span>
+        </div>
+        <p class="card-desc">Applied by <code>opencode-plugin/index.ts</code> for <code>/ideate</code>, <code>/spec</code>, and <code>/plan</code> in both relative and absolute (<code>*/</code>) forms:</p>
+        <div class="pill-row">
+          <span class="pill">docs/seeds/*</span>
+          <span class="pill">*/docs/seeds/*</span>
+          <span class="pill">docs/spec-*.md</span>
+          <span class="pill">*/docs/spec-*.md</span>
+          <span class="pill">docs/plan-*.md</span>
+          <span class="pill">*/docs/plan-*.md</span>
+          <span class="pill">agent-pages/*</span>
+          <span class="pill">*/agent-pages/*</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <span class="card-title" style="color:var(--danger)">OpenCode Plan Agent: denied paths</span>
+          <span class="badge" style="color:var(--danger);border-color:var(--danger);background:var(--danger-bg)">Guardrail</span>
+        </div>
+        <p class="card-desc">Every other file edit (source code, <code>README.md</code>, other <code>docs/*.md</code>) stays denied. The plugin rewrites the denial message to name <code>docs/</code> (seeds, specs, plans) and <code>agent-pages/</code> (HTML pages) instead of <code>~/.opencode/plan</code>.</p>
+        <p class="card-meta"><code>make-pages</code>, <code>quiz</code>, <code>buy-in-doc</code>, and <code>eli5</code> write HTML to <code>agent-pages/</code> (globally gitignored) so pages open in the browser pane.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <code>docs/framework-architecture.html</code> · Standalone HTML (zero external dependencies)
+  </footer>
+</div>
+
+<script>
+const PHASES = {
+  ideate: {
+    cmd: "/ideate",
+    meta: "Create",
+    metaClass: "create",
+    planMode: true,
+    input: "The idea or ask, plus any matching seed in docs/seeds/.",
+    output: "docs/seeds/<idea-name>.md, then docs/seeds/<idea-name>.planted.md if planted.",
+    stop: "After each seed file is saved, for the user's confirmation.",
+    skills: ["collect-seed (Always)", "plant-seed (Conditional)"],
+    next: "/spec"
+  },
+  spec: {
+    cmd: "/spec",
+    meta: "Create",
+    metaClass: "create",
+    planMode: true,
+    input: "The task, and any matching seed in docs/seeds/.",
+    output: "docs/spec-<slug>.md.",
+    stop: "After the spec is saved, for explicit user approval.",
+    skills: ["write-spec (Always, calls find-unknowns)"],
+    next: "/plan"
+  },
+  plan: {
+    cmd: "/plan",
+    meta: "Create",
+    metaClass: "create",
+    planMode: true,
+    input: "The approved docs/spec-<slug>.md, or the path given.",
+    output: "docs/plan-<slug>.md.",
+    stop: "After the plan is saved, for explicit user approval.",
+    skills: ["write-plan (Always)"],
+    next: "/build"
+  },
+  build: {
+    cmd: "/build",
+    meta: "Create",
+    metaClass: "create",
+    planMode: false,
+    input: "docs/plan-<slug>.md, or the path given.",
+    output: "Commits as the plan says, and <plan>-notes.md next to the plan.",
+    stop: "After the fresh builder reports and each DECISION-CHANGING deviation is put to the user.",
+    skills: ["build-from-plan (Always)"],
+    next: "/tidy"
+  },
+  tidy: {
+    cmd: "/tidy",
+    meta: "Refine",
+    metaClass: "refine",
+    planMode: false,
+    input: "Target given, else branch since merge-base plus uncommitted changes.",
+    output: "Edits in place and a report (+ Tidy section in <plan>-notes.md with a plan).",
+    stop: "After the report.",
+    skills: [
+      "no-comments (+ comment-sicko)",
+      "prune-dead-code",
+      "tighten-boundaries-and-types",
+      "code-simplification",
+      "trim-test-bloat (cond.)",
+      "unslop (cond.)",
+      "no-prose (cond.)",
+      "encode-guardrails (cond.)"
+    ],
+    next: "/test"
+  },
+  test: {
+    cmd: "/test",
+    meta: "Refine",
+    metaClass: "refine",
+    planMode: false,
+    input: "Plan's acceptance checks (when a plan exists), plus project lint, build, and tests.",
+    output: "Real command output under Acceptance checks in <plan>-notes.md (or chat report).",
+    stop: "After the report. Meaningful code fixes restart Refine at /tidy.",
+    skills: ["run-checks (Always)"],
+    next: "/review (or /tidy on code fix)"
+  },
+  review: {
+    cmd: "/review",
+    meta: "Refine",
+    metaClass: "refine",
+    planMode: false,
+    input: "The diff, plus the plan and <plan>-notes.md when they exist.",
+    output: "Findings by severity and deviations (+ Review section in <plan>-notes.md).",
+    stop: "After the findings. Code edits from review restart Refine at /tidy.",
+    skills: ["review-against-plan (Always)"],
+    next: "/ship (or /tidy on code edit)"
+  },
+  ship: {
+    cmd: "/ship",
+    meta: "Release",
+    metaClass: "release",
+    planMode: false,
+    input: "The change, after /tidy, /test, and /review.",
+    output: "GO / NO-GO call with rollout and rollback plans (+ Ship section in <plan>-notes.md).",
+    stop: "After the readiness call. Merging, tagging, and deploying stay the user's call.",
+    skills: ["shipping-and-launch (Always)"],
+    next: "User merges or deploys"
+  }
+};
+
+const SKILLS = [
+  { name: "collect-seed", group: "create", phase: "/ideate", run: "Always", desc: "One-question-at-a-time interview with guesses attached until ~95% confidence. Saves docs/seeds/<idea>.md." },
+  { name: "plant-seed", group: "create", phase: "/ideate", run: "Conditional", desc: "Divergent and convergent exploration that turns a seed into docs/seeds/<idea>.planted.md." },
+  { name: "write-spec", group: "create", phase: "/spec", run: "Always", desc: "Runs Phase 0 (scope, find-unknowns, seeds lookup) and writes approved docs/spec-<slug>.md." },
+  { name: "find-unknowns", group: "create", phase: "/spec", run: "Conditional", desc: "Surfaces codebase and domain blindspots as verified file:line facts before planning." },
+  { name: "write-plan", group: "create", phase: "/plan", run: "Always", desc: "Writes vertically sliced, dependency-ordered docs/plan-<slug>.md with checkpoints and acceptance checks." },
+  { name: "build-from-plan", group: "create", phase: "/build", run: "Always", desc: "Builds from the plan file alone in a fresh context, keeping <plan>-notes.md and logging deviations." },
+  { name: "no-comments", group: "refine", phase: "/tidy", run: "Always", desc: "Spawns dedicated comment-sicko subagent on the diff to kill narration comments and suppressions." },
+  { name: "prune-dead-code", group: "refine", phase: "/tidy", run: "Always", desc: "Deletes unreachable branches, unused exports and imports, stubs, and transitional legacy shims." },
+  { name: "tighten-boundaries-and-types", group: "refine", phase: "/tidy", run: "Always", desc: "Concentrates validation at system boundaries, drops internal guards, and removes type escapes." },
+  { name: "code-simplification", group: "refine", phase: "/tidy", run: "Always", desc: "Flattens nesting, collapses pass-through wrappers, and lowers reader load without changing behavior." },
+  { name: "trim-test-bloat", group: "refine", phase: "/tidy", run: "Conditional", desc: "Audits touched tests with the two-edit check (break behavior vs. change internals)." },
+  { name: "unslop", group: "refine", phase: "/tidy", run: "Conditional", desc: "Cuts AI writing tells from docs, READMEs, markdown, and user-facing copy." },
+  { name: "no-prose", group: "refine", phase: "/tidy", run: "Conditional", desc: "Audits AGENTS.md, rules, and skills, deleting prose restating code and encoding enforceable rules." },
+  { name: "encode-guardrails", group: "refine", phase: "/tidy", run: "Conditional", desc: "Encodes recurring mistakes structurally (types, lint, tests) and proves failure on violation." },
+  { name: "run-checks", group: "refine", phase: "/test", run: "Always", desc: "Runs lint, build, test suite, and plan acceptance checks directly, recording real output." },
+  { name: "review-against-plan", group: "refine", phase: "/review", run: "Always", desc: "Independent read-only review against settled decisions, deviations, and conventions." },
+  { name: "shipping-and-launch", group: "release", phase: "/ship", run: "Always", desc: "Pre-launch checklists, feature flags, staged rollout, monitoring, and rollback plan." },
+  { name: "git-workflow-and-versioning", group: "release", phase: "/ship", run: "Conditional", desc: "Atomic commits, diff splitting, PR summaries, semver tags, and changelogs." },
+  { name: "documentation-and-adrs", group: "release", phase: "/ship", run: "Conditional", desc: "ADRs, public and README docs, changelogs, and git-based doc drift checks." },
+  { name: "magus", group: "nonlifecycle", phase: "Meta", run: "Model-invocable", desc: "Meta-skill router (where to start, name-only skill index) and 6 baseline operating behaviors." },
+  { name: "quiz", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Generates an HTML diff report and comprehension quiz in agent-pages/ before merging." },
+  { name: "buy-in-doc", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Packages the demo, plan, and notes into a shareable buy-in page in agent-pages/." },
+  { name: "eli5", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Plain visual HTML explainer with big pictures and few words in agent-pages/." },
+  { name: "make-pages", group: "nonlifecycle", phase: "Out of band", run: "Model-invocable", desc: "Phase-agnostic standalone HTML page generator in agent-pages/ for diagrams, mocks, and options." },
+  { name: "check-install", group: "nonlifecycle", phase: "Out of band", run: "User-only opt-out", desc: "Read-only scan for duplicate installs, broken symlinks, retired skills, and agent-pages/ gitignore." }
+];
+
+function renderInspector(key) {
+  const p = PHASES[key];
+  const el = document.getElementById("phaseInspector");
+  el.innerHTML = `
+    <div>
+      <h3>
+        <code>${p.cmd}</code>
+        <span class="badge ${p.metaClass}">${p.meta}</span>
+        ${p.planMode ? '<span class="badge create">plan-mode = true</span>' : '<span class="badge">plan-mode = false</span>'}
+      </h3>
+      <dl class="kv">
+        <dt>Input</dt><dd>${p.input}</dd>
+        <dt>Output</dt><dd>${p.output}</dd>
+        <dt>Stop</dt><dd>${p.stop}</dd>
+        <dt>Next</dt><dd><code>${p.next}</code></dd>
+      </dl>
+    </div>
+    <div>
+      <div style="font-size:0.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Owned Skills (commands-source/${key}.toml)</div>
+      <div class="pill-row">${p.skills.map(s => `<span class="pill">${s}</span>`).join("")}</div>
+    </div>
+  `;
+}
+
+document.querySelectorAll(".phase-node").forEach(node => {
+  node.addEventListener("click", () => {
+    document.querySelectorAll(".phase-node").forEach(n => n.classList.remove("selected"));
+    node.classList.add("selected");
+    renderInspector(node.dataset.phase);
+  });
+});
+
+function renderSkills(filter) {
+  const grid = document.getElementById("skillGrid");
+  const list = filter === "all" ? SKILLS : SKILLS.filter(s => s.group === filter);
+  const groupBadge = { create: "create", refine: "refine", release: "release", nonlifecycle: "meta" };
+  grid.innerHTML = list.map(s => `
+    <div class="card">
+      <div class="card-top">
+        <span class="card-title">${s.name}</span>
+        <span class="badge ${groupBadge[s.group]}">${s.phase}</span>
+      </div>
+      <p class="card-desc">${s.desc}</p>
+      <div class="card-meta">Invocation: <strong>${s.run}</strong></div>
+    </div>
+  `).join("");
+}
+
+document.querySelectorAll("#skillFilters .filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#skillFilters .filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderSkills(btn.dataset.filter);
+  });
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const target = btn.dataset.tab;
+    document.querySelectorAll("section.panel").forEach(sec => {
+      sec.classList.toggle("hidden", target !== "all" && sec.dataset.section !== target);
+    });
+  });
+});
+
+document.getElementById("themeToggle").addEventListener("click", (e) => {
+  const html = document.documentElement;
+  const next = html.dataset.theme === "dark" ? "light" : "dark";
+  html.dataset.theme = next;
+  e.target.textContent = next === "dark" ? "Light theme" : "Dark theme";
+});
+
+renderInspector("ideate");
+renderSkills("all");
+</script>
+</body>
+</html>

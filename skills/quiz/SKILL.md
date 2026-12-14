@@ -19,7 +19,8 @@ The point is the user's understanding, not the code's quality: "the artifact won
 done until you actually are". Run it only when the user asks for it; never offer
 it otherwise.
 
-Plans and reports live in `<workspace>/agent-pages/` (gitignored globally).
+Plans and their notes live in `docs/` (`docs/plan-<slug>.md`); reports live in
+`<workspace>/agent-pages/` (gitignored globally).
 
 ## 1. Pick the change
 
@@ -28,7 +29,7 @@ Plans and reports live in `<workspace>/agent-pages/` (gitignored globally).
   (`git merge-base HEAD main`, or the repo's default branch). Say in one line which diff you took;
   if it's ambiguous (both uncommitted work and branch commits), ask the user.
 - Read the whole diff and enough of the surrounding files to explain it. If a plan or notes file
-  for this change exists in `<workspace>/agent-pages/` (or at a path the user gave), read its
+  for this change exists in `docs/plan-*.md` (or at a path the user gave), read its
   Decisions and Deviations: they say what the user chose and what changed under them, which is
   where the best questions are.
 

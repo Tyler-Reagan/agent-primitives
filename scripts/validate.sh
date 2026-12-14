@@ -11,7 +11,7 @@ ERRORS=0
 fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
-PHASE_COMMANDS="spec plan build tidy test review ship"
+PHASE_COMMANDS="ideate spec plan build tidy test review ship"
 TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md package.json plugin.json .gitignore .gitattributes "
 # Harness tool names and old paths that skill text must not name (see CONTRIBUTING.md).
 TOOL_PATTERN='tools\.opencode|AskUserQuestion|AskQuestion|ask_question|invoke_subagent|browser\.tabs|subagent_type|~/\.opencode/plan|~/\.claude/plans|opencode-page[s]'

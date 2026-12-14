@@ -22,12 +22,11 @@ references/*.md                          canonical shared checklists synced into
 ```
 
 Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phases
-(grouped into Create: Spec · Plan · Build; Refine loop: Tidy · Test · Review; Release: Ship) and
-non-lifecycle groups (Meta · Ideate · Understand · Out of band) live in the phase commands and the
-README index, not in the folders. Meta holds `magus`, Ideate holds pre-spec seed skills
-(`collect-seed`, `plant-seed`), Understand holds on-demand explanation/comprehension skills (`quiz`,
-`buy-in-doc`, `eli5`), and Out of band holds phase-agnostic `make-pages` (model-invocable) and
-`check-install` (opted out). Dedicated subagents live in `agents/<name>.md` (with `name` and
+(grouped into Create: Ideate · Spec · Plan · Build; Refine loop: Tidy · Test · Review; Release:
+Ship) and non-lifecycle groups (Meta · Understand · Out of band) live in the phase commands and the
+README index, not in the folders. Meta holds `magus`, Understand holds on-demand
+explanation/comprehension skills (`quiz`, `buy-in-doc`, `eli5`), and Out of band holds
+phase-agnostic `make-pages` (model-invocable) and `check-install` (opted out). Dedicated subagents live in `agents/<name>.md` (with `name` and
 `description` front matter); when a skill delegates to one, keep a synced fallback copy under
 `skills/<name>/references/` so skills-only installs (`npx skills`, Antigravity) still work. Don't
 add an empty `scripts/` or `references/` folder. Keep `SKILL.md` under 500 lines, and edit shared
@@ -87,8 +86,9 @@ behaviour, remove it**, and **describe the capability, not the mechanism**.
 Skill text states what the step needs in plain English ("ask the user", "delegate parallel
 read-only searches", "start a builder in a fresh context", "show the page or share its path"). It
 never names harness-specific tools, env vars, or harness-specific workarounds, and skills have no
-`references/harness/` folder. Plans and generated pages live in `<workspace>/agent-pages/`
-(gitignored globally) or at a path the user gives.
+`references/harness/` folder. Seeds, specs, plans, and their notes live in `docs/`
+(`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`). Generated pages live in
+`<workspace>/agent-pages/`, which is gitignored globally. The user can give another path for either.
 
 Harness tool names may appear only in the adapter folders (`.claude/`, `.opencode/`,
 `.antigravity/`, `opencode-plugin/`, and the plugin manifests) and `skills/check-install/scripts/`.
@@ -112,7 +112,7 @@ at the skill; the behaviour lives in `SKILL.md`.
 
 ## Phase commands
 
-One command per lifecycle phase: `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`.
+One command per lifecycle phase: `/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`.
 Each phase has one or more skills, and its command invokes them; the README index lists which.
 
 Each command is written once, in `commands-source/<phase>.toml`; each harness gets its native
@@ -132,7 +132,7 @@ The source's fields, all required, nothing else (TOML, read with Python 3.11+'s 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `phase` | string | `Spec`, `Plan`, `Build`, `Tidy`, `Test`, `Review` or `Ship` |
+| `phase` | string | `Ideate`, `Spec`, `Plan`, `Build`, `Tidy`, `Test`, `Review` or `Ship` |
 | `description` | string | `<Phase>: <what it does>`; the README index drops the prefix |
 | `argument-hint` | string | what the user types after the command, e.g. `<task>`, `[plan path]` |
 | `skills` | list of strings | the skills the prompt invokes, in order |

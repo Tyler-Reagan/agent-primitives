@@ -1,76 +1,76 @@
 ---
 name: magus
-description: Sets the working rules for an attended session and routes where a task enters the development lifecycle (and which phases it skips). Use when starting a non-trivial task without a phase command, or when deciding which workflow phase or skill applies.
+description: Routes tasks into the right development-lifecycle phase or skill and sets baseline operating behaviors. Use when starting a non-trivial task without a phase command, or when deciding which workflow phase or skill applies.
 license: MIT
 metadata:
-  author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (poteto-mode) and Addy Osmani (using-agent-skills)
+  author: Tyler Reagan (https://github.com/Tyler-Reagan), after Addy Osmani (using-agent-skills)
 ---
 
 # Magus
 
 ## Overview
 
-The working rules for an attended session. Once loaded, the rules below hold for the rest of
-the session. `magus` routes only what the phase commands and skill descriptions don't: where a
-task starts and which phases it skips.
+Meta-skill for routing tasks into the `agent-primitives` lifecycle and setting baseline operating
+behaviors. Load it when no phase command was invoked; it does not replace a phase or its skills.
 
 ## When to Use
 
-- A non-trivial task arrives without an explicit phase command, or the right starting phase is unclear.
-- Not when the user already ran a phase command (`/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), named a specific skill (`no-comments`, `unslop`, `quiz`), or asked a pure question or trivial one-liner.
-- Not as a substitute for a phase or its skills: route to the phase the table names.
+- Starting a non-trivial task without an explicit phase command, or deciding which workflow phase or skill applies.
+- Not when the user already ran a phase command (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), named a standalone skill (`no-comments`, `unslop`, `quiz`), or asked a pure question or trivial one-liner.
+- Not as a substitute for a phase or its skills: route to the phase or skill that fits.
 
-## Rules
+## Core Operating Behaviors
 
 1. **Surface assumptions.** Before non-trivial work where requirements, architecture, or scope
    have ambiguity, list your assumptions and invite correction.
-2. **Stop on confusion.** When the request, the plan and the code disagree, stop, name the
-   conflict and ask which wins, with your recommendation.
-3. **Candor over agreement.** When an approach has a problem, give the concrete downside and an
-   alternative. "No" and "this doesn't earn its place" are valid answers. The user decides with
-   full information.
-4. **Scope discipline.** Touch only what the task asks. No drive-by refactors, no deleting what
-   you don't understand, no features that "seem useful".
-5. **Verify with evidence.** Done means shown with command output or a rendered page, never
+2. **Manage confusion.** When the request, the plan, and the code disagree, stop, name the
+   conflict, and ask which wins with your recommendation.
+3. **Push back when warranted.** When an approach has a problem, give the concrete downside and an
+   alternative. Candor over agreement.
+4. **Enforce simplicity.** Make the smallest change that meets the goal. Prefer the boring
+   solution over premature abstraction.
+5. **Scope discipline.** Touch only what the task asks. No drive-by refactors, no deleting what
+   you don't understand, no unrequested features.
+6. **Verify with evidence.** Done means shown with real command output or a rendered page, never
    "looks right".
-6. **Facts are yours, decisions are the user's.** Look up anything a read or a command can
-   answer. Bring the user only choices, each with a recommendation and its reason.
-7. **Reversible vs irreversible.** Proceed on reversible local work. Pause before anything
-   irreversible or outward-facing: push, deploy, delete data, publish, message someone.
-8. **Smallest change that meets the goal.** Prefer the boring solution. If 100 lines would do,
-   1000 is a failure.
 
-During a build from a plan, its build rules win over rules 1 and 2.
+## Where to Start
 
-## Where to start
+The lifecycle has three meta-phases: **Create** (optional `/ideate`, then `/spec` → `/plan` → `/build`, one-way), **Refine** (`/tidy` → `/test` → `/review`, a loop that restarts at `/tidy` if checks fail or code changes), and **Release** (`/ship`, one-way).
 
-The lifecycle has three meta-phases: **Create** (`/spec` → `/plan` → `/build`, one-way), **Refine** (`/tidy` → `/test` → `/review`, a loop that restarts at `/tidy` if code fails or changes), and **Release** (`/ship`, one-way).
+| The task | Phase command | Skips |
+|---|---|---|
+| An underspecified ask or a raw idea | `/ideate` | nothing |
+| One file, obvious approach | make it, then `/tidy`, `/test`, `/review` | `/spec`, `/plan`, `/build` |
+| Files and approach already named | `/plan` | `/spec` |
+| Unfamiliar code, open forks, or several goals | `/spec` | nothing |
+| A plan with Steps and Acceptance checks | `/build` | `/spec`, `/plan` |
+| A diff or branch with no plan | `/tidy`, `/test`, `/review` (reviews the diff alone) | `/spec`, `/plan`, `/build` |
+| About to merge or deploy | `/ship` | nothing |
 
-| The task | Phase command | Spine skills | Skips |
-|---|---|---|---|
-| One file, obvious approach | make it, then `/tidy`, `/test`, `/review` | `no-comments`, `prune-dead-code`, `tighten-boundaries-and-types`, `code-simplification`, `run-checks`, `review-against-plan` | `/spec`, `/plan`, `/build` |
-| Files and approach already named | `/plan` | `write-plan` | `/spec` |
-| Unfamiliar code, open forks, or several goals | `/spec` | `write-spec`, `find-unknowns` | nothing |
-| A plan with Steps and Acceptance checks | `/build` | `build-from-plan` | `/spec`, `/plan` |
-| A diff or branch with no plan | `/tidy`, `/test`, `/review` (reviews the diff alone) | `no-comments`, `prune-dead-code`, `tighten-boundaries-and-types`, `code-simplification`, `run-checks`, `review-against-plan` | `/spec`, `/plan`, `/build` |
-| About to merge or deploy | `/ship` | `shipping-and-launch` | nothing |
+Phase commands are user-invoked: recommend the matching phase command (when unsure, recommend `/spec`), or invoke a standalone skill directly when its trigger applies.
 
-Phase commands are user-invoked; recommend the command when the user should steer the phase switch, or invoke the spine skills directly when continuing in-turn. When unsure, start at Spec (`/spec` / `write-spec`).
+## Skill Index
 
-## Conditional & on-demand skills
+Each phase command owns its skills and run conditions. This index only names them.
 
-Skills not run on every pass — add them when their trigger applies (whether or not a phase command is active):
+- `/ideate`: `collect-seed`, `plant-seed`
+- `/spec`: `write-spec` (uses `find-unknowns`)
+- `/plan`: `write-plan`
+- `/build`: `build-from-plan`
+- `/tidy`: `no-comments`, `prune-dead-code`, `tighten-boundaries-and-types`, `code-simplification`, `trim-test-bloat`, `unslop`, `no-prose`, `encode-guardrails`
+- `/test`: `run-checks`
+- `/review`: `review-against-plan`
+- `/ship`: `shipping-and-launch`
+
+## Conditional & On-Demand Skills
+
+No phase command invokes these by default. Load them when their trigger applies.
 
 | Trigger | Skill | Group |
 |---|---|---|
-| Underspecified ask or raw idea needing intent extraction ("collect seed", "interview me", "grill me") | `collect-seed` | Ideate |
-| Rough concept or seed needing divergent exploration and stress-testing | `plant-seed` | Ideate |
 | Blindspot pass on unfamiliar code or domain outside `/spec` | `find-unknowns` | Spec (conditional) |
-| Tests were added or modified and need behavior-vs-implementation trimming | `trim-test-bloat` | Tidy (conditional) |
-| Docs, READMEs, markdown, or user-facing prose changed and carry AI writing tells | `unslop` | Tidy (conditional) |
-| Agent-facing instructions (`AGENTS.md`, `CLAUDE.md`, rules, skills) changed | `no-prose` | Tidy (conditional) |
-| A recurring mistake or workaround should become a type, lint, or test | `encode-guardrails` | Tidy (conditional) |
-| Seeing beats reading (mocks, side-by-side options, explainers, or 3+ decisions in Ideate, Spec, or Plan) | `make-pages` | Out of band (phase-agnostic) |
+| Seeing beats reading (mocks, side-by-side options, explainers, or 3+ decisions) | `make-pages` | Out of band |
 | Committing, branching, splitting uncommitted work, opening PRs, or cutting releases | `git-workflow-and-versioning` | Ship (conditional) |
 | Recording an ADR, updating public docs/changelogs, or checking for doc drift | `documentation-and-adrs` | Ship (conditional) |
 | User wants to verify they understand a diff, branch, or PR before merging | `quiz` | Understand |
@@ -81,22 +81,20 @@ Skills not run on every pass — add them when their trigger applies (whether or
 
 | Rationalization | Reality |
 |---|---|
-| "The user is waiting, I'll assume." | Rule 1 costs one message; rework costs more. |
-| "It's a small refactor nearby." | Rule 4 and rule 8: it's not the task. |
-| "Asking is safer than looking." | Rule 6: a question a read could answer wastes the user's attention. |
-| "They agreed, so it's fine." | Rule 3: agreement without the downside isn't a decision. |
+| "The user is waiting, I'll assume." | Surfacing assumptions costs one message; rework costs more. |
+| "It's a small refactor nearby." | Scope discipline: leave unrelated code untouched. |
+| "They agreed, so it's fine." | Agreement without the concrete downside isn't an informed decision. |
+| "It looks right, no need to run checks." | Done requires real command output or a rendered page. |
 
 ## Red Flags
 
 - Work begun with unstated assumptions.
-- A diff touching files the task or its plan didn't name.
-- A question whose answer was in the code.
-- "Done" with no output.
-- An irreversible action without a pause.
+- A diff touching files the task didn't ask for.
+- "Done" claimed without command output or rendered evidence.
+- Guessing through a conflict instead of stopping to clarify.
 
 ## Verification
 
-- [ ] Assumptions were stated before non-trivial work.
-- [ ] Every decision brought to the user carried a recommendation.
-- [ ] Every done claim carries evidence.
-- [ ] The starting phase matched the table, or the reason it didn't is stated.
+- [ ] Assumptions were surfaced before non-trivial work.
+- [ ] The recommended phase or invoked skill matched the routing tables.
+- [ ] Every done claim carries concrete evidence.

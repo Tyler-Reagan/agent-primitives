@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "agent-primitives",
-  "description": "Tyler Reagan's development-workflow skills and lifecycle phase commands (/spec /plan /build /tidy /test /review /ship), written OpenCode-first; also for Claude Code, Cursor, and Antigravity.",
+  "description": "Tyler Reagan's development-workflow skills and lifecycle phase commands (/ideate /spec /plan /build /tidy /test /review /ship), written OpenCode-first; also for Claude Code, Cursor, and Antigravity.",
   "owner": {
     "name": "Tyler Reagan",
     "url": "https://github.com/Tyler-Reagan"
@@ -9,15 +9,15 @@
   "plugins": [
     {
       "name": "agent-primitives",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "source": {
         "source": "github",
         "repo": "Tyler-Reagan/agent-primitives"
       },
-      "description": "Tyler Reagan's development-workflow skills and lifecycle phase commands (/spec /plan /build /tidy /test /review /ship), written OpenCode-first; also for Claude Code, Cursor, and Antigravity.",
+      "description": "Tyler Reagan's development-workflow skills and lifecycle phase commands (/ideate /spec /plan /build /tidy /test /review /ship), written OpenCode-first; also for Claude Code, Cursor, and Antigravity.",
       "homepage": "https://github.com/Tyler-Reagan/agent-primitives",
       "license": "MIT",
-      "keywords": ["opencode", "skills", "agents", "workflow", "lifecycle", "spec", "plan", "build", "tidy", "test", "review", "ship", "no-comments", "unslop", "quiz"]
+      "keywords": ["opencode", "skills", "agents", "workflow", "lifecycle", "ideate", "spec", "plan", "build", "tidy", "test", "review", "ship", "no-comments", "unslop", "quiz"]
     }
   ]
 }
