@@ -5,7 +5,8 @@ cannot name its own hash).
 
 ## Steps
 
-- Task 1: (hash below) Plan agent gets six `docs/` edit rules; instructions, comment, denial message, `AGENTS.md`, and `docs/opencode-setup.md` name both places.
+- Task 1: `afd958a` Plan agent gets six `docs/` edit rules; instructions, comment, denial message, `AGENTS.md`, and `docs/opencode-setup.md` name both places.
+- Task 2: (hash in a later commit) `CONTRIBUTING`, `getting-started`, `README`, `quiz`, `buy-in-doc` say seeds/specs/plans live in `docs/`, pages in `agent-pages/`.
 
 ## Deviations
 
@@ -28,6 +29,16 @@ Bundled 1 module in 15ms
   plugin-check.js  6.10 KB  (entry point)
 
 exit=0
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Task 2
+
+```
+$ grep -rniE "plans?[a-z ]* live in .*agent-pages|the plan in .*agent-pages" README.md CONTRIBUTING.md docs skills opencode-plugin | grep -v principle-wiring
+(no output)
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
 ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
 exit=0

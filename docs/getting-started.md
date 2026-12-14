@@ -30,7 +30,7 @@ Each phase command invokes the skills for that phase:
 
 **Understand:** `quiz`, `buy-in-doc`, and `eli5` sit outside the lifecycle and run on demand whenever a change or topic needs help being understood or shared.
 
-Plans and generated pages live in `<workspace>/agent-pages/` (gitignored globally), or at a path you pass explicitly.
+Seeds, specs, plans, and their notes live in `docs/` (`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`). Generated pages live in `<workspace>/agent-pages/` (gitignored globally). Either can go at a path you pass explicitly.
 
 ## Choose one install route per harness
 
@@ -72,7 +72,7 @@ Do not copy this repository's `AGENTS.md` or `CLAUDE.md` into your own projects.
    git clone https://github.com/ThariqS/html-effectiveness ~/Projects/reference-repos/html-effectiveness
    ```
 
-3. If you use OpenCode without the plugin, read [OpenCode Setup](opencode-setup.md#plan-mode): the Plan agent can't write to `agent-pages/` without it.
+3. If you use OpenCode without the plugin, read [OpenCode Setup](opencode-setup.md#plan-mode): without it, the Plan agent can write neither the `docs/` artifacts nor `agent-pages/`.
 
 ## Verify your install
 

@@ -64,11 +64,11 @@ See [`docs/getting-started.md`](docs/getting-started.md) for the full walkthroug
 ### One-time settings
 
 ```sh
-# Ignore generated plans and pages across every repo.
+# Ignore generated pages across every repo.
 echo 'agent-pages/' >> ~/.config/git/ignore
 ```
 
-In OpenCode, the plugin points the Plan agent (used by `/spec` and `/plan`) at `agent-pages/`; no config is needed (see [`docs/opencode-setup.md`](docs/opencode-setup.md#plan-mode)).
+Seeds, specs, plans, and their notes live in `docs/` (`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`); generated pages live in `<workspace>/agent-pages/`. In OpenCode, the plugin lets the Plan agent (used by `/spec` and `/plan`) write both; no config is needed (see [`docs/opencode-setup.md`](docs/opencode-setup.md#plan-mode)).
 
 ## All 25 Skills
 
