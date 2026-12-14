@@ -16,7 +16,8 @@ cannot name its own hash).
 - Task 9: `fe53431` Five more adapted leaves (test behavior, reader load, encode lessons, laziness, prove it works); ten files in the folder.
 - Task 10: `b29c281` `magus` gains the nine-row Principles index, floor markers on rules 5 and 8, rule 9, the no-bypass sentence, the cited one-file routing row, a Red Flag, and a Verification item.
 - Task 11: `dc0c53a` `tidy.toml` cites the seven Tidy principles at six steps; the report line asks for the principles that changed a decision, or none; wrappers synced.
-- Task 12: (hash in a later commit) `validate.sh` resolve check: parses the magus Principles table; fails on a missing file, an unlisted leaf, a leaf without "Lauren Tan", and a cited name not in the index (magus and `commands-source/*.toml`).
+- Task 12: `e9d2afb` `validate.sh` resolve check: parses the magus Principles table; fails on a missing file, an unlisted leaf, a leaf without "Lauren Tan", and a cited name not in the index (magus and `commands-source/*.toml`).
+- Task 13: (this commit, with these notes) Every manifest at 0.3.0; each description names `/ideate`; `"ideate"` precedes `"spec"` in the four keyword lists that name the phases (`package.json` and `.claude-plugin/plugin.json` have none).
 
 ## Deviations
 
@@ -47,6 +48,12 @@ cannot name its own hash).
   real citations instead of writing the literal.
 - Task 12: the `ok:` line now says "magus routing and principles" so it names the new check.
   It still starts `ok: 25 skills, ...`, as Acceptance check 1 expects.
+- Acceptance check 14 / Checkpoint C: `git diff --stat origin/main -- skills/` shortens long paths
+  to `.../references/principles/...`, so `grep -v "skills/magus/"` lets the nine principle files
+  through. Re-run with `--stat=200` and with `--name-only`: only `skills/buy-in-doc/SKILL.md`
+  and `skills/quiz/SKILL.md` (plus the summary line). Both outputs are below.
+- Version bump: the spec lists "Bumping the version" under "Ask first". The approved plan settles
+  it (Decision 8, 0.3.0), so Task 13 bumped it as the plan says.
 
 ## Task checks
 
@@ -276,3 +283,105 @@ FAIL skills/magus/references/principles/extra.md: missing the pstack attribution
 == a broken citation in magus (Prove It Work)
 FAIL skills/magus/SKILL.md: cites principle 'Prove It Work', which isn't in the magus Principles index
 ```
+
+### Checkpoint C (Acceptance checks 7-14, after Task 12)
+
+```
+== 7  $ ls skills/magus/references/principles/ | wc -l ; grep -L "Lauren Tan" .../*.md
+10
+(no output)
+== 8  $ grep -rliE "subagent|swarm|worker|unattended|fan.?out" skills/magus/references/principles/
+(no output)
+== 9  $ grep -c "^| .* | `references/principles/" skills/magus/SKILL.md
+9
+== 10 Task 11 loop: (no output); grep -lE "Principles:" commands-source/{build,test,review,ship}.toml: (no output)
+== 11
+35:   "looks right". This rule is the floor. Principles: Prove It Works.
+41:   1000 is a failure. This rule is the floor. Principles: Laziness Protocol.
+1     (Name your principles)
+1     (without a principles line)
+1     (Principles: Laziness Protocol; Prove It Works.)
+== 12 see Task 12
+== 13
+0
+132
+== 14 $ git diff --stat origin/main -- skills/ | grep -v "skills/magus/"   (as written in the plan)
+ skills/buy-in-doc/SKILL.md                         |  5 +-
+ .../references/principles/boundary-discipline.md   |  7 +++
+ .../principles/encode-lessons-in-structure.md      |  9 +++
+ .../references/principles/laziness-protocol.md     |  6 ++
+ .../migrate-callers-then-delete-legacy-apis.md     | 12 ++++
+ .../references/principles/minimize-reader-load.md  | 11 ++++
+ .../magus/references/principles/prove-it-works.md  |  7 +++
+ .../principles/subtract-before-you-add.md          | 14 +++++
+ .../principles/test-behavior-not-implementation.md | 12 ++++
+ .../principles/type-system-discipline.md           |  9 +++
+ skills/quiz/SKILL.md                               |  5 +-
+ 13 files changed, 166 insertions(+), 24 deletions(-)
+      $ git diff --stat=200 origin/main -- skills/ | grep -v "skills/magus/"
+ skills/buy-in-doc/SKILL.md                                                    |  5 +++--
+ skills/quiz/SKILL.md                                                          |  5 +++--
+ 13 files changed, 166 insertions(+), 24 deletions(-)
+      $ git diff --name-only origin/main -- skills/ | grep -v "skills/magus/"
+skills/buy-in-doc/SKILL.md
+skills/quiz/SKILL.md
+      $ grep -rlE "Principles: " skills --include=SKILL.md | grep -v magus
+(no output)
+```
+
+### Task 13
+
+```
+$ grep -rhoE '"version": "[0-9.]+"' package.json plugin.json .antigravity-plugin .claude-plugin .cursor-plugin | sort -u
+"version": "0.3.0"
+$ grep -L "/ideate" package.json plugin.json .antigravity-plugin/plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .cursor-plugin/plugin.json
+(no output)
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing and principles, manifests, paths, top level
+exit=0
+```
+
+## Acceptance checks
+
+Final run, on the working tree of the last commit (Tasks 1-13).
+
+1. PASS
+   ```
+   $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+   ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing and principles, manifests, paths, top level
+   exit=0
+   ```
+2. PASS: `bash scripts/sync-commands.sh --check; echo exit=$?` → `exit=0`
+3. PASS: `ls commands-source | wc -l` → `8`; `grep -F '`/ideate' README.md | wc -l` → `4`
+4. PASS: the loop over `commands-source/*.toml` → no output
+5. PASS: `grep -n "spine skills directly" skills/magus/SKILL.md` → no output
+6. PASS: `grep -cE "\| (trim-test-bloat|unslop|no-prose|encode-guardrails|collect-seed|plant-seed) \|" skills/magus/SKILL.md` → `0`; `grep -c "when tests were added" commands-source/tidy.toml` → `1`
+7. PASS: see Checkpoint C (`10`; no output)
+8. PASS: see Checkpoint C (no output)
+9. PASS: see Checkpoint C (`9`)
+10. PASS: see Checkpoint C (no output, no output)
+11. PASS: see Checkpoint C (two lines; `1`; `1`; `1`)
+12. PASS. Re-run at the end, with the Task 13 changes stashed so `git checkout` only restores tidy.toml:
+    ```
+    $ sed -i 's/Principles: Boundary Discipline;/Principles: Boundary Disciplin;/' commands-source/tidy.toml && LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh 2>&1 | grep -E "Disciplin|problem"
+    FAIL commands-source/tidy.toml: cites principle 'Boundary Disciplin', which isn't in the magus Principles index
+    2 problem(s).
+    $ git checkout -q commands-source/tidy.toml; LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+    ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing and principles, manifests, paths, top level
+    exit=0
+    ```
+    The exit code of the broken run is in Task 12 (`exit=1`).
+13. PASS: see Checkpoint C (`0`; `132`)
+14. PASS, with the corrected command (see Deviations). As written, the `--stat` path truncation
+    lets the nine principle files through the `grep -v`; see Checkpoint C.
+15. NOT RUN: manual, in a harness session (`/tidy` on a small diff, asking `magus` about a
+    one-file change, `prune-dead-code` alone). The builder runs headless here with no
+    interactive harness session to drive.
+16. NOT RUN, except the grep: needs OpenCode with this branch's plugin (`/ideate`, `/spec`,
+    `/plan` writing to `docs/`; a denied `README.md` edit). OpenCode is not available here. This
+    also leaves the two "To verify" unknowns open: whether `*` matches across `/` in edit rules,
+    and whether the Plan agent can create a missing `docs/seeds/`. Only the plugin's syntax was
+    checked: `bun build opencode-plugin/index.ts --target=bun --external '@opencode/plugin'
+    --outfile <scratchpad>/plugin-check.js` → `build-exit=0`.
+    The grep part passes:
+    `grep -rniE "plans?[a-z ]* live in .*agent-pages" README.md CONTRIBUTING.md docs skills opencode-plugin | grep -v principle-wiring` → no output.
