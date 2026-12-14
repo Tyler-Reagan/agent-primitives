@@ -25,7 +25,7 @@ Each phase command invokes the skills for that phase:
 7. **`/review [target]`**: Run an independent read-only review of correctness, plan adherence, deviations, and conventions (`review-against-plan`). If review leads to code edits, restart Refine at `/tidy`.
 8. **`/ship [target]`**: Run pre-launch readiness checks, rollout strategy, and rollback planning (`shipping-and-launch`; plus conditional `git-workflow-and-versioning` and `documentation-and-adrs`).
 
-**Meta:** `magus` sets the session's working rules and routes where a task enters the lifecycle (model-invocable, or invoke directly by name).
+**Meta:** `magus` routes tasks into the right lifecycle phase or skill and sets baseline operating behaviors (model-invocable, or invoke directly by name).
 
 **Understand:** `quiz`, `buy-in-doc`, and `eli5` sit outside the lifecycle and run on demand whenever a change or topic needs help being understood or shared.
 

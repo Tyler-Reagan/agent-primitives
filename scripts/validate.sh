@@ -306,51 +306,6 @@ if [ -f "$SKILLS_DIR/magus/SKILL.md" ]; then
   done
 fi
 
-principles_out=$("$PYTHON" - "$REPO_DIR" "$SKILLS_DIR" <<'PY'
-import glob, os, re, sys
-repo, skills_dir = sys.argv[1], sys.argv[2]
-magus = os.path.join(skills_dir, "magus", "SKILL.md")
-pdir = os.path.join(skills_dir, "magus", "references", "principles")
-if os.path.isfile(magus):
-    text = open(magus, encoding="utf-8").read()
-    section = re.search(r"^## Principles\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-    rows = re.findall(r"^\| ([^|\n]+?) \| [^|\n]+? \| \x60(references/principles/[^\x60/]+\.md)\x60 \|$",
-                      section.group(1) if section else "", re.M)
-    if not rows:
-        print("skills/magus/SKILL.md: no principles in its ## Principles table (| name | condition | \x60references/principles/<file>.md\x60 |)")
-    index = {name for name, _ in rows}
-    for name, f in rows:
-        if not os.path.isfile(os.path.join(skills_dir, "magus", f)):
-            print(f"skills/magus/SKILL.md: principle '{name}' points to {f}, which doesn't exist")
-    listed = {os.path.basename(f) for _, f in rows}
-    for path in sorted(glob.glob(os.path.join(pdir, "*.md"))):
-        e = os.path.basename(path)
-        if e == "LICENSE.md":
-            continue
-        if e not in listed:
-            print(f"skills/magus/references/principles/{e}: not listed in the magus Principles index")
-        if "Lauren Tan" not in open(path, encoding="utf-8").read():
-            print(f"skills/magus/references/principles/{e}: missing the pstack attribution (Lauren Tan)")
-    sources = [("skills/magus/SKILL.md", magus)]
-    sources += [(os.path.relpath(p, repo), p) for p in sorted(glob.glob(os.path.join(repo, "commands-source", "*.toml")))]
-    for rel, path in sources:
-        for m in re.finditer(r"Principles:[ \t]*([^.\n]+)", open(path, encoding="utf-8").read()):
-            for name in (n.strip() for n in m.group(1).split(";")):
-                if name not in index and name != "none":
-                    print(f"{rel}: cites principle '{name}', which isn't in the magus Principles index")
-PY
-)
-principles_rc=$?
-if [ "$principles_rc" -ne 0 ]; then
-  fail "principles check failed to run (exit $principles_rc)"
-else
-  while IFS= read -r msg; do
-    [ -n "$msg" ] && fail "$msg"
-  done <<EOF
-$principles_out
-EOF
-fi
-
 versions=""
 for f in package.json plugin.json .antigravity-plugin/*.json .claude-plugin/*.json .cursor-plugin/*.json; do
   [ -f "$f" ] || { fail "manifest $f is missing"; continue; }
@@ -395,4 +350,4 @@ if [ $ERRORS -gt 0 ]; then
   printf '%d problem(s).\n' "$ERRORS" >&2
   exit 1
 fi
-printf 'ok: %d skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing and principles, manifests, paths, top level\n' "$n_skills"
+printf 'ok: %d skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level\n' "$n_skills"

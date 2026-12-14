@@ -6,7 +6,6 @@ description: "Build: a fresh builder builds the plan alone, keeping notes and lo
 Input: `docs/plan-<slug>.md`, or the path given.
 Output: commits as the plan says, and `<plan>-notes.md` next to the plan.
 Stop: after the builder reports and each decision-changing deviation is put to the user.
-Follow the `magus` rules.
 
 Invoke the `build-from-plan` skill.
 

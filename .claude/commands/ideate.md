@@ -8,7 +8,6 @@ disable-model-invocation: true
 Input: the idea or ask below, and any matching seed in `docs/seeds/`.
 Output: `docs/seeds/<idea-name>.md`, then `docs/seeds/<idea-name>.planted.md` if the user plants it.
 Stop: after each seed file is saved, for the user's confirmation.
-Follow the `magus` rules.
 
 Read the code, change none of it.
 

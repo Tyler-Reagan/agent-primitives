@@ -1,14 +1,13 @@
 phase = "Build"
 description = "Build: a fresh builder builds the plan alone, keeping notes and logging deviations"
 argument-hint = "[plan path]"
-skills = ["build-from-plan", "magus"]
+skills = ["build-from-plan"]
 plan-mode = false
 
 prompt = """
 Input: `docs/plan-<slug>.md`, or the path given.
 Output: commits as the plan says, and `<plan>-notes.md` next to the plan.
 Stop: after the builder reports and each decision-changing deviation is put to the user.
-Follow the `magus` rules.
 
 Invoke the `build-from-plan` skill.
 

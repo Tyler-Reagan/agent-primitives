@@ -1,14 +1,13 @@
 phase = "Plan"
 description = "Plan: write a vertically sliced implementation plan in docs/plan-<slug>.md for a fresh builder"
 argument-hint = "[spec or plan path]"
-skills = ["write-plan", "magus"]
+skills = ["write-plan"]
 plan-mode = true
 
 prompt = """
 Input: the approved `docs/spec-<slug>.md`, or the path given.
 Output: `docs/plan-<slug>.md`.
 Stop: after the plan is saved, for explicit user approval.
-Follow the `magus` rules.
 
 Invoke the `write-plan` skill.
 

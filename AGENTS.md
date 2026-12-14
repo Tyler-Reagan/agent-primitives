@@ -43,7 +43,7 @@ AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md package.json plugin.json  
 skills/<name>/                     portable skills (flat; name = folder)
   check-install/                   read-only scan for duplicate/broken installs and gitignore
     scripts/status.py              the check itself: JSON output, writes nothing
-  magus/                           Meta: session working rules and where a task starts
+  magus/                           Meta: skill router and baseline operating behaviors
 agents/<name>.md                   dedicated subagent definitions (e.g. comment-sicko.md)
 commands-source/<phase>.toml       the phase commands' source
 .claude/commands/                  generated phase-command wrappers (Claude Code, through the plugin)

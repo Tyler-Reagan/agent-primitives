@@ -8,7 +8,6 @@ disable-model-invocation: true
 Input: the change, after `/tidy`, `/test`, and `/review`.
 Output: a GO or NO-GO call with the rollout and rollback plans. With a plan, add it under "Ship" in `<plan>-notes.md`.
 Stop: after the readiness call. Merging, tagging, and deploying stay the user's call.
-Follow the `magus` rules.
 
 Invoke the `shipping-and-launch` skill on the change.
 

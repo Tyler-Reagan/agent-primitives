@@ -1,6 +1,6 @@
 # agent-primitives
 
-Development-workflow skills and lifecycle phase commands for OpenCode (recommended), Claude Code, Cursor, and Antigravity. Skills state goals in plain language so each agent maps them to its own tools. Open [`docs/framework-architecture.html`](docs/framework-architecture.html) for an interactive visual diagram of the lifecycle, phase contracts, principles, and harness setup.
+Development-workflow skills and lifecycle phase commands for OpenCode (recommended), Claude Code, Cursor, and Antigravity. Skills state goals in plain language so each agent maps them to its own tools. Open [`docs/framework-architecture.html`](docs/framework-architecture.html) for an interactive visual diagram of the lifecycle, phase contracts, and harness setup.
 
 ```text
   CREATE (one-way, IDEATE optional)                     REFINE (loop on failure/edit)           RELEASE
@@ -21,7 +21,7 @@ The slash commands group into three meta-phases:
 - **Refine:** `/tidy`, `/test`, and `/review` run in a loop. If checks fail or code changes, restart Refine at `/tidy`.
 - **Release:** `/ship` runs pre-launch readiness, rollout, and rollback checks.
 
-Each phase command declares an `Input`, `Output`, and `Stop` contract, follows the `magus` rules, and invokes its owned skills automatically. Every skill also runs on its own by name.
+Each phase command declares an `Input`, `Output`, and `Stop` contract and invokes its owned skills automatically. Every skill also runs on its own by name.
 
 | Meta-phase | Goal | Command | Summary |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ In OpenCode, `/ideate`, `/spec`, and `/plan` run on the Plan agent. The plugin l
 
 ## Skills
 
-Each skill defines numbered steps, anti-rationalization checks, and evidence-backed verification. The pack also ships the `comment-sicko` subagent in [`agents/comment-sicko.md`](agents/comment-sicko.md) and nine `pstack` engineering principles in [`skills/magus/references/principles/`](skills/magus/references/principles/).
+Each skill defines numbered steps, anti-rationalization checks, and evidence-backed verification. The pack also ships the `comment-sicko` subagent in [`agents/comment-sicko.md`](agents/comment-sicko.md).
 
 Under each lifecycle phase, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when matching conditions apply or when invoked directly).
 
@@ -93,7 +93,7 @@ Under each lifecycle phase, **Run** shows whether the phase command invokes the 
 
 | Skill | What it does | Use when |
 | --- | --- | --- |
-| [`magus`](skills/magus/SKILL.md) | Sets session working rules, holds the `pstack` principle index, and routes where a task enters the lifecycle | Starting a non-trivial task without a phase command, or following a phase command's rules pointer |
+| [`magus`](skills/magus/SKILL.md) | Routes tasks into the right lifecycle phase or skill and sets baseline operating behaviors | Starting a non-trivial task without a phase command, or deciding which workflow phase or skill applies |
 
 ### Ideate (`/ideate`)
 
@@ -122,8 +122,6 @@ Under each lifecycle phase, **Run** shows whether the phase command invokes the 
 | [`build-from-plan`](skills/build-from-plan/SKILL.md) | Always | Hands the plan file alone to a fresh builder that implements it, updates `<plan>-notes.md`, and logs every deviation | A plan with steps and acceptance checks is ready to build |
 
 ### Tidy (`/tidy`)
-
-`/tidy` cites seven principles from `magus` at its steps and reports which principles changed a decision.
 
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |

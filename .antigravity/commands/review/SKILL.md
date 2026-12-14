@@ -8,7 +8,6 @@ disable-model-invocation: true
 Input: the diff, plus the plan and `<plan>-notes.md` when they exist.
 Output: the findings and deviations. With a plan, add them under "Review" in `<plan>-notes.md`.
 Stop: after the findings.
-Follow the `magus` rules.
 
 Invoke the `review-against-plan` skill.
 

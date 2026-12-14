@@ -7,7 +7,6 @@ agent: plan
 Input: the task below, and any matching seed in `docs/seeds/`.
 Output: `docs/spec-<slug>.md`.
 Stop: after the spec is saved, for explicit user approval.
-Follow the `magus` rules.
 
 Invoke the `write-spec` skill on the task below.
 
