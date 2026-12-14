@@ -22,12 +22,11 @@ references/*.md                          canonical shared checklists synced into
 ```
 
 Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phases
-(grouped into Create: Spec · Plan · Build; Refine loop: Tidy · Test · Review; Release: Ship) and
-non-lifecycle groups (Meta · Ideate · Understand · Out of band) live in the phase commands and the
-README index, not in the folders. Meta holds `magus`, Ideate holds pre-spec seed skills
-(`collect-seed`, `plant-seed`), Understand holds on-demand explanation/comprehension skills (`quiz`,
-`buy-in-doc`, `eli5`), and Out of band holds phase-agnostic `make-pages` (model-invocable) and
-`check-install` (opted out). Dedicated subagents live in `agents/<name>.md` (with `name` and
+(grouped into Create: Ideate · Spec · Plan · Build; Refine loop: Tidy · Test · Review; Release:
+Ship) and non-lifecycle groups (Meta · Understand · Out of band) live in the phase commands and the
+README index, not in the folders. Meta holds `magus`, Understand holds on-demand
+explanation/comprehension skills (`quiz`, `buy-in-doc`, `eli5`), and Out of band holds
+phase-agnostic `make-pages` (model-invocable) and `check-install` (opted out). Dedicated subagents live in `agents/<name>.md` (with `name` and
 `description` front matter); when a skill delegates to one, keep a synced fallback copy under
 `skills/<name>/references/` so skills-only installs (`npx skills`, Antigravity) still work. Don't
 add an empty `scripts/` or `references/` folder. Keep `SKILL.md` under 500 lines, and edit shared

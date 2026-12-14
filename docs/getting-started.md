@@ -16,17 +16,16 @@ Phases group into three meta-phases: **Create** (one-way), **Refine** (a loop wh
 
 Each phase command invokes the skills for that phase:
 
-1. **`/spec <task>`**: Run Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and write an approved spec in `docs/spec-<slug>.md` in plan mode (`write-spec`).
-2. **`/plan [spec or plan path]`**: Write a vertically sliced implementation plan in `docs/plan-<slug>.md` with checkpoints and acceptance checks for a fresh builder (`write-plan`).
-3. **`/build [plan path]`**: Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
-4. **`/tidy [target]`**: Clean up comments and suppressions (`no-comments` via `comment-sicko`), dead code (`prune-dead-code`), defensive/type slop (`tighten-boundaries-and-types`), and complexity (`code-simplification`), plus conditional `trim-test-bloat`, `unslop`, `no-prose`, and `encode-guardrails`.
-5. **`/test [plan path]`**: Run the plan's acceptance checks and the project's test suite (`run-checks`). If fixing a failure alters code, restart Refine at `/tidy`.
-6. **`/review [target]`**: Run an independent read-only review of correctness, plan adherence, deviations, and conventions (`review-against-plan`). If review leads to code edits, restart Refine at `/tidy`.
-7. **`/ship [target]`**: Run pre-launch readiness checks, rollout strategy, and rollback planning (`shipping-and-launch`; plus conditional `git-workflow-and-versioning` and `documentation-and-adrs`).
+1. **`/ideate [idea or ask]`** (optional, before `/spec`): Capture a raw seed (`docs/seeds/[idea-name].md`) with `collect-seed`, then optionally plant it through divergent/convergent exploration (`docs/seeds/[idea-name].planted.md`) with `plant-seed` in plan mode.
+2. **`/spec <task>`**: Run Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and write an approved spec in `docs/spec-<slug>.md` in plan mode (`write-spec`).
+3. **`/plan [spec or plan path]`**: Write a vertically sliced implementation plan in `docs/plan-<slug>.md` with checkpoints and acceptance checks for a fresh builder (`write-plan`).
+4. **`/build [plan path]`**: Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
+5. **`/tidy [target]`**: Clean up comments and suppressions (`no-comments` via `comment-sicko`), dead code (`prune-dead-code`), defensive/type slop (`tighten-boundaries-and-types`), and complexity (`code-simplification`), plus conditional `trim-test-bloat`, `unslop`, `no-prose`, and `encode-guardrails`.
+6. **`/test [plan path]`**: Run the plan's acceptance checks and the project's test suite (`run-checks`). If fixing a failure alters code, restart Refine at `/tidy`.
+7. **`/review [target]`**: Run an independent read-only review of correctness, plan adherence, deviations, and conventions (`review-against-plan`). If review leads to code edits, restart Refine at `/tidy`.
+8. **`/ship [target]`**: Run pre-launch readiness checks, rollout strategy, and rollback planning (`shipping-and-launch`; plus conditional `git-workflow-and-versioning` and `documentation-and-adrs`).
 
 **Meta:** `magus` sets the session's working rules and routes where a task enters the lifecycle (model-invocable, or invoke directly by name).
-
-**Ideate (`/ideate [idea or ask]`, optional, before `/spec`):** `collect-seed` and `plant-seed` capture raw seeds (`docs/seeds/[idea-name].md`) and plant them through divergent/convergent exploration (`docs/seeds/[idea-name].planted.md`).
 
 **Understand:** `quiz`, `buy-in-doc`, and `eli5` sit outside the lifecycle and run on demand whenever a change or topic needs help being understood or shared.
 

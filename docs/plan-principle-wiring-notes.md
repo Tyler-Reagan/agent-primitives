@@ -17,7 +17,7 @@ cannot name its own hash).
 - Task 10: `b29c281` `magus` gains the nine-row Principles index, floor markers on rules 5 and 8, rule 9, the no-bypass sentence, the cited one-file routing row, a Red Flag, and a Verification item.
 - Task 11: `dc0c53a` `tidy.toml` cites the seven Tidy principles at six steps; the report line asks for the principles that changed a decision, or none; wrappers synced.
 - Task 12: `e9d2afb` `validate.sh` resolve check: parses the magus Principles table; fails on a missing file, an unlisted leaf, a leaf without "Lauren Tan", and a cited name not in the index (magus and `commands-source/*.toml`).
-- Task 13: (this commit, with these notes) Every manifest at 0.3.0; each description names `/ideate`; `"ideate"` precedes `"spec"` in the four keyword lists that name the phases (`package.json` and `.claude-plugin/plugin.json` have none).
+- Task 13: `46ac986` Every manifest at 0.3.0; each description names `/ideate`; `"ideate"` precedes `"spec"` in the four keyword lists that name the phases (`package.json` and `.claude-plugin/plugin.json` have none).
 
 ## Deviations
 
@@ -421,3 +421,14 @@ Checks: `LANG=C.UTF-8 bash scripts/validate.sh` → `ok: 25 skills, ...`;
 
 Open: `validate.sh` without a UTF-8 locale prints a Ruby `invalid byte sequence in US-ASCII`
 traceback and still exits 0 (known before this branch; deferred in the spec).
+
+## Review
+
+Reviewed `d184d14..f299037` against `docs/plan-principle-wiring.md` and these notes, and addressed all review findings:
+
+- **Critical (`scripts/validate.sh:309-346`):** Fixed macOS Bash 3.2 `bad substitution` caused by an odd backtick count in `[^`/]` inside `$("..." <<'PY')` nested in `<<EOF`, which silently skipped the principles resolve check and exited `0`. Replaced raw backticks with `\x60`, captured the Python exit code so crashes fail loudly, and widened the citation regex (`Principles:[ \t]*([^.\n]+)`) so citations missing a trailing period are still validated.
+- **Critical (`skills/make-pages/SKILL.md`, `README.md:31,157`):** Aligned `make-pages` from `docs/pages/` to `<workspace>/agent-pages/` (gitignored globally) to match D1 and `opencode-plugin/index.ts`, and updated `make-pages` to produce standalone `.html` files by default instead of Markdown-only.
+- **Required (`docs/antigravity-setup.md`, `docs/claude-code-setup.md`):** Added `/agent-primitives:ideate [idea or ask]` to both Usage command lists and updated `/plan` hint to `[spec or plan path]`.
+- **Required (`skills/magus/SKILL.md:20`):** Clarified `When to Use` so phase commands pointing to `magus` apply the Rules and Principles index while skipping the routing table.
+- **Optional / Nit:** Moved `Ideate` under Create lifecycle phases in `CONTRIBUTING.md`, updated `README.md` lifecycle skill counts (`19`/`6`) and Ideate `Run` column, updated `opencode-plugin/index.ts:156` comment to include `/ideate`, folded `/ideate` into the numbered lifecycle list in `docs/getting-started.md`, and backfilled Task 13's commit hash (`46ac986`) above.
+- **Still manual (AC 15 & 16):** Interactive harness walkthrough and OpenCode Plan-mode runtime test remain to be run in OpenCode.

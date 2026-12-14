@@ -153,7 +153,7 @@ export default Plugin.define({
           name: command.name,
           description: command.description,
           execute: async ({ sessionID, prompt, delivery }) => {
-            // Commands carry no agent field; switching first keeps /spec and /plan in the Plan agent.
+            // Commands carry no agent field; switching first keeps /ideate, /spec, and /plan in the Plan agent.
             if (command.agent) await ctx.session.switchAgent({ sessionID, agent: command.agent })
             const text = command.template.replaceAll("$ARGUMENTS", prompt.text.trim())
             await ctx.session.prompt({ ...prompt, sessionID, text, delivery })

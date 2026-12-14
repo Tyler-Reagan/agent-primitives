@@ -24,8 +24,9 @@ Do not also install with `npx skills add` in Antigravity, or skills load twice.
 
 Antigravity represents commands as skills. Phase commands arrive as namespaced skills prefixed with `agent-primitives`:
 
+- `/agent-primitives:ideate [idea or ask]`
 - `/agent-primitives:spec <task>`
-- `/agent-primitives:plan [plan path]`
+- `/agent-primitives:plan [spec or plan path]`
 - `/agent-primitives:build [plan path]`
 - `/agent-primitives:tidy [target]`
 - `/agent-primitives:test [plan path]`

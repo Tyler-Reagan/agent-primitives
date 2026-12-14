@@ -17,7 +17,8 @@ task starts and which phases it skips.
 ## When to Use
 
 - A non-trivial task arrives without an explicit phase command, or the right starting phase is unclear.
-- Not when the user already ran a phase command (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), named a specific skill (`no-comments`, `unslop`, `quiz`), or asked a pure question or trivial one-liner.
+- When a phase command (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`) points here, apply the Rules and Principles index and skip the routing table.
+- Not when the user named a standalone skill (`no-comments`, `unslop`, `quiz`) or asked a pure question or trivial one-liner.
 - Not as a substitute for a phase or its skills: route to the phase the table names.
 
 ## Rules

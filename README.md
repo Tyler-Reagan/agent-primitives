@@ -1,6 +1,6 @@
 # agent-primitives
 
-Portable development-workflow skills and lifecycle phase commands, written OpenCode-first (recommended); also for Claude Code, Cursor, and Antigravity (desktop apps and CLI). Skills stay lean and harness-agnostic, stating goals in plain language so any agent maps them to its own tools.
+Development-workflow skills and lifecycle phase commands for OpenCode (recommended), Claude Code, Cursor, and Antigravity. Skills state goals in plain language so each agent maps them to its own tools. Open [`docs/framework-architecture.html`](docs/framework-architecture.html) for an interactive visual diagram of the lifecycle, phase contracts, principles, and harness setup.
 
 ```text
   CREATE (one-way, IDEATE optional)                     REFINE (loop on failure/edit)           RELEASE
@@ -15,35 +15,46 @@ Portable development-workflow skills and lifecycle phase commands, written OpenC
 
 ## Commands
 
-The slash commands fall into three meta-phases: **Create** (`/ideate`, `/spec`, `/plan`, `/build`), **Refine** (`/tidy`, `/test`, `/review`, looping whenever checks fail or code changes), and **Release** (`/ship`). Each command invokes its phase's skills automatically; every skill also works on its own by name.
+The slash commands group into three meta-phases:
 
-| Meta-phase | What you're doing         | Command   | Key principle                                                                  |
-| ---------- | ------------------------- | --------- | ------------------------------------------------------------------------------ |
-| Create     | Capture an idea           | `/ideate` | Capture a seed, then plant it (plan mode)                                      |
-| Create     | Define what to build      | `/spec`   | Assess scope, find unknowns, and write an approved spec (plan mode)            |
-| Create     | Plan how to build it      | `/plan`   | The plan is the contract for a fresh builder (plan mode)                       |
-| Create     | Build from the plan       | `/build`  | Fresh builder, logged deviations                                               |
-| Refine     | Clean up before testing   | `/tidy`   | Remove comment, dead-code, type, structural, test, and prose slop in place     |
-| Refine     | Prove it works            | `/test`   | Refine test quality and prove code passes with real command output as evidence |
-| Refine     | Review semantics & quality| `/review` | Independent review of correctness, plan adherence, deviations, and conventions |
-| Release    | Ship with confidence      | `/ship`   | Verify readiness, rollout, and rollback before shipping                        |
+- **Create:** `/ideate`, `/spec`, `/plan`, and `/build` run in order. `/ideate`, `/spec`, and `/plan` run in plan mode.
+- **Refine:** `/tidy`, `/test`, and `/review` run in a loop. If checks fail or code changes, restart Refine at `/tidy`.
+- **Release:** `/ship` runs pre-launch readiness, rollout, and rollback checks.
 
-Seeds live in `docs/seeds/` (`[idea-name].md` and `[idea-name].planted.md`), specs live in `docs/spec-<slug>.md` (the checkpoint artifact passed from `/spec` to `/plan`), and plans live in `docs/plan-<slug>.md` (passed from `/plan` to `/build`, which keeps `<plan>-notes.md`). Visual HTML pages from `make-pages` live in `docs/pages/`.
+Each phase command declares an `Input`, `Output`, and `Stop` contract, follows the `magus` rules, and invokes its owned skills automatically. Every skill also runs on its own by name.
 
-Phase commands and `check-install` run only when you invoke them; all other skills stay model-invocable so phase commands and agents can load them.
+| Meta-phase | Goal | Command | Summary |
+| --- | --- | --- | --- |
+| Create | Capture an idea | `/ideate` | Capture a seed, then plant it in plan mode |
+| Create | Define what to build | `/spec` | Assess scope, find unknowns, and write an approved spec in plan mode |
+| Create | Plan how to build it | `/plan` | Write a plan contract for a fresh builder in plan mode |
+| Create | Build from the plan | `/build` | Build in a fresh context and log every deviation |
+| Refine | Clean up before testing | `/tidy` | Remove comment, dead-code, type, structural, test, and prose slop in place |
+| Refine | Prove it works | `/test` | Run the test suite and plan acceptance checks with real command output |
+| Refine | Review code and plan | `/review` | Run an independent read-only review of correctness, plan adherence, and deviations |
+| Release | Ship with confidence | `/ship` | Verify readiness, rollout, and rollback before release |
 
-- **OpenCode:** the plugin's `/review` replaces OpenCode's built-in `/review`.
-- **Claude Code & Antigravity:** plugin commands load namespaced as `/agent-primitives:<phase>`, leaving built-in `/plan` and `/review` intact.
+Phase commands and `check-install` run only when you invoke them. All other skills stay model-invocable so phase commands and agents can load them.
 
-## Quick Start
+- In OpenCode, the plugin's `/review` replaces OpenCode's built-in `/review`.
+- In Claude Code and Antigravity, plugin commands load as `/agent-primitives:<phase>` so built-in `/plan` and `/review` stay intact.
 
-**OpenCode (recommended):** one plugin brings every skill and phase command:
+### Artifact paths
+
+- Seeds live in `docs/seeds/` as `[idea-name].md` and `[idea-name].planted.md`.
+- Specs live in `docs/spec-<slug>.md` and pass from `/spec` to `/plan`.
+- Plans live in `docs/plan-<slug>.md` and pass from `/plan` to `/build`, which tracks task state in `<plan>-notes.md`.
+- Generated HTML pages from `make-pages`, `quiz`, `buy-in-doc`, and `eli5` live in `<workspace>/agent-pages/`.
+
+## Quick start
+
+Install the OpenCode plugin (recommended) to load every skill, subagent, and phase command:
 
 ```sh
 opencode plugin add github:Tyler-Reagan/agent-primitives#main
 ```
 
-**Any harness, skills only:**
+To install skills only in any harness, run `npx skills`:
 
 ```sh
 npx skills add Tyler-Reagan/agent-primitives                 # all skills
@@ -51,126 +62,129 @@ npx skills add Tyler-Reagan/agent-primitives --list          # browse first
 npx skills add Tyler-Reagan/agent-primitives --skill no-comments  # single skill
 ```
 
-`npx skills` installs skills only. Use a native plugin route below to include phase commands. **Use one route per harness** to avoid duplicate skill loads.
+Use a native plugin route below when you want phase commands. Pick one route per harness so skills do not load twice.
 
-| Harness                    | Route                                                | Guide                                                    |
-| -------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
-| **OpenCode** (recommended) | Native plugin (skills + phase commands)              | [`docs/opencode-setup.md`](docs/opencode-setup.md)       |
-| **Claude Code**            | Native plugin (skills + `/agent-primitives:<phase>`) | [`docs/claude-code-setup.md`](docs/claude-code-setup.md) |
-| **Cursor**                 | `npx skills add`                                     | [`docs/cursor-setup.md`](docs/cursor-setup.md)           |
-| **Antigravity**            | Native plugin (skills + `/agent-primitives:<phase>`) | [`docs/antigravity-setup.md`](docs/antigravity-setup.md) |
+| Harness | Route | Guide |
+| --- | --- | --- |
+| OpenCode (recommended) | Native plugin with skills, agents, and phase commands | [`docs/opencode-setup.md`](docs/opencode-setup.md) |
+| Claude Code | Native plugin with skills, agents, and `/agent-primitives:<phase>` | [`docs/claude-code-setup.md`](docs/claude-code-setup.md) |
+| Cursor | `npx skills add` | [`docs/cursor-setup.md`](docs/cursor-setup.md) |
+| Antigravity | Native plugin with skills and `/agent-primitives:<phase>` | [`docs/antigravity-setup.md`](docs/antigravity-setup.md) |
 
-See [`docs/getting-started.md`](docs/getting-started.md) for the full walkthrough. After installing, add the [one-time settings](#one-time-settings) and run `check-install` to verify your setup (`/check-install` in OpenCode and Cursor, `/agent-primitives:check-install` in Claude Code and Antigravity).
+Read [`docs/getting-started.md`](docs/getting-started.md) for the full walkthrough. After you install, apply the [one-time settings](#one-time-settings) and verify your setup with `/check-install` in OpenCode and Cursor, or `/agent-primitives:check-install` in Claude Code and Antigravity.
 
 ### One-time settings
 
+Ignore `agent-pages/` in your global Git ignore file so generated HTML pages stay untracked across every repository:
+
 ```sh
-# Ignore generated pages across every repo.
 echo 'agent-pages/' >> ~/.config/git/ignore
 ```
 
-Seeds, specs, plans, and their notes live in `docs/` (`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`); generated pages live in `<workspace>/agent-pages/`. In OpenCode, the plugin lets the Plan agent (used by `/ideate`, `/spec`, and `/plan`) write both; no config is needed (see [`docs/opencode-setup.md`](docs/opencode-setup.md#plan-mode)).
+In OpenCode, `/ideate`, `/spec`, and `/plan` run on the Plan agent. The plugin lets that agent write phase artifacts in `docs/` and HTML pages in `<workspace>/agent-pages/` with no extra config. See [`docs/opencode-setup.md`](docs/opencode-setup.md#plan-mode) for the exact edit rules.
 
-## All 25 Skills
+## Skills
 
-The commands above are entry points. The pack includes 25 skills total (17 lifecycle skills and 8 non-lifecycle skills across Meta, Ideate, Understand, and Out of band), plus the dedicated `comment-sicko` subagent (`agents/comment-sicko.md`). Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
+Each skill defines numbered steps, anti-rationalization checks, and evidence-backed verification. The pack also ships the `comment-sicko` subagent in [`agents/comment-sicko.md`](agents/comment-sicko.md) and nine `pstack` engineering principles in [`skills/magus/references/principles/`](skills/magus/references/principles/).
 
-Under the lifecycle phases, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when applicable in that phase or invoked directly).
+Under each lifecycle phase, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when matching conditions apply or when invoked directly).
 
-### Meta - Session rules and routing
+### Meta
 
-| Skill                            | What It Does                                                                                                        | Use When                                                                                               |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [`magus`](skills/magus/SKILL.md) | Sets working rules for an attended session and routes where a task enters the lifecycle (and which phases it skips) | Starting a non-trivial task without a phase command, or deciding which workflow phase or skill applies |
+| Skill | What it does | Use when |
+| --- | --- | --- |
+| [`magus`](skills/magus/SKILL.md) | Sets session working rules, holds the `pstack` principle index, and routes where a task enters the lifecycle | Starting a non-trivial task without a phase command, or following a phase command's rules pointer |
 
-### Ideate (`/ideate`) - Capture and plant seeds
+### Ideate (`/ideate`)
 
-| Skill                                          | What It Does                                                                                                                                         | Use When                                                                                                   |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| [`collect-seed`](skills/collect-seed/SKILL.md) | Runs a one-question-at-a-time interview with guesses attached until ~95% confidence, saving the confirmed seed to `docs/seeds/[idea-name].md`        | An ask is underspecified, or you invoke "collect seed" / "interview me" / "grill me"                       |
-| [`plant-seed`](skills/plant-seed/SKILL.md)     | Expands a raw concept or seed through divergent lenses, stress-tests assumptions, and converges on a proposal in `docs/seeds/[idea-name].planted.md` | A rough idea needs exploration and stress-testing before specifying, or `collect-seed` hands off a seed    |
+| Skill | Run | What it does | Use when |
+| --- | --- | --- | --- |
+| [`collect-seed`](skills/collect-seed/SKILL.md) | Always | Runs a one-question-at-a-time interview with guesses attached until ~95% confidence and saves `docs/seeds/[idea-name].md` | An ask is underspecified, or you invoke "collect seed", "interview me", or "grill me" |
+| [`plant-seed`](skills/plant-seed/SKILL.md) | Conditional | Expands a raw concept or seed through divergent lenses, tests assumptions, and saves `docs/seeds/[idea-name].planted.md` | A rough idea needs exploration before specifying, or `collect-seed` hands off a seed |
 
-### Spec (`/spec`) - Clarify what to build
+### Spec (`/spec`)
 
-| Skill                                            | Run         | What It Does                                                                                                                                                                           | Use When                                                                                              |
-| ------------------------------------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [`write-spec`](skills/write-spec/SKILL.md)       | Always      | Runs Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and writes an approved spec in `docs/spec-<slug>.md` (with inline Capability Map if needed) before `/plan`  | Starting a new feature or significant change, decomposing multi-capability work, or writing delta specs |
-| [`find-unknowns`](skills/find-unknowns/SKILL.md) | Conditional | Surfaces unknowns in the code, domain, prior decisions, and existing solutions as facts with `file:line`, turning open choices into defaults (called by `write-spec` or standalone) | Starting in unfamiliar code or an unfamiliar field, or asking for a blindspot pass before specifying  |
+| Skill | Run | What it does | Use when |
+| --- | --- | --- | --- |
+| [`write-spec`](skills/write-spec/SKILL.md) | Always | Runs Phase 0 (scope check, `find-unknowns`, and `docs/seeds/` lookup) and writes an approved spec in `docs/spec-<slug>.md` | Starting a new feature, decomposing multi-capability work, or writing delta specs |
+| [`find-unknowns`](skills/find-unknowns/SKILL.md) | Conditional | Finds codebase, domain, and design unknowns as facts with `file:line` citations and turns open choices into defaults | Starting in unfamiliar code or asking for a blindspot pass before specifying |
 
-### Plan (`/plan`) - Break it down
+### Plan (`/plan`)
 
-| Skill                                      | Run    | What It Does                                                                                                                                                              | Use When                                                                  |
-| ------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [`write-plan`](skills/write-plan/SKILL.md) | Always | Writes a vertically sliced, dependency-ordered plan in `docs/plan-<slug>.md` (from `docs/spec-<slug>.md`) with checkpoints and acceptance checks for a fresh builder | A spec is approved or decisions are settled and you need tasks before building |
+| Skill | Run | What it does | Use when |
+| --- | --- | --- | --- |
+| [`write-plan`](skills/write-plan/SKILL.md) | Always | Writes a vertically sliced, dependency-ordered plan in `docs/plan-<slug>.md` with checkpoints and acceptance checks | A spec is approved or decisions are settled and you need tasks before building |
 
-### Build (`/build`) - Write the code
+### Build (`/build`)
 
-| Skill                                                | Run    | What It Does                                                                                                                                    | Use When                                                  |
-| ---------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [`build-from-plan`](skills/build-from-plan/SKILL.md) | Always | Hands the plan file alone to a fresh builder with no access to the planning conversation, keeping `<plan>-notes.md` and logging every deviation | A plan with steps and acceptance checks is ready to build |
+| Skill | Run | What it does | Use when |
+| --- | --- | --- | --- |
+| [`build-from-plan`](skills/build-from-plan/SKILL.md) | Always | Hands the plan file alone to a fresh builder that implements it, updates `<plan>-notes.md`, and logs every deviation | A plan with steps and acceptance checks is ready to build |
 
-### Tidy (`/tidy`) - Code, test, and prose hygiene
+### Tidy (`/tidy`)
 
-| Skill                                                                      | Run         | What It Does                                                                                                                                                                     | Use When                                                                            |
-| -------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`no-comments`](skills/no-comments/SKILL.md)                               | Always      | Spawns the [`comment-sicko`](agents/comment-sicko.md) agent on the diff, audits its report, reshapes accepted `MUST KILL` flags, and offers encodings for claimed constraints    | Removing narration comments, workaround sermons, or lint/type suppressions          |
-| [`prune-dead-code`](skills/prune-dead-code/SKILL.md)                       | Always      | Deletes unreachable branches, unused imports/exports/helpers, commented-out code, stubs, and legacy internal compatibility shims (migrating callers in the same wave)           | Subtracting dead surface area or transitional shims after building                  |
-| [`tighten-boundaries-and-types`](skills/tighten-boundaries-and-types/SKILL.md) | Always  | Concentrates validation and `try/catch` at real system boundaries, drops redundant internal guards, and eliminates `any` casts and blind type assertions                         | Cleaning up abnormal defensive code or compiler-silencing type escapes              |
-| [`code-simplification`](skills/code-simplification/SKILL.md)               | Always      | Simplifies changed code for reader comprehension without changing behavior: flattens nesting, collapses pass-through wrappers, shrinks mutable state, removes duplication         | Lowering complexity and reader load after a build                                   |
-| [`trim-test-bloat`](skills/trim-test-bloat/SKILL.md)                       | Conditional | Audits touched tests with the two-edit check (break behavior vs. change internals), rewriting or deleting tautologies, over-mocked wiring tests, duplicates, and dead fixtures   | Tests were added or modified in the diff                                            |
-| [`unslop`](skills/unslop/SKILL.md)                                         | Conditional | Cuts AI writing tells from docs, READMEs, markdown, and user-facing copy while preserving meaning and tone                                                                       | Docs, markdown, or human-facing prose changed in the diff                           |
-| [`no-prose`](skills/no-prose/SKILL.md)                                     | Conditional | Audits unstructured agent-facing instructions (`AGENTS.md`, `CLAUDE.md`, rules, skills), deletes prose restating code, and encodes enforceable rules into types, lints, or tests   | Agent instructions, rules, or skills changed in the diff                            |
-| [`encode-guardrails`](skills/encode-guardrails/SKILL.md)                   | Conditional | Turns recurring mistakes or workarounds into structural checks (architecture → types → lint → behavioral test → docs last) and proves each check fails on a real violation       | A recurring mistake, workaround, or manual rule should be enforced structurally     |
+`/tidy` cites seven principles from `magus` at its steps and reports which principles changed a decision.
 
-### Test (`/test`) - Prove it works
+| Skill | Run | What it does | Use when |
+| --- | --- | --- | --- |
+| [`no-comments`](skills/no-comments/SKILL.md) | Always | Spawns [`comment-sicko`](agents/comment-sicko.md) on the diff, audits its report, reshapes accepted `MUST KILL` flags, and encodes real constraints | Removing narration comments, workaround notes, or lint and type suppressions |
+| [`prune-dead-code`](skills/prune-dead-code/SKILL.md) | Always | Deletes unreachable branches, unused imports, exports, and helpers, stubs, and legacy internal shims in the same wave | Subtracting dead code or transitional shims after a build |
+| [`tighten-boundaries-and-types`](skills/tighten-boundaries-and-types/SKILL.md) | Always | Moves validation and `try/catch` to real system boundaries, drops redundant internal guards, and removes `any` casts | Cleaning up redundant defensive code or type escapes |
+| [`code-simplification`](skills/code-simplification/SKILL.md) | Always | Flattens nesting, collapses pass-through wrappers, shrinks mutable state, and removes duplication without changing behavior | Lowering complexity and reader load after a build |
+| [`trim-test-bloat`](skills/trim-test-bloat/SKILL.md) | Conditional | Audits touched tests with the two-edit check (break behavior versus change internals) and removes tautologies, over-mocked wiring tests, and dead fixtures | Tests changed in the diff |
+| [`unslop`](skills/unslop/SKILL.md) | Conditional | Cuts AI writing tells from docs, READMEs, markdown, and user-facing copy while preserving meaning and tone | Docs, markdown, or human-facing prose changed in the diff |
+| [`no-prose`](skills/no-prose/SKILL.md) | Conditional | Audits `AGENTS.md`, `CLAUDE.md`, rules, and skills, deletes prose that restates code, and encodes enforceable rules into checks | Agent instructions, rules, or skills changed in the diff |
+| [`encode-guardrails`](skills/encode-guardrails/SKILL.md) | Conditional | Turns recurring mistakes into structural checks (architecture, types, lint, behavioral test, docs last) and proves each check fails on a violation | A recurring mistake or manual rule should be enforced structurally |
 
-| Skill                                      | Run    | What It Does                                                                                                                    | Use When                                                        |
-| ------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| [`run-checks`](skills/run-checks/SKILL.md) | Always | Runs the project's lint, build, and tests plus the plan's acceptance checks directly, recording real command output as evidence | A tidied build is ready to verify before review, or testing any change |
+### Test (`/test`)
 
-### Review (`/review`) - Semantics and quality gates before merge
+| Skill | Run | What it does | Use when |
+| --- | --- | --- | --- |
+| [`run-checks`](skills/run-checks/SKILL.md) | Always | Runs project lint, build, and tests plus the plan's acceptance checks directly and records real command output | A tidied build is ready to verify before review, or when testing any change |
 
-| Skill                                                        | Run    | What It Does                                                                                                                                                                | Use When                                       |
-| ------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| [`review-against-plan`](skills/review-against-plan/SKILL.md) | Always | Runs an independent read-only review against the plan's settled decisions and `<plan>-notes.md` deviations, rather than the diff alone, reporting `DECISION-CHANGING` deviations first | A tidied, tested change is ready for review    |
+### Review (`/review`)
 
-### Ship (`/ship`) - Deploy with confidence
+| Skill | Run | What it does | Use when |
+| --- | --- | --- | --- |
+| [`review-against-plan`](skills/review-against-plan/SKILL.md) | Always | Runs an independent read-only review against settled plan decisions and `<plan>-notes.md`, putting `DECISION-CHANGING` deviations first | A tidied, tested change is ready for review |
 
-| Skill                                                                        | Run         | What It Does                                                                                                                    | Use When                                                                            |
-| ---------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md)                 | Always      | Pre-launch checklists, feature flag lifecycle, staged rollouts, rollback procedures, monitoring setup, and error-budget gates   | Preparing to deploy or release a change                                             |
-| [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | Conditional | Trunk-based development, atomic commits, splitting messy diffs, PR summaries, semantic versioning, tags, and curated changelogs | Committing, branching, splitting uncommitted work, opening PRs, or cutting releases |
-| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md)           | Conditional | Architecture Decision Records (ADRs), API/README docs, changelog maintenance, and git-based documentation drift detection       | Recording design decisions, updating public docs, or checking for stale docs        |
+### Ship (`/ship`)
 
-### Understand - Explain and verify understanding
+| Skill | Run | What it does | Use when |
+| --- | --- | --- | --- |
+| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | Always | Runs pre-launch checklists, feature flag plans, staged rollouts, rollback procedures, monitoring checks, and error-budget gates | Preparing to deploy or release a change |
+| [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | Conditional | Covers trunk-based development, atomic commits, splitting diffs, PR summaries, semantic versioning, tags, and changelogs | Committing, branching, splitting uncommitted work, opening PRs, or cutting releases |
+| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | Conditional | Maintains Architecture Decision Records (ADRs), API and README docs, changelogs, and git-based doc drift checks | Recording design decisions, updating public docs, or checking for stale docs |
 
-| Skill                                      | What It Does                                                                                                     | Use When                                                              |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| [`quiz`](skills/quiz/SKILL.md)             | Generates an HTML report on the diff (context, intuition, what changed) with a quiz you must pass before merging | Making sure you understand a diff, branch, or PR before merging       |
-| [`buy-in-doc`](skills/buy-in-doc/SKILL.md) | Packages the demo/prototype, plan, and implementation notes into one shareable doc, leading with the demo        | Sharing a pitch or write-up to get buy-in on shipping a change        |
-| [`eli5`](skills/eli5/SKILL.md)             | Explains a change or topic to someone with no prior context as one HTML page with big pictures and few words     | Explaining a change or topic to someone who needs a plain walkthrough |
+### Understand
 
-### Out of band - Outside the lifecycle
+| Skill | What it does | Use when |
+| --- | --- | --- |
+| [`quiz`](skills/quiz/SKILL.md) | Generates an HTML diff report (context, intuition, and changes) with a quiz you pass before merging | Checking that you understand a diff, branch, or PR before merging |
+| [`buy-in-doc`](skills/buy-in-doc/SKILL.md) | Packages the demo or prototype, plan, and notes into one shareable HTML page that leads with the demo | Sharing a write-up to get buy-in on shipping a change |
+| [`eli5`](skills/eli5/SKILL.md) | Explains a change or topic as one HTML page with big pictures and few words | Explaining a change or topic to someone with no prior context |
 
-| Skill                                            | What It Does                                                                                                                         | Use When                                                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| [`make-pages`](skills/make-pages/SKILL.md)       | Phase-agnostic visual tool: makes a standalone HTML or Markdown+Mermaid page in `docs/pages/` for options, mocks, or explainers      | Seeing beats reading in Ideate, Spec, Plan, or on demand (model-invocable)                           |
-| [`check-install`](skills/check-install/SKILL.md) | Read-only scan of local skill directories for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | Verifying or troubleshooting your install with `/check-install` (only when you explicitly invoke it) |
+### Out of band
 
-## Repo
+| Skill | What it does | Use when |
+| --- | --- | --- |
+| [`make-pages`](skills/make-pages/SKILL.md) | Creates a standalone HTML page in `<workspace>/agent-pages/` for options, mocks, diagrams, or explainers | Seeing beats reading in Ideate, Spec, Plan, or on demand |
+| [`check-install`](skills/check-install/SKILL.md) | Scans local skill folders read-only for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | Verifying or troubleshooting your install with `/check-install` (only when you invoke it) |
 
-| Path                                                                          | Purpose                                                                                                                                                                                           |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `skills/`                                                                     | Portable `SKILL.md` workflows shared across every harness                                                                                                                                         |
-| `agents/`                                                                     | Dedicated subagent definitions (such as `comment-sicko.md`) loaded natively by OpenCode, Claude Code, and Cursor (with a synced skill reference fallback)                                         |
-| `references/`                                                                 | Single source of truth for shared checklists synced into `skills/*/references/shared/`                                                                                                            |
-| `commands-source/`                                                            | Single source of truth (`<phase>.toml`) for the phase commands                                                                                                                                    |
-| `package.json`, `opencode-plugin/`, `.opencode/commands/`, `.opencode/skills`, `.opencode/agents` | OpenCode: the plugin's manifest and entry, generated phase commands and the `/check-install` wrapper, project skill and agent discovery                                           |
-| `.claude-plugin/`, `.claude/commands/`                                        | Claude Code: plugin and marketplace manifests, generated phase commands                                                                                                                           |
-| `.antigravity-plugin/`, `.antigravity/commands/`                              | Antigravity: plugin manifest, generated phase commands (as `/name`-only skills)                                                                                                                   |
-| `.cursor-plugin/`                                                             | Cursor: plugin manifest                                                                                                                                                                           |
-| `plugin.json`                                                                 | Agent Plugins manifest                                                                                                                                                                            |
-| `docs/`                                                                       | Getting-started guide and per-harness setup guides                                                                                                                                                |
-| `research/`                                                                   | Stateful notes on design philosophy and `inspo/` references                                                                                                                                       |
-| `scripts/`                                                                    | `validate.sh` (repo checks before every commit), `sync-commands.sh` (writes phase-command wrappers), `sync-references.sh` (syncs shared references into skills), `python.sh` (finds Python 3.11+) |
-| `AGENTS.md`, `CONTRIBUTING.md`                                                | Contributor invariants, repo map, and skill authoring guide                                                                                                                                       |
+## Repo layout
+
+| Path | Purpose |
+| --- | --- |
+| `skills/` | Portable `SKILL.md` workflows shared across every harness |
+| `agents/` | Dedicated subagent definitions (such as `comment-sicko.md`) with synced fallback copies under `skills/` |
+| `references/` | Single source of truth for shared checklists synced into `skills/*/references/shared/` |
+| `commands-source/` | Single source of truth (`<phase>.toml`) for phase commands |
+| `package.json`, `opencode-plugin/`, `.opencode/` | OpenCode plugin manifest, plugin entry, generated phase commands, `/check-install` wrapper, and project discovery links |
+| `.claude-plugin/`, `.claude/commands/` | Claude Code plugin and marketplace manifests and generated phase commands |
+| `.antigravity-plugin/`, `.antigravity/commands/` | Antigravity plugin manifest and generated phase commands as `/name`-only skills |
+| `.cursor-plugin/` | Cursor plugin manifest |
+| `plugin.json` | Agent Plugins manifest |
+| `docs/` | Visual architecture diagram ([`framework-architecture.html`](docs/framework-architecture.html)), getting-started guide, per-harness setup guides, and phase artifacts |
+| `research/` | Stateful notes on design philosophy and `inspo/` references |
+| `scripts/` | `validate.sh`, `sync-commands.sh`, `sync-references.sh`, and `python.sh` |
+| `AGENTS.md`, `CONTRIBUTING.md` | Contributor invariants, repo map, and skill authoring guide |
