@@ -15,7 +15,8 @@ cannot name its own hash).
 - Task 8: `845117e` `LICENSE.md` plus four adapted leaves (boundary, type system, subtract, migrate callers) in `skills/magus/references/principles/`, copied from the local pstack checkout.
 - Task 9: `fe53431` Five more adapted leaves (test behavior, reader load, encode lessons, laziness, prove it works); ten files in the folder.
 - Task 10: `b29c281` `magus` gains the nine-row Principles index, floor markers on rules 5 and 8, rule 9, the no-bypass sentence, the cited one-file routing row, a Red Flag, and a Verification item.
-- Task 11: (hash in a later commit) `tidy.toml` cites the seven Tidy principles at six steps; the report line asks for the principles that changed a decision, or none; wrappers synced.
+- Task 11: `dc0c53a` `tidy.toml` cites the seven Tidy principles at six steps; the report line asks for the principles that changed a decision, or none; wrappers synced.
+- Task 12: (hash in a later commit) `validate.sh` resolve check: parses the magus Principles table; fails on a missing file, an unlisted leaf, a leaf without "Lauren Tan", and a cited name not in the index (magus and `commands-source/*.toml`).
 
 ## Deviations
 
@@ -44,6 +45,8 @@ cannot name its own hash).
   but shows no form, and writing the literal form would trip the Task 12 resolve check (the
   plan's Medium risk). Added one sentence, "Rules 5 and 8 show the form.", which points at the
   real citations instead of writing the literal.
+- Task 12: the `ok:` line now says "magus routing and principles" so it names the new check.
+  It still starts `ok: 25 skills, ...`, as Acceptance check 1 expects.
 
 ## Task checks
 
@@ -240,4 +243,36 @@ check=0
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
 ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
 exit=0
+```
+
+### Task 12
+
+```
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing and principles, manifests, paths, top level
+exit=0
+$ sed -i 's/Principles: Boundary Discipline;/Principles: Boundary Disciplin;/' commands-source/tidy.toml && LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo "exit=$?"; git checkout commands-source/tidy.toml
+FAIL phase commands:
+.claude/commands/tidy.md is out of date with commands-source/ (run scripts/sync-commands.sh)
+.opencode/commands/tidy.md is out of date with commands-source/ (run scripts/sync-commands.sh)
+.antigravity/commands/tidy/SKILL.md is out of date with commands-source/ (run scripts/sync-commands.sh)
+FAIL commands-source/tidy.toml: cites principle 'Boundary Disciplin', which isn't in the magus Principles index
+2 problem(s).
+exit=1
+Updated 1 path from the index
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo "exit=$?"
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing and principles, manifests, paths, top level
+exit=0
+```
+
+Extra probes, beyond the plan; each one was reverted afterwards (validate.sh printed `ok` again):
+
+```
+== a listed file removed (laziness-protocol.md moved out)
+FAIL skills/magus/SKILL.md: principle 'Laziness Protocol' points to references/principles/laziness-protocol.md, which doesn't exist
+== an unlisted leaf without the attribution (extra.md)
+FAIL skills/magus/references/principles/extra.md: not listed in the magus Principles index
+FAIL skills/magus/references/principles/extra.md: missing the pstack attribution (Lauren Tan)
+== a broken citation in magus (Prove It Work)
+FAIL skills/magus/SKILL.md: cites principle 'Prove It Work', which isn't in the magus Principles index
 ```
