@@ -14,7 +14,8 @@ cannot name its own hash).
 - Task 7: `f1dce77` `AGENTS.md`, `CONTRIBUTING.md`, `docs/opencode-setup.md`, `docs/getting-started.md` name `/ideate` first and count eight phases.
 - Task 8: `845117e` `LICENSE.md` plus four adapted leaves (boundary, type system, subtract, migrate callers) in `skills/magus/references/principles/`, copied from the local pstack checkout.
 - Task 9: `fe53431` Five more adapted leaves (test behavior, reader load, encode lessons, laziness, prove it works); ten files in the folder.
-- Task 10: (hash in a later commit) `magus` gains the nine-row Principles index, floor markers on rules 5 and 8, rule 9, the no-bypass sentence, the cited one-file routing row, a Red Flag, and a Verification item.
+- Task 10: `b29c281` `magus` gains the nine-row Principles index, floor markers on rules 5 and 8, rule 9, the no-bypass sentence, the cited one-file routing row, a Red Flag, and a Verification item.
+- Task 11: (hash in a later commit) `tidy.toml` cites the seven Tidy principles at six steps; the report line asks for the principles that changed a decision, or none; wrappers synced.
 
 ## Deviations
 
@@ -222,6 +223,20 @@ $ wc -l < skills/magus/SKILL.md
 132
 $ for f in $(grep -o '`references/principles/[^`]*`' skills/magus/SKILL.md | tr -d '`'); do test -f skills/magus/$f || echo "missing $f"; done
 (no output)
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Task 11
+
+```
+$ for p in "Subtract Before You Add" "Migrate Callers Then Delete Legacy APIs" "Boundary Discipline" "Type System Discipline" "Minimize Reader Load" "Test Behavior, Not Implementation" "Encode Lessons in Structure"; do grep -qF "$p" commands-source/tidy.toml || echo "missing $p"; done
+(no output)
+$ grep -lE "Principles:" commands-source/{build,test,review,ship}.toml
+(no output)
+$ bash scripts/sync-commands.sh --check; echo check=$?
+check=0
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
 ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
 exit=0
