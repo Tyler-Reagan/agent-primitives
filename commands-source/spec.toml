@@ -1,10 +1,15 @@
 phase = "Spec"
 description = "Spec: assess scope, find unknowns, and write an approved spec in docs/spec-<slug>.md"
 argument-hint = "<task>"
-skills = ["write-spec"]
+skills = ["write-spec", "magus"]
 plan-mode = true
 
 prompt = """
+Input: the task below, and any matching seed in `docs/seeds/`.
+Output: `docs/spec-<slug>.md`.
+Stop: after the spec is saved, for explicit user approval.
+Follow the `magus` rules.
+
 Invoke the `write-spec` skill on the task below.
 
 Read the code, change none of it.

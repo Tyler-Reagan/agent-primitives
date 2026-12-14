@@ -5,6 +5,11 @@ argument-hint: "[plan path]"
 disable-model-invocation: true
 ---
 
+Input: `docs/plan-<slug>.md`, or the path given.
+Output: commits as the plan says, and `<plan>-notes.md` next to the plan.
+Stop: after the builder reports and each decision-changing deviation is put to the user.
+Follow the `magus` rules.
+
 Invoke the `build-from-plan` skill.
 
 1. Take the plan path given, else the `docs/plan-*.md` whose `task` matches; if several match, ask which; say which.

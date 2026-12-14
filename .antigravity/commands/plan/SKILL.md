@@ -5,6 +5,11 @@ description: "Plan: write a vertically sliced implementation plan in docs/plan-<
 disable-model-invocation: true
 ---
 
+Input: the approved `docs/spec-<slug>.md`, or the path given.
+Output: `docs/plan-<slug>.md`.
+Stop: after the plan is saved, for explicit user approval.
+Follow the `magus` rules.
+
 Invoke the `write-plan` skill.
 
 Read the code, change none of it.

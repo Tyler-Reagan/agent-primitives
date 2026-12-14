@@ -7,7 +7,8 @@ cannot name its own hash).
 
 - Task 1: `afd958a` Plan agent gets six `docs/` edit rules; instructions, comment, denial message, `AGENTS.md`, and `docs/opencode-setup.md` name both places.
 - Task 2: `de917fb` `CONTRIBUTING`, `getting-started`, `README`, `quiz`, `buy-in-doc` say seeds/specs/plans live in `docs/`, pages in `agent-pages/`.
-- Task 3: (hash in a later commit) `magus` routing table loses the Spine skills column, Tidy conditional rows go, new Skill index section.
+- Task 3: `4d36746` `magus` routing table loses the Spine skills column, Tidy conditional rows go, new Skill index section.
+- Task 4: (hash in a later commit) Input/Output/Stop/`magus` contract block at the top of the spec, plan, build prompts; `magus` added to their `skills`; wrappers synced.
 
 ## Deviations
 
@@ -64,6 +65,18 @@ $ python3 -c "import tomllib,glob,re;m=open('skills/magus/SKILL.md').read();[pri
 (no output)
 $ grep -c "Tidy (conditional)" skills/magus/SKILL.md
 0
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Task 4
+
+```
+$ for f in commands-source/{spec,plan,build}.toml; do for k in Input Output Stop; do grep -q "^$k:" $f || echo "$f $k"; done; grep -qF '`magus`' $f || echo "$f magus"; done
+(no output)
+$ bash scripts/sync-commands.sh --check; echo check=$?
+check=0
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
 ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
 exit=0

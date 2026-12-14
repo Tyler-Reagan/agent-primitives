@@ -5,6 +5,11 @@ description: "Spec: assess scope, find unknowns, and write an approved spec in d
 disable-model-invocation: true
 ---
 
+Input: the task below, and any matching seed in `docs/seeds/`.
+Output: `docs/spec-<slug>.md`.
+Stop: after the spec is saved, for explicit user approval.
+Follow the `magus` rules.
+
 Invoke the `write-spec` skill on the task below.
 
 Read the code, change none of it.
