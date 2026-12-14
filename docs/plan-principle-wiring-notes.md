@@ -13,7 +13,8 @@ cannot name its own hash).
 - Task 6: `f160102` New `commands-source/ideate.toml` (plan mode); `ideate` added to the phase lists in both scripts; `magus` routes raw ideas to `/ideate` and drops the seed trigger rows; README lists `/ideate`; three wrappers generated.
 - Task 7: `f1dce77` `AGENTS.md`, `CONTRIBUTING.md`, `docs/opencode-setup.md`, `docs/getting-started.md` name `/ideate` first and count eight phases.
 - Task 8: `845117e` `LICENSE.md` plus four adapted leaves (boundary, type system, subtract, migrate callers) in `skills/magus/references/principles/`, copied from the local pstack checkout.
-- Task 9: (hash in a later commit) Five more adapted leaves (test behavior, reader load, encode lessons, laziness, prove it works); ten files in the folder.
+- Task 9: `fe53431` Five more adapted leaves (test behavior, reader load, encode lessons, laziness, prove it works); ten files in the folder.
+- Task 10: (hash in a later commit) `magus` gains the nine-row Principles index, floor markers on rules 5 and 8, rule 9, the no-bypass sentence, the cited one-file routing row, a Red Flag, and a Verification item.
 
 ## Deviations
 
@@ -38,6 +39,10 @@ cannot name its own hash).
 - Task 9: the Verify command `grep -liE "..." skills/magus/references/principles/` has no `-r`,
   so grep prints "Is a directory" and exits 2 without searching. It was also run with `-r` (as in
   Acceptance check 8): no output, exit 1 (no match). Both outputs are below.
+- Task 10: the Principles intro ends "Cite principles in this form, with names exactly as below."
+  but shows no form, and writing the literal form would trip the Task 12 resolve check (the
+  plan's Medium risk). Added one sentence, "Rules 5 and 8 show the form.", which points at the
+  real citations instead of writing the literal.
 
 ## Task checks
 
@@ -199,6 +204,24 @@ grep: skills/magus/references/principles/: Is a directory
 exit=2
 $ grep -rliE "subagent|swarm|worker|unattended|fan.?out" skills/magus/references/principles/; echo "r-exit=$?"
 r-exit=1
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Task 10
+
+```
+$ grep -c "^| .* | \`references/principles/" skills/magus/SKILL.md
+9
+$ grep -n "spine skills directly" skills/magus/SKILL.md
+(no output)
+$ grep -c "disable-model-invocation" skills/magus/SKILL.md
+0
+$ wc -l < skills/magus/SKILL.md
+132
+$ for f in $(grep -o '`references/principles/[^`]*`' skills/magus/SKILL.md | tr -d '`'); do test -f skills/magus/$f || echo "missing $f"; done
+(no output)
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
 ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
 exit=0

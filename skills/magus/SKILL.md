@@ -32,13 +32,16 @@ task starts and which phases it skips.
 4. **Scope discipline.** Touch only what the task asks. No drive-by refactors, no deleting what
    you don't understand, no features that "seem useful".
 5. **Verify with evidence.** Done means shown with command output or a rendered page, never
-   "looks right".
+   "looks right". This rule is the floor. Principles: Prove It Works.
 6. **Facts are yours, decisions are the user's.** Look up anything a read or a command can
    answer. Bring the user only choices, each with a recommendation and its reason.
 7. **Reversible vs irreversible.** Proceed on reversible local work. Pause before anything
    irreversible or outward-facing: push, deploy, delete data, publish, message someone.
 8. **Smallest change that meets the goal.** Prefer the boring solution. If 100 lines would do,
-   1000 is a failure.
+   1000 is a failure. This rule is the floor. Principles: Laziness Protocol.
+9. **Name your principles.** Give each non-trivial decision a principles line. The line names
+   each principle from the index that changed the decision, separated by semicolons, or says
+   none.
 
 During a build from a plan, its build rules win over rules 1 and 2.
 
@@ -49,14 +52,14 @@ The lifecycle has three meta-phases: **Create** (optional `/ideate`, then `/spec
 | The task | Phase command | Skips |
 |---|---|---|
 | An underspecified ask or a raw idea | `/ideate` | nothing |
-| One file, obvious approach | make it, then `/tidy`, `/test`, `/review` | `/spec`, `/plan`, `/build` |
+| One file, obvious approach | make it (Principles: Laziness Protocol; Prove It Works.), then `/tidy`, `/test`, `/review` | `/spec`, `/plan`, `/build` |
 | Files and approach already named | `/plan` | `/spec` |
 | Unfamiliar code, open forks, or several goals | `/spec` | nothing |
 | A plan with Steps and Acceptance checks | `/build` | `/spec`, `/plan` |
 | A diff or branch with no plan | `/tidy`, `/test`, `/review` (reviews the diff alone) | `/spec`, `/plan`, `/build` |
 | About to merge or deploy | `/ship` | nothing |
 
-Phase commands are user-invoked; recommend the command when the user should steer the phase switch, or invoke the spine skills directly when continuing in-turn. When unsure, start at Spec (`/spec` / `write-spec`).
+Phase commands are user-invoked. Recommend the phase command, and do not run a phase's skills in its place. When unsure, start at Spec (`/spec` / `write-spec`).
 
 ## Skill index
 
@@ -70,6 +73,23 @@ Each phase command owns its skills and when they run. This index only names them
 - `/test`: `run-checks`
 - `/review`: `review-against-plan`
 - `/ship`: `shipping-and-launch`
+
+## Principles
+
+Read a principle's file before you cite it. Cite principles in this form, with names exactly as
+below. Rules 5 and 8 show the form.
+
+| Principle | Apply when | File |
+|---|---|---|
+| Boundary Discipline | Wiring validation, error handling, or adapters at a system edge | `references/principles/boundary-discipline.md` |
+| Type System Discipline | Designing types or a signature in a typed language | `references/principles/type-system-discipline.md` |
+| Subtract Before You Add | Sequencing an addition, refactor, or rewrite | `references/principles/subtract-before-you-add.md` |
+| Migrate Callers Then Delete Legacy APIs | Introducing a new internal API while old callers exist | `references/principles/migrate-callers-then-delete-legacy-apis.md` |
+| Test Behavior, Not Implementation | Writing, changing, or keeping a test | `references/principles/test-behavior-not-implementation.md` |
+| Minimize Reader Load | Shaping or reviewing code that is hard to trace | `references/principles/minimize-reader-load.md` |
+| Encode Lessons in Structure | Writing the same instruction twice, or seeing a recurring correction | `references/principles/encode-lessons-in-structure.md` |
+| Laziness Protocol | Sizing a diff, or tempted to add an abstraction or layer | `references/principles/laziness-protocol.md` |
+| Prove It Works | Before you call a task done | `references/principles/prove-it-works.md` |
 
 ## Conditional & on-demand skills
 
@@ -101,6 +121,7 @@ Skills that no phase command lists. Add them when their trigger applies.
 - A question whose answer was in the code.
 - "Done" with no output.
 - An irreversible action without a pause.
+- A design decision without a principles line.
 
 ## Verification
 
@@ -108,3 +129,4 @@ Skills that no phase command lists. Add them when their trigger applies.
 - [ ] Every decision brought to the user carried a recommendation.
 - [ ] Every done claim carries evidence.
 - [ ] The starting phase matched the table, or the reason it didn't is stated.
+- [ ] Each non-trivial decision has a principles line, or says none.
