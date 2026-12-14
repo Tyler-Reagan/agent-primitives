@@ -1,5 +1,7 @@
 # Spec: Principle wiring and phase contracts — V1
 
+Status: approved 2026-12-14 (D1 fixed in this spec)
+
 Seeds: none
 
 ## Objective
@@ -8,15 +10,17 @@ agent-primitives is a phased workflow for attended work. The user must be able t
 phase and find a defined output. The user must be able to start any phase by its command, or run
 any skill alone. Principles adapted from pstack must apply in the same way in every phased run.
 
-V1 does seven things:
+V1 does eight things:
 
-1. Makes the phase commands the only owner of their skill lists and run conditions.
-2. Gives each phase command one contract: input, output, and stop point.
-3. Adds an `/ideate` command.
-4. Adds a principle index and nine principle files to `magus`.
-5. Makes the `magus` rules reach every phase, and closes the routing bypass.
-6. Makes `/tidy` cite its principles at its steps.
-7. Adds a check that every cited principle name has a file.
+1. Lets OpenCode's Plan agent write the phase artifacts in `docs/`, and removes the stale text
+   that says plans live in `agent-pages/` (D1).
+2. Makes the phase commands the only owner of their skill lists and run conditions.
+3. Gives each phase command one contract: input, output, and stop point.
+4. Adds an `/ideate` command.
+5. Adds a principle index and nine principle files to `magus`.
+6. Makes the `magus` rules reach every phase, and closes the routing bypass.
+7. Makes `/tidy` cite its principles at its steps.
+8. Adds a check that every cited principle name has a file.
 
 What the agent gets at each entry point after V1:
 
@@ -33,15 +37,16 @@ anything on or off.
 
 | Module id | Responsibility | Depends on |
 | --- | --- | --- |
+| artifact-paths | OpenCode's Plan agent may edit `docs/seeds/*`, `docs/spec-*.md`, and `docs/plan-*.md`. No text says plans live in `agent-pages/`. The `AGENTS.md` plugin invariant matches the plugin. | — |
 | single-owner | Phase commands own their skill lists and conditions. `magus` keeps a name-only index of skills by phase and points to the commands. | — |
-| phase-contracts | Each phase command states Input, Output, and Stop. A plan's notes file holds the task state. All phase artifacts use one location (see D1). | single-owner |
+| phase-contracts | Each phase command states Input, Output, and Stop. A plan's notes file holds the task state. All phase artifacts live in `docs/`. | artifact-paths, single-owner |
 | ideate-command | `/ideate` runs `collect-seed`, then offers `plant-seed`. | phase-contracts |
 | principle-index | The `magus` index (name, condition, file) and nine principle files with the MIT notice. | — |
 | magus-rules | Phase commands point to the `magus` rules. Rules 5 and 8 are marked as the floor. A principles-line rule. The in-turn bypass is removed. The pre-phase routing row names its principles. | single-owner, principle-index |
 | tidy-citations | `tidy.toml` cites the seven Tidy principles at its steps. The Tidy output lists the principles that changed a decision. | principle-index, phase-contracts |
 | resolve-check | `validate.sh` fails when a principle name in `magus` or in a phase command has no file. | principle-index, tidy-citations |
 
-Build order: single-owner -> phase-contracts -> ideate-command -> principle-index -> magus-rules
+Build order: artifact-paths -> single-owner -> phase-contracts -> ideate-command -> principle-index -> magus-rules
 -> tidy-citations -> resolve-check
 
 ## Tech Stack
@@ -74,7 +79,7 @@ Files that V1 changes:
 - `skills/magus/SKILL.md`.
 - New: `skills/magus/references/principles/<name>.md` (nine files) and `LICENSE.md`.
 - `README.md` and `AGENTS.md`: the phase lists. Manifests: `version`, and optionally `keywords`.
-- Only if D1 is accepted: `opencode-plugin/index.ts`, `AGENTS.md` (the plugin invariant),
+- For D1: `opencode-plugin/index.ts`, `AGENTS.md` (the plugin invariant),
   `CONTRIBUTING.md:89-90`, `docs/getting-started.md:33`, `docs/opencode-setup.md`, `README.md:71`,
   `skills/buy-in-doc/SKILL.md:17`, and `skills/quiz/SKILL.md:22,31` (path text only).
 
@@ -129,7 +134,6 @@ The repo has no eval harness. V1 is verified in four ways:
   - Keep the MIT attribution in each principle file.
   - Keep `magus` model-invocable.
 - **Ask first:**
-  - The OpenCode Plan-agent change and the `AGENTS.md` invariant it touches (D1).
   - Bumping the version.
   - Porting any principle beyond the nine.
   - Editing any skill other than `magus`, except the stale plan text in `quiz` and `buy-in-doc` (D1).
@@ -176,13 +180,13 @@ The repo has no eval harness. V1 is verified in four ways:
 13. `magus` has no `disable-model-invocation`, and `skills/magus/SKILL.md` stays under 500 lines.
 14. Outside `skills/magus/`, no skill body names a principle (front-matter attribution lines do not
     count). `git diff --stat origin/main -- skills/` shows changes only in `skills/magus/`, plus
-    `skills/quiz/SKILL.md` and `skills/buy-in-doc/SKILL.md` if D1 is accepted.
+    `skills/quiz/SKILL.md` and `skills/buy-in-doc/SKILL.md` (D1).
 15. Manual walkthrough:
     - `/tidy` on a small diff reports a principles list, or "none".
     - A one-file task routed by `magus` gets a recommendation to run a phase command, not
       in-turn skill runs.
     - `prune-dead-code` run alone names no principle.
-16. If D1 is accepted:
+16. D1:
     - `opencode-plugin/index.ts` allows Plan-agent edits to `docs/seeds/*`, `docs/spec-*.md`, and
       `docs/plan-*.md`, in relative and absolute form.
     - No file says that plans or specs live in `agent-pages/`. This prints nothing:
@@ -259,6 +263,10 @@ The repo has no eval harness. V1 is verified in four ways:
   - Principles are ported on demand. V1 ports nine.
   - "Never Block on the Human" and "Separate Before Serializing Shared State" are not ported.
   - A principles line may say "none".
+  - D1: phase artifacts stay in `docs/`. This spec gives OpenCode's Plan agent edit rules for
+    them, removes the stale `agent-pages/` plan text, and updates the `AGENTS.md` plugin
+    invariant (approved 2026-12-14).
+  - The Capability Map and its build order (approved 2026-12-14).
 - **Defaults still standing (correct any):**
   - D2. `/ideate` runs `collect-seed`, then offers `plant-seed`. It uses `plan-mode = true` and
     stops after each seed file.
@@ -272,14 +280,4 @@ The repo has no eval harness. V1 is verified in four ways:
 
 ## Open Questions
 
-- **D1. Let OpenCode's Plan agent write the phase artifacts, and remove the stale text.**
-  Phase artifacts stay in `docs/`.
-  - Recommended: fix this inside this spec, because the phase contracts name these paths.
-    1. Add Plan-agent edit rules for `docs/seeds/*`, `docs/spec-*.md`, and `docs/plan-*.md`. Each
-       needs a relative and an absolute form, like the `agent-pages/` rules.
-    2. Update the Plan-agent instructions and the plugin comment (`opencode-plugin/index.ts:95-98`).
-    3. Fix the stale lines listed under Verified facts.
-    4. Update the `AGENTS.md` invariant that limits the plugin to `agent-pages/`.
-  - The alternative is a separate fix. Until it lands, the phase contracts for `/spec` and `/plan`
-    are not met in OpenCode, the recommended harness.
-- **Capability Map.** Confirm the seven modules and their order before `/plan` details them.
+None. Two items stay "to verify during /plan" under Unknowns & Decisions.
