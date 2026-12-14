@@ -74,7 +74,9 @@ Files that V1 changes:
 - `skills/magus/SKILL.md`.
 - New: `skills/magus/references/principles/<name>.md` (nine files) and `LICENSE.md`.
 - `README.md` and `AGENTS.md`: the phase lists. Manifests: `version`, and optionally `keywords`.
-- Only if D1 selects `agent-pages/`: the path text in the 11 files listed under Verified facts.
+- Only if D1 is accepted: `opencode-plugin/index.ts`, `AGENTS.md` (the plugin invariant),
+  `CONTRIBUTING.md:89-90`, `docs/getting-started.md:33`, `docs/opencode-setup.md`, `README.md:71`,
+  and `skills/quiz/SKILL.md:22,31` (path text only).
 
 ## Code Style
 
@@ -127,10 +129,10 @@ The repo has no eval harness. V1 is verified in four ways:
   - Keep the MIT attribution in each principle file.
   - Keep `magus` model-invocable.
 - **Ask first:**
-  - Changing the artifact location (D1).
+  - The OpenCode Plan-agent change and the `AGENTS.md` invariant it touches (D1).
   - Bumping the version.
   - Porting any principle beyond the nine.
-  - Editing any skill other than `magus` for something other than D1 path text.
+  - Editing any skill other than `magus`, except the stale plan path in `quiz` (D1).
   - Pushing.
 - **Never:**
   - Put principle names in the body of a skill other than `magus`.
@@ -173,13 +175,19 @@ The repo has no eval harness. V1 is verified in four ways:
     name it. Restoring the name makes it pass.
 13. `magus` has no `disable-model-invocation`, and `skills/magus/SKILL.md` stays under 500 lines.
 14. Outside `skills/magus/`, no skill body names a principle (front-matter attribution lines do not
-    count). `git diff --stat origin/main -- skills/` shows changes only in `skills/magus/`, plus D1
-    path text if D1 selects `agent-pages/`.
+    count). `git diff --stat origin/main -- skills/` shows changes only in `skills/magus/`, plus
+    `skills/quiz/SKILL.md` if D1 is accepted.
 15. Manual walkthrough:
     - `/tidy` on a small diff reports a principles list, or "none".
     - A one-file task routed by `magus` gets a recommendation to run a phase command, not
       in-turn skill runs.
     - `prune-dead-code` run alone names no principle.
+16. If D1 is accepted:
+    - `opencode-plugin/index.ts` allows Plan-agent edits to `docs/seeds/*`, `docs/spec-*.md`, and
+      `docs/plan-*.md`, in relative and absolute form.
+    - No file says that plans or specs live in `agent-pages/`. This prints nothing:
+      `grep -rniE "plans?[a-z ]* live in .*agent-pages" README.md CONTRIBUTING.md docs skills opencode-plugin`
+    - In OpenCode, `/spec` writes `docs/spec-<slug>.md` and `/plan` writes `docs/plan-<slug>.md`.
 
 ## Out of Scope (Deferred)
 
@@ -215,14 +223,23 @@ The repo has no eval harness. V1 is verified in four ways:
     end with "Next" (`build.toml:13`, `test.toml:13`, `tidy.toml:31`).
   - Task state is already in the notes file: `skills/build-from-plan/SKILL.md:42`,
     `skills/run-checks/SKILL.md:30`.
-  - The artifact location conflicts:
-    - `/spec` and `/plan` run in Plan mode (`plan-mode = true`).
-    - The OpenCode plugin allows Plan-mode edits only under `agent-pages/`
-      (`opencode-plugin/index.ts:114-115`).
-    - `CONTRIBUTING.md:89-90` puts plans and pages in `<workspace>/agent-pages/`.
-    - 11 files hard-code `docs/seeds`, `docs/spec`, or `docs/plan`: `write-spec`,
-      `review-against-plan`, `build-from-plan`, `plant-seed`, `run-checks`, `collect-seed`,
-      `find-unknowns`, and `write-plan`, plus `spec.toml`, `plan.toml`, and `build.toml`.
+  - Artifact location:
+    - Seeds, specs, plans, and notes live in `docs/`. Commit `8a3e851` (2026-12-09) moved plans
+      there from `agent-pages/`, one day after the Plan-agent change (`29fac41`, 2026-12-08). 11
+      skill and command files use the `docs/` paths.
+    - `agent-pages/` is for generated pages: `make-pages`, and the `quiz` HTML.
+    - Text left over from before `8a3e851` still says plans live in `agent-pages/`:
+      `CONTRIBUTING.md:89-90`, `docs/getting-started.md:33`, `docs/opencode-setup.md:18`,
+      `opencode-plugin/index.ts:95-98`, and `skills/quiz/SKILL.md:22` and `:31`. `quiz` looks
+      for the plan in the wrong place.
+  - The OpenCode gap:
+    - `/spec` and `/plan` run on the Plan agent (`agent: plan` in `.opencode/commands/spec.md` and
+      `plan.md`).
+    - The plugin allows that agent to edit only `agent-pages/*` and `*/agent-pages/*`
+      (`opencode-plugin/index.ts:114-115`). The setup guide says every other edit is denied
+      (`docs/opencode-setup.md:75`).
+    - So in OpenCode, `/spec` and `/plan` cannot write `docs/spec-*.md` or `docs/plan-*.md`.
+      This is inferred from the plugin code and the setup guide. It was not tested in OpenCode.
   - Seeds are "5-8 tight lines" (`skills/collect-seed/SKILL.md:74`), so seeds get no principles list.
   - Six Tidy skills credit seven pstack principles in their front matter: Subtract Before You Add,
     Migrate Callers Then Delete Legacy APIs, Boundary Discipline, Type System Discipline, Test
@@ -255,12 +272,14 @@ The repo has no eval harness. V1 is verified in four ways:
 
 ## Open Questions
 
-- **D1. Artifact location.**
-  - Recommended: `<workspace>/agent-pages/`. `CONTRIBUTING.md:89-90` and the OpenCode plugin
-    both use it, and OpenCode is the recommended harness. Today OpenCode blocks `/spec` and
-    `/plan` from writing to `docs/`. Cost: path text changes in 11 files.
-  - The alternative is to keep `docs/` and let the plugin allow it. That breaks the `AGENTS.md`
-    invariant that the plugin changes only the plan folder.
-  - This spec is saved at `docs/spec-principle-wiring.md` because `write-spec` names that path.
-    If D1 selects `agent-pages/`, move it.
+- **D1. Let OpenCode's Plan agent write the phase artifacts, and remove the stale text.**
+  Phase artifacts stay in `docs/`.
+  - Recommended: fix this inside this spec, because the phase contracts name these paths.
+    1. Add Plan-agent edit rules for `docs/seeds/*`, `docs/spec-*.md`, and `docs/plan-*.md`. Each
+       needs a relative and an absolute form, like the `agent-pages/` rules.
+    2. Update the Plan-agent instructions and the plugin comment (`opencode-plugin/index.ts:95-98`).
+    3. Fix the stale lines listed under Verified facts.
+    4. Update the `AGENTS.md` invariant that limits the plugin to `agent-pages/`.
+  - The alternative is a separate fix. Until it lands, the phase contracts for `/spec` and `/plan`
+    are not met in OpenCode, the recommended harness.
 - **Capability Map.** Confirm the seven modules and their order before `/plan` details them.
