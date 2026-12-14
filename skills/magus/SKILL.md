@@ -17,7 +17,7 @@ task starts and which phases it skips.
 ## When to Use
 
 - A non-trivial task arrives without an explicit phase command, or the right starting phase is unclear.
-- Not when the user already ran a phase command (`/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), named a specific skill (`no-comments`, `unslop`, `quiz`), or asked a pure question or trivial one-liner.
+- Not when the user already ran a phase command (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), named a specific skill (`no-comments`, `unslop`, `quiz`), or asked a pure question or trivial one-liner.
 - Not as a substitute for a phase or its skills: route to the phase the table names.
 
 ## Rules
@@ -44,10 +44,11 @@ During a build from a plan, its build rules win over rules 1 and 2.
 
 ## Where to start
 
-The lifecycle has three meta-phases: **Create** (`/spec` → `/plan` → `/build`, one-way), **Refine** (`/tidy` → `/test` → `/review`, a loop that restarts at `/tidy` if code fails or changes), and **Release** (`/ship`, one-way).
+The lifecycle has three meta-phases: **Create** (optional `/ideate`, then `/spec` → `/plan` → `/build`, one-way), **Refine** (`/tidy` → `/test` → `/review`, a loop that restarts at `/tidy` if code fails or changes), and **Release** (`/ship`, one-way).
 
 | The task | Phase command | Skips |
 |---|---|---|
+| An underspecified ask or a raw idea | `/ideate` | nothing |
 | One file, obvious approach | make it, then `/tidy`, `/test`, `/review` | `/spec`, `/plan`, `/build` |
 | Files and approach already named | `/plan` | `/spec` |
 | Unfamiliar code, open forks, or several goals | `/spec` | nothing |
@@ -61,6 +62,7 @@ Phase commands are user-invoked; recommend the command when the user should stee
 
 Each phase command owns its skills and when they run. This index only names them.
 
+- `/ideate`: `collect-seed`, `plant-seed`
 - `/spec`: `write-spec` (it uses `find-unknowns`)
 - `/plan`: `write-plan`
 - `/build`: `build-from-plan`
@@ -75,8 +77,6 @@ Skills that no phase command lists. Add them when their trigger applies.
 
 | Trigger | Skill | Group |
 |---|---|---|
-| Underspecified ask or raw idea needing intent extraction ("collect seed", "interview me", "grill me") | `collect-seed` | Ideate |
-| Rough concept or seed needing divergent exploration and stress-testing | `plant-seed` | Ideate |
 | Blindspot pass on unfamiliar code or domain outside `/spec` | `find-unknowns` | Spec (conditional) |
 | Seeing beats reading (mocks, side-by-side options, explainers, or 3+ decisions in Ideate, Spec, or Plan) | `make-pages` | Out of band (phase-agnostic) |
 | Committing, branching, splitting uncommitted work, opening PRs, or cutting releases | `git-workflow-and-versioning` | Ship (conditional) |

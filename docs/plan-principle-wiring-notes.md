@@ -9,7 +9,8 @@ cannot name its own hash).
 - Task 2: `de917fb` `CONTRIBUTING`, `getting-started`, `README`, `quiz`, `buy-in-doc` say seeds/specs/plans live in `docs/`, pages in `agent-pages/`.
 - Task 3: `4d36746` `magus` routing table loses the Spine skills column, Tidy conditional rows go, new Skill index section.
 - Task 4: `40b458d` Input/Output/Stop/`magus` contract block at the top of the spec, plan, build prompts; `magus` added to their `skills`; wrappers synced.
-- Task 5: (hash in a later commit) Contract blocks for tidy, test, review, ship; tidy's `Scope:` line became its `Input:` line; `magus` added to their `skills`; wrappers synced.
+- Task 5: `7df0d10` Contract blocks for tidy, test, review, ship; tidy's `Scope:` line became its `Input:` line; `magus` added to their `skills`; wrappers synced.
+- Task 6: (hash in a later commit) New `commands-source/ideate.toml` (plan mode); `ideate` added to the phase lists in both scripts; `magus` routes raw ideas to `/ideate` and drops the seed trigger rows; README lists `/ideate`; three wrappers generated.
 
 ## Deviations
 
@@ -20,6 +21,8 @@ cannot name its own hash).
   `/plan`, so it stays true once `/ideate` (Task 6) also runs on the Plan agent.
 - Task 5: `ship.toml` step 4 ("Merging, tagging, and deploying stay the user's call.") now repeats
   the new `Stop:` line. The plan only adds the block, so step 4 stays as it was.
+- Task 6: the README's ASCII lifecycle diagram (lines 5-14) still starts at SPEC. The plan's
+  README changes do not name it, so it stays as it was.
 
 ## Task checks
 
@@ -92,6 +95,22 @@ $ for f in commands-source/{tidy,test,review,ship}.toml; do for k in Input Outpu
 (no output)
 $ grep -c "^Scope:" commands-source/tidy.toml
 0
+$ bash scripts/sync-commands.sh --check; echo check=$?
+check=0
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Task 6
+
+```
+$ ls .claude/commands/ideate.md .opencode/commands/ideate.md .antigravity/commands/ideate/SKILL.md
+.antigravity/commands/ideate/SKILL.md
+.claude/commands/ideate.md
+.opencode/commands/ideate.md
+$ grep -c "^agent: plan" .opencode/commands/ideate.md
+1
 $ bash scripts/sync-commands.sh --check; echo check=$?
 check=0
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?

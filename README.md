@@ -15,10 +15,11 @@ Portable development-workflow skills and lifecycle phase commands, written OpenC
 
 ## Commands
 
-7 slash commands grouped into three meta-phases: **Create** (`/spec`, `/plan`, `/build`), **Refine** (`/tidy`, `/test`, `/review`, looping whenever checks fail or code changes), and **Release** (`/ship`). Each command invokes its phase's skills automatically; every skill also works on its own by name.
+8 slash commands grouped into three meta-phases: **Create** (`/ideate`, `/spec`, `/plan`, `/build`), **Refine** (`/tidy`, `/test`, `/review`, looping whenever checks fail or code changes), and **Release** (`/ship`). Each command invokes its phase's skills automatically; every skill also works on its own by name.
 
 | Meta-phase | What you're doing         | Command   | Key principle                                                                  |
 | ---------- | ------------------------- | --------- | ------------------------------------------------------------------------------ |
+| Create     | Capture an idea           | `/ideate` | Capture a seed, then plant it (plan mode)                                      |
 | Create     | Define what to build      | `/spec`   | Assess scope, find unknowns, and write an approved spec (plan mode)            |
 | Create     | Plan how to build it      | `/plan`   | The plan is the contract for a fresh builder (plan mode)                       |
 | Create     | Build from the plan       | `/build`  | Fresh builder, logged deviations                                               |
@@ -74,7 +75,7 @@ Seeds, specs, plans, and their notes live in `docs/` (`docs/seeds/`, `docs/spec-
 
 The commands above are entry points. The pack includes 25 skills total (17 lifecycle skills and 8 non-lifecycle skills across Meta, Ideate, Understand, and Out of band), plus the dedicated `comment-sicko` subagent (`agents/comment-sicko.md`). Each skill is a structured workflow with steps, anti-rationalization tables, and evidence-backed verification. Every skill also works on its own by name.
 
-Under the seven lifecycle phases, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when applicable in that phase or invoked directly).
+Under the eight lifecycle phases, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when applicable in that phase or invoked directly).
 
 ### Meta - Session rules and routing
 
@@ -82,7 +83,7 @@ Under the seven lifecycle phases, **Run** shows whether the phase command invoke
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | [`magus`](skills/magus/SKILL.md) | Sets working rules for an attended session and routes where a task enters the lifecycle (and which phases it skips) | Starting a non-trivial task without a phase command, or deciding which workflow phase or skill applies |
 
-### Ideate - Capture and plant seeds (standalone, before `/spec`)
+### Ideate (`/ideate`) - Capture and plant seeds
 
 | Skill                                          | What It Does                                                                                                                                         | Use When                                                                                                   |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -163,7 +164,7 @@ Under the seven lifecycle phases, **Run** shows whether the phase command invoke
 | `skills/`                                                                     | Portable `SKILL.md` workflows shared across every harness                                                                                                                                         |
 | `agents/`                                                                     | Dedicated subagent definitions (such as `comment-sicko.md`) loaded natively by OpenCode, Claude Code, and Cursor (with a synced skill reference fallback)                                         |
 | `references/`                                                                 | Single source of truth for shared checklists synced into `skills/*/references/shared/`                                                                                                            |
-| `commands-source/`                                                            | Single source of truth (`<phase>.toml`) for the seven phase commands                                                                                                                              |
+| `commands-source/`                                                            | Single source of truth (`<phase>.toml`) for the eight phase commands                                                                                                                              |
 | `package.json`, `opencode-plugin/`, `.opencode/commands/`, `.opencode/skills`, `.opencode/agents` | OpenCode: the plugin's manifest and entry, generated phase commands and the `/check-install` wrapper, project skill and agent discovery                                           |
 | `.claude-plugin/`, `.claude/commands/`                                        | Claude Code: plugin and marketplace manifests, generated phase commands                                                                                                                           |
 | `.antigravity-plugin/`, `.antigravity/commands/`                              | Antigravity: plugin manifest, generated phase commands (as `/name`-only skills)                                                                                                                   |
