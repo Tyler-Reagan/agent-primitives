@@ -12,7 +12,8 @@ cannot name its own hash).
 - Task 5: `7df0d10` Contract blocks for tidy, test, review, ship; tidy's `Scope:` line became its `Input:` line; `magus` added to their `skills`; wrappers synced.
 - Task 6: `f160102` New `commands-source/ideate.toml` (plan mode); `ideate` added to the phase lists in both scripts; `magus` routes raw ideas to `/ideate` and drops the seed trigger rows; README lists `/ideate`; three wrappers generated.
 - Task 7: `f1dce77` `AGENTS.md`, `CONTRIBUTING.md`, `docs/opencode-setup.md`, `docs/getting-started.md` name `/ideate` first and count eight phases.
-- Task 8: (hash in a later commit) `LICENSE.md` plus four adapted leaves (boundary, type system, subtract, migrate callers) in `skills/magus/references/principles/`, copied from the local pstack checkout.
+- Task 8: `845117e` `LICENSE.md` plus four adapted leaves (boundary, type system, subtract, migrate callers) in `skills/magus/references/principles/`, copied from the local pstack checkout.
+- Task 9: (hash in a later commit) Five more adapted leaves (test behavior, reader load, encode lessons, laziness, prove it works); ten files in the folder.
 
 ## Deviations
 
@@ -34,6 +35,9 @@ cannot name its own hash).
 - Checkpoint B lists Acceptance checks 3-6, but check 5 (`spine skills directly` gone) can only
   pass after Task 10, which removes that sentence. At Checkpoint B, check 5 printed the line, as
   the plan's task order implies; it was re-run after Task 10.
+- Task 9: the Verify command `grep -liE "..." skills/magus/references/principles/` has no `-r`,
+  so grep prints "Is a directory" and exits 2 without searching. It was also run with `-r` (as in
+  Acceptance check 8): no output, exit 1 (no match). Both outputs are below.
 
 ## Task checks
 
@@ -178,6 +182,23 @@ $ grep -L "Lauren Tan" skills/magus/references/principles/*.md
 (no output)
 $ grep -rl "typescript-best-practices\|^---" skills/magus/references/principles/
 (no output)
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
+ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
+exit=0
+```
+
+### Task 9
+
+```
+$ ls skills/magus/references/principles/ | wc -l
+10
+$ grep -L "Lauren Tan" skills/magus/references/principles/*.md
+(no output)
+$ grep -liE "subagent|swarm|worker|unattended|fan.?out" skills/magus/references/principles/; echo "exit=$?"
+grep: skills/magus/references/principles/: Is a directory
+exit=2
+$ grep -rliE "subagent|swarm|worker|unattended|fan.?out" skills/magus/references/principles/; echo "r-exit=$?"
+r-exit=1
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 bash scripts/validate.sh; echo exit=$?
 ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level
 exit=0
