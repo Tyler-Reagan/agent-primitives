@@ -9,6 +9,5 @@
   "repository": "https://github.com/Tyler-Reagan/agent-primitives",
   "license": "MIT",
   "skills": "./skills",
-  "agents": "./agents",
   "commands": ["./.claude/commands"]
 }
