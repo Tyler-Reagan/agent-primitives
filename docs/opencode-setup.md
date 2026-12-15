@@ -1,6 +1,6 @@
 # OpenCode Setup
 
-OpenCode is the recommended harness. One plugin brings every skill, custom subagent (`comment-sicko`), the phase commands (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), and `/check-install`; nothing is copied into your config.
+OpenCode is the recommended harness. One plugin brings every skill, custom subagent (`comment-hater`), the phase commands (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), and `/check-install`; nothing is copied into your config.
 
 ## Install
 
@@ -13,7 +13,7 @@ This adds the plugin to your global `~/.config/opencode/opencode.json`. Followin
 The plugin reads `skills/`, `agents/`, and `.opencode/commands/` from the repo when it loads:
 
 - Every skill is registered; `check-install` is not auto-invoked and runs only as `/check-install`.
-- Every subagent in `agents/` (such as `comment-sicko`) is registered as a subagent.
+- Every subagent in `agents/` (such as `comment-hater`) is registered as a subagent.
 - Every phase command is registered. `/ideate`, `/spec`, and `/plan` switch the session to the Plan agent first.
 - The Plan agent writes seeds, specs, and plans to `<workspace>/docs/` and pages to `<workspace>/agent-pages/`, instead of `~/.opencode/plan` (see [Plan mode](#plan-mode)).
 

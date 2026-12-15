@@ -20,7 +20,7 @@ Each phase command invokes the skills for that phase:
 2. **`/spec <task>`**: Run Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and write an approved spec in `docs/spec-<slug>.md` in plan mode (`write-spec`).
 3. **`/plan [spec or plan path]`**: Write a vertically sliced implementation plan in `docs/plan-<slug>.md` with checkpoints and acceptance checks for a fresh builder (`write-plan`).
 4. **`/build [plan path]`**: Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
-5. **`/tidy [target]`**: Clean up comments and suppressions (`no-comments` via `comment-sicko`), dead code (`prune-dead-code`), defensive/type slop (`tighten-boundaries-and-types`), and complexity (`code-simplification`), plus conditional `trim-test-bloat`, `unslop`, `no-prose`, and `encode-guardrails`.
+5. **`/tidy [target]`**: Run 8 inference-tiered cleanup skills in ascending order: Low (`unslop-comments` via `comment-hater`, `unslop-human-docs`, `prune-dead-code`), Medium (`unslop-agent-docs`, `harden-boundaries`, `encode-guardrails`), and High (`simplify-code`, `simplify-tests`).
 6. **`/test [plan path]`**: Run the plan's acceptance checks and the project's test suite (`run-checks`). If fixing a failure alters code, restart Refine at `/tidy`.
 7. **`/review [target]`**: Run an independent read-only review of correctness, plan adherence, deviations, and conventions (`review-against-plan`). If review leads to code edits, restart Refine at `/tidy`.
 8. **`/ship [target]`**: Run pre-launch readiness checks, rollout strategy, and rollback planning (`shipping-and-launch`; plus conditional `git-workflow-and-versioning` and `documentation-and-adrs`).
@@ -46,7 +46,7 @@ Do not combine `npx skills add` and a native plugin in the same harness. Several
   ```sh
   npx skills add Tyler-Reagan/agent-primitives            # all skills
   npx skills add Tyler-Reagan/agent-primitives --list     # browse first
-  npx skills add Tyler-Reagan/agent-primitives --skill no-comments
+  npx skills add Tyler-Reagan/agent-primitives --skill unslop-comments
   ```
 
 - **Per-harness setup (native plugins and phase commands):**

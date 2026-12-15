@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>agent-primitives v0.3.0 — Framework Architecture</title>
+<title>agent-primitives v0.4.0 — Framework Architecture</title>
 <style>
   :root {
     --bg: #0b0e14;
@@ -424,7 +424,7 @@
     <div class="title-block">
       <h1>
         agent-primitives
-        <span class="badge create">v0.3.0</span>
+        <span class="badge create">v0.4.0</span>
         <span class="badge ok">OpenCode · Claude Code · Antigravity · Cursor</span>
       </h1>
       <p class="subtitle">
@@ -444,7 +444,7 @@
     </div>
     <div class="stat">
       <div class="num" style="color:var(--meta)">25 Skills + 1 Agent</div>
-      <div class="lbl">19 lifecycle · 6 non-lifecycle · <code>comment-sicko</code></div>
+      <div class="lbl">19 lifecycle · 6 non-lifecycle · <code>comment-hater</code></div>
     </div>
     <div class="stat">
       <div class="num" style="color:var(--release)">4 Harnesses</div>
@@ -546,7 +546,7 @@
           <rect class="node-bg" x="590" y="54" width="110" height="82" rx="9" fill="var(--surface)" stroke="var(--refine)" stroke-width="1.8" />
           <text x="645" y="76" text-anchor="middle" fill="var(--refine)" font-size="12.5" font-weight="700" font-family="var(--mono)">/tidy</text>
           <text x="645" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">4 always + 4 cond</text>
-          <text x="645" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">+ comment-sicko</text>
+          <text x="645" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">+ comment-hater</text>
           <text x="645" y="127" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">in-place edits</text>
         </g>
 
@@ -753,7 +753,7 @@
         <text x="34" y="156" fill="var(--muted)" font-size="10.5">25 flat portable skills</text>
 
         <rect x="20" y="188" width="230" height="58" rx="9" fill="var(--surface)" stroke="var(--refine)" stroke-width="1.6" />
-        <text x="34" y="211" fill="var(--refine)" font-size="11.5" font-weight="700" font-family="var(--mono)">agents/comment-sicko.md</text>
+        <text x="34" y="211" fill="var(--refine)" font-size="11.5" font-weight="700" font-family="var(--mono)">agents/comment-hater.md</text>
         <text x="34" y="230" fill="var(--muted)" font-size="10.5">Dedicated subagent definition</text>
 
         <rect x="20" y="262" width="230" height="54" rx="9" fill="var(--surface)" stroke="var(--oob)" stroke-width="1.6" />
@@ -770,8 +770,8 @@
 
         <rect x="315" y="188" width="225" height="82" rx="9" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6" />
         <text x="330" y="211" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--mono)">sync-references.sh</text>
-        <text x="330" y="231" fill="var(--muted)" font-size="10.5">→ skills/no-comments/references/</text>
-        <text x="342" y="245" fill="var(--muted)" font-size="10">comment-sicko.md (byte-identical)</text>
+        <text x="330" y="231" fill="var(--muted)" font-size="10.5">→ skills/unslop-comments/references/</text>
+        <text x="342" y="245" fill="var(--muted)" font-size="10">comment-hater.md (byte-identical)</text>
         <text x="330" y="261" fill="var(--muted)" font-size="10.5">→ skills/*/references/shared/</text>
 
         <!-- Validator -->
@@ -779,7 +779,7 @@
         <text x="427" y="309" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="700" font-family="var(--mono)">scripts/validate.sh (bash 3.2)</text>
 
         <!-- Target Harnesses -->
-        <text x="615" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">HARNESS ADAPTERS (all manifests v0.3.0)</text>
+        <text x="615" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">HARNESS ADAPTERS (all manifests v0.4.0)</text>
         <rect x="615" y="36" width="485" height="72" rx="9" fill="var(--release-bg)" stroke="var(--release)" stroke-width="1.8" />
         <text x="631" y="58" fill="var(--release)" font-size="12" font-weight="700" font-family="var(--mono)">OpenCode (Recommended) · package.json → opencode-plugin/index.ts</text>
         <text x="631" y="77" fill="var(--text)" font-size="10.5">Registers skills/, agents/, .opencode/commands/ at load; copies nothing.</text>
@@ -795,7 +795,7 @@
 
         <rect x="615" y="266" width="485" height="58" rx="9" fill="var(--surface)" stroke="var(--oob)" stroke-width="1.5" />
         <text x="631" y="289" fill="var(--oob)" font-size="12" font-weight="700" font-family="var(--mono)">Cursor &amp; Universal · npx skills add / .cursor-plugin/plugin.json</text>
-        <text x="631" y="309" fill="var(--muted)" font-size="10.5">Skills-only route uses synced comment-sicko.md fallback; invoke skills directly.</text>
+        <text x="631" y="309" fill="var(--muted)" font-size="10.5">Skills-only route uses synced comment-hater.md fallback; invoke skills directly.</text>
 
         <!-- Connectors -->
         <line x1="250" y1="67" x2="311" y2="67" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a4)" />
@@ -899,14 +899,14 @@ const PHASES = {
     output: "Edits in place and a report (+ Tidy section in <plan>-notes.md with a plan).",
     stop: "After the report.",
     skills: [
-      "no-comments (+ comment-sicko)",
-      "prune-dead-code",
-      "tighten-boundaries-and-types",
-      "code-simplification",
-      "trim-test-bloat (cond.)",
-      "unslop (cond.)",
-      "no-prose (cond.)",
-      "encode-guardrails (cond.)"
+      "unslop-comments (+ comment-hater) [Low]",
+      "unslop-human-docs (cond.) [Low]",
+      "prune-dead-code [Low]",
+      "unslop-agent-docs (cond.) [Med]",
+      "harden-boundaries [Med]",
+      "encode-guardrails (cond.) [Med]",
+      "simplify-code [High]",
+      "simplify-tests (cond.) [High]"
     ],
     next: "/test"
   },
@@ -952,14 +952,14 @@ const SKILLS = [
   { name: "find-unknowns", group: "create", phase: "/spec", run: "Conditional", desc: "Surfaces codebase and domain blindspots as verified file:line facts before planning." },
   { name: "write-plan", group: "create", phase: "/plan", run: "Always", desc: "Writes vertically sliced, dependency-ordered docs/plan-<slug>.md with checkpoints and acceptance checks." },
   { name: "build-from-plan", group: "create", phase: "/build", run: "Always", desc: "Builds from the plan file alone in a fresh context, keeping <plan>-notes.md and logging deviations." },
-  { name: "no-comments", group: "refine", phase: "/tidy", run: "Always", desc: "Spawns dedicated comment-sicko subagent on the diff to kill narration comments and suppressions." },
-  { name: "prune-dead-code", group: "refine", phase: "/tidy", run: "Always", desc: "Deletes unreachable branches, unused exports and imports, stubs, and transitional legacy shims." },
-  { name: "tighten-boundaries-and-types", group: "refine", phase: "/tidy", run: "Always", desc: "Concentrates validation at system boundaries, drops internal guards, and removes type escapes." },
-  { name: "code-simplification", group: "refine", phase: "/tidy", run: "Always", desc: "Flattens nesting, collapses pass-through wrappers, and lowers reader load without changing behavior." },
-  { name: "trim-test-bloat", group: "refine", phase: "/tidy", run: "Conditional", desc: "Audits touched tests with the two-edit check (break behavior vs. change internals)." },
-  { name: "unslop", group: "refine", phase: "/tidy", run: "Conditional", desc: "Cuts AI writing tells from docs, READMEs, markdown, and user-facing copy." },
-  { name: "no-prose", group: "refine", phase: "/tidy", run: "Conditional", desc: "Audits AGENTS.md, rules, and skills, deleting prose restating code and encoding enforceable rules." },
-  { name: "encode-guardrails", group: "refine", phase: "/tidy", run: "Conditional", desc: "Encodes recurring mistakes structurally (types, lint, tests) and proves failure on violation." },
+  { name: "unslop-comments", group: "refine", phase: "/tidy", run: "Always", desc: "Low inference: spawns comment-hater subagent to kill comments/suppressions and hands off MUST KILL and constraint items." },
+  { name: "unslop-human-docs", group: "refine", phase: "/tidy", run: "Conditional", desc: "Low inference: cuts AI writing tells from human-facing docs, READMEs, markdown, and copy." },
+  { name: "prune-dead-code", group: "refine", phase: "/tidy", run: "Always", desc: "Low inference: deletes unused symbols, unreachable branches, superseded shims, dead test fixtures, and orphaned/duplicate tests." },
+  { name: "unslop-agent-docs", group: "refine", phase: "/tidy", run: "Conditional", desc: "Medium inference: trims agent-doc context bloat, deletes claims restating code/checks, and hands off enforceable rules." },
+  { name: "harden-boundaries", group: "refine", phase: "/tidy", run: "Always", desc: "Medium inference: concentrates validation at real boundaries, drops redundant internal guards, and eliminates type escapes." },
+  { name: "encode-guardrails", group: "refine", phase: "/tidy", run: "Conditional", desc: "Medium inference: encodes recurring mistakes and batched handoff constraints structurally and proves failure on violation." },
+  { name: "simplify-code", group: "refine", phase: "/tidy", run: "Always", desc: "High inference: lowers reader load, removes incidental complexity, and executes accepted MUST KILL reshapes without changing behavior." },
+  { name: "simplify-tests", group: "refine", phase: "/tidy", run: "Conditional", desc: "High inference: fresh read-only behavioral audit of live tests using the two-edit check without editing production code." },
   { name: "run-checks", group: "refine", phase: "/test", run: "Always", desc: "Runs lint, build, test suite, and plan acceptance checks directly, recording real output." },
   { name: "review-against-plan", group: "refine", phase: "/review", run: "Always", desc: "Independent read-only review against settled decisions, deviations, and conventions." },
   { name: "shipping-and-launch", group: "release", phase: "/ship", run: "Always", desc: "Pre-launch checklists, feature flags, staged rollout, monitoring, and rollback plan." },

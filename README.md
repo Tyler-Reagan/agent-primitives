@@ -59,7 +59,7 @@ To install skills only in any harness, run `npx skills`:
 ```sh
 npx skills add Tyler-Reagan/agent-primitives                 # all skills
 npx skills add Tyler-Reagan/agent-primitives --list          # browse first
-npx skills add Tyler-Reagan/agent-primitives --skill no-comments  # single skill
+npx skills add Tyler-Reagan/agent-primitives --skill unslop-comments  # single skill
 ```
 
 Use a native plugin route below when you want phase commands. Pick one route per harness so skills do not load twice.
@@ -85,7 +85,7 @@ In OpenCode, `/ideate`, `/spec`, and `/plan` run on the Plan agent. The plugin l
 
 ## Skills
 
-Each skill defines numbered steps, anti-rationalization checks, and evidence-backed verification. The pack also ships the `comment-sicko` subagent in [`agents/comment-sicko.md`](agents/comment-sicko.md).
+Each skill defines numbered steps, anti-rationalization checks, and evidence-backed verification. The pack also ships the `comment-hater` subagent in [`agents/comment-hater.md`](agents/comment-hater.md).
 
 Under each lifecycle phase, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when matching conditions apply or when invoked directly).
 
@@ -123,16 +123,18 @@ Under each lifecycle phase, **Run** shows whether the phase command invokes the 
 
 ### Tidy (`/tidy`)
 
+Skills run in ascending inference order: Low (factual and pattern checks), Medium (repo-grounded triage, boundaries, and enforcement), then High (design and behavioral contract judgment).
+
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |
-| [`no-comments`](skills/no-comments/SKILL.md) | Always | Spawns [`comment-sicko`](agents/comment-sicko.md) on the diff, audits its report, reshapes accepted `MUST KILL` flags, and encodes real constraints | Removing narration comments, workaround notes, or lint and type suppressions |
-| [`prune-dead-code`](skills/prune-dead-code/SKILL.md) | Always | Deletes unreachable branches, unused imports, exports, and helpers, stubs, and legacy internal shims in the same wave | Subtracting dead code or transitional shims after a build |
-| [`tighten-boundaries-and-types`](skills/tighten-boundaries-and-types/SKILL.md) | Always | Moves validation and `try/catch` to real system boundaries, drops redundant internal guards, and removes `any` casts | Cleaning up redundant defensive code or type escapes |
-| [`code-simplification`](skills/code-simplification/SKILL.md) | Always | Flattens nesting, collapses pass-through wrappers, shrinks mutable state, and removes duplication without changing behavior | Lowering complexity and reader load after a build |
-| [`trim-test-bloat`](skills/trim-test-bloat/SKILL.md) | Conditional | Audits touched tests with the two-edit check (break behavior versus change internals) and removes tautologies, over-mocked wiring tests, and dead fixtures | Tests changed in the diff |
-| [`unslop`](skills/unslop/SKILL.md) | Conditional | Cuts AI writing tells from docs, READMEs, markdown, and user-facing copy while preserving meaning and tone | Docs, markdown, or human-facing prose changed in the diff |
-| [`no-prose`](skills/no-prose/SKILL.md) | Conditional | Audits `AGENTS.md`, `CLAUDE.md`, rules, and skills, deletes prose that restates code, and encodes enforceable rules into checks | Agent instructions, rules, or skills changed in the diff |
-| [`encode-guardrails`](skills/encode-guardrails/SKILL.md) | Conditional | Turns recurring mistakes into structural checks (architecture, types, lint, behavioral test, docs last) and proves each check fails on a violation | A recurring mistake or manual rule should be enforced structurally |
+| [`unslop-comments`](skills/unslop-comments/SKILL.md) | Always | Spawns [`comment-hater`](agents/comment-hater.md) on the diff, audits deletions, and hands off `MUST KILL` reshape targets and claimed constraints | Removing narration comments, commented-out code, workaround notes, or lint and type suppressions |
+| [`unslop-human-docs`](skills/unslop-human-docs/SKILL.md) | Conditional | Cuts AI writing tells from human-facing docs, READMEs, markdown, and user-facing copy while preserving meaning and tone | Human-facing docs, markdown, or copy changed in the diff |
+| [`prune-dead-code`](skills/prune-dead-code/SKILL.md) | Always | Deletes unused symbols, unreachable branches, superseded internal shims, dead test fixtures, and orphaned, skipped, or exact-duplicate tests across production and test files | Subtracting factual dead code or transitional shims after a build |
+| [`unslop-agent-docs`](skills/unslop-agent-docs/SKILL.md) | Conditional | Audits `AGENTS.md`, `CLAUDE.md`, rules, and skills for context bloat, deletes claims restating code or checks, and hands off mechanically enforceable rules | Agent instructions, rules, or skills changed in the diff |
+| [`harden-boundaries`](skills/harden-boundaries/SKILL.md) | Always | Moves validation and `try/catch` to real system boundaries, drops redundant internal guards, and removes `any` casts and blind assertions | Cleaning up redundant defensive code or type escapes |
+| [`encode-guardrails`](skills/encode-guardrails/SKILL.md) | Conditional | Turns recurring mistakes and batched handoff constraints into structural checks (architecture, types, lint, behavioral test, docs last) and proves each check fails on a violation | A recurring mistake, workaround, or handed-off rule should be enforced structurally |
+| [`simplify-code`](skills/simplify-code/SKILL.md) | Always | Flattens nesting, collapses live pass-through wrappers, shrinks mutable state, removes duplication, and executes accepted `MUST KILL` reshapes without changing behavior | Lowering complexity and reader load after a build |
+| [`simplify-tests`](skills/simplify-tests/SKILL.md) | Conditional | Runs a fresh read-only behavioral audit of live tests using the two-edit check, collapsing equivalence classes and removing mock-wiring tautologies without editing production code | Live tests changed in the diff (runs last after production code settles) |
 
 ### Test (`/test`)
 
@@ -174,7 +176,7 @@ Under each lifecycle phase, **Run** shows whether the phase command invokes the 
 | Path | Purpose |
 | --- | --- |
 | `skills/` | Portable `SKILL.md` workflows shared across every harness |
-| `agents/` | Dedicated subagent definitions (such as `comment-sicko.md`) with synced fallback copies under `skills/` |
+| `agents/` | Dedicated subagent definitions (such as `comment-hater.md`) with synced fallback copies under `skills/` |
 | `references/` | Single source of truth for shared checklists synced into `skills/*/references/shared/` |
 | `commands-source/` | Single source of truth (`<phase>.toml`) for phase commands |
 | `package.json`, `opencode-plugin/`, `.opencode/` | OpenCode plugin manifest, plugin entry, generated phase commands, `/check-install` wrapper, and project discovery links |

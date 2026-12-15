@@ -1,20 +1,20 @@
 ---
-name: tighten-boundaries-and-types
+name: harden-boundaries
 description: Removes redundant internal defensive guards and try/catch blocks while concentrating validation at real system boundaries, and eliminates type escapes such as any casts and blind assertions introduced in a change. Use when auditing defensive checks, error handling, or sloppy types in a diff, branch, or path, or in the Tidy phase (/tidy).
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack/principle-boundary-discipline & principle-type-system-discipline)
 ---
 
-# Tighten Boundaries and Types
+# Harden Boundaries
 
 ## Overview
 
-AI-built code commonly over-guards trusted internal codepaths (redundant null checks, defensive `try/catch` blocks, repeated validation) while cutting corners on types (`any`, blind casts, unvalidated external shapes). Apply two tests to the diff: validate once at system boundaries, and let the type system enforce invariants inside.
+AI-built code commonly over-guards trusted internal codepaths (redundant null checks, defensive `try/catch` blocks, repeated validation) while cutting corners on types (`any`, blind casts, unvalidated external shapes). Apply two tests to the diff: parse once at real system boundaries, and let the type system enforce invariants inside.
 
 ## When to Use
 
-- In the Tidy phase (`/tidy`) on any changed production code before testing and review.
+- In the Tidy phase (`/tidy`) on any changed production code before `simplify-code` (removing redundant internal guards flattens control flow first).
 - When a diff introduces defensive `try/catch` blocks, null/undefined checks on already-typed internal values, or repeated validation across callers and callees.
 - When a diff introduces `any`, `as unknown as`, non-null assertions (`!`), or loose string/primitive plumbing to get past the compiler.
 - Not for stripping legitimate error handling or input validation at actual external boundaries.
@@ -35,7 +35,7 @@ Default to the current diff against the default branch, plus uncommitted changes
    - Where two parameters share a primitive type (`string`, `number`) with distinct meanings and risk mix-ups in new code, use distinct domain types or named parameter shapes where consistent with the codebase.
    - Derive types from authoritative schemas (`.proto`, OpenAPI, DB schema, Zod/JSON Schema) instead of duplicating them by hand.
 3. **Keep business logic pure where practical.** If a changed function mixes framework/transport glue with core logic, check whether the core logic can stay a pure function called by a thin boundary shell without widening scope.
-4. **Verify types and build.** Run the project's typechecker / compiler / linter to confirm zero new type errors or swallowed failures.
+4. **Verify types when standalone.** When run standalone, run the project's typechecker / compiler (when available) to confirm zero new type errors or swallowed failures. Inside `/tidy`, skip redundant full-suite runs here and let `/test` verify the full suite once all tidy passes settle.
 5. **Report concisely.** Summarize which redundant internal guards were removed, which boundary validations were kept or tightened, and which type escapes were eliminated.
 
 ## Common Rationalizations
@@ -58,4 +58,4 @@ Default to the current diff against the default branch, plus uncommitted changes
 
 - [ ] Every surviving guard or `try/catch` in the diff sits at a real system boundary or matches an explicit error-recovery requirement.
 - [ ] Zero newly introduced `any` casts or blind type assertions remain in the diff (or any unavoidable boundary cast is narrowly isolated and explained).
-- [ ] Typecheck/build passes with no new warnings or errors (or not-run reason is stated).
+- [ ] When run standalone, typecheck passes with no new warnings or errors (or not-run reason is stated); inside `/tidy`, full-suite verification defers to `/test`.
