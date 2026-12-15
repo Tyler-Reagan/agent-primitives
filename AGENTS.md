@@ -29,9 +29,9 @@ opt-out, intent wording, wrappers and phase commands are defined there and not r
   the `docs/` phase artifacts (`docs/seeds/*`, `docs/spec-*.md`, `docs/plan-*.md`) and pages in
   `<workspace>/agent-pages/`, so `/ideate`, `/spec`, and `/plan` can write their artifacts and show
   their pages. It injects no other rule.
-- Dedicated subagent definitions live in `agents/<name>.md`; `skills/no-comments/references/comment-sicko.md`
-  stays byte-for-byte in sync with `agents/comment-sicko.md` so skills-only installs (`npx skills`,
-  Antigravity) still work.
+- Dedicated subagent definitions live in `agents/<name>.md`; every `agents/<name>.md` stays
+  byte-for-byte in sync with its owning skill's fallback copy (`skills/unslop-comments/references/comment-hater.md`
+  for `agents/comment-hater.md`) so skills-only installs (`npx skills`, Antigravity) still work.
 - Skill text states goals in plain language ("ask the user", "build in a fresh context", "show the
   page"), never names harness-specific tools, and has no `references/harness/`.
 - A builder working from a plan commits only as the plan says and never pushes.
@@ -44,7 +44,7 @@ skills/<name>/                     portable skills (flat; name = folder)
   check-install/                   read-only scan for duplicate/broken installs and gitignore
     scripts/status.py              the check itself: JSON output, writes nothing
   magus/                           Meta: skill router and baseline operating behaviors
-agents/<name>.md                   dedicated subagent definitions (e.g. comment-sicko.md)
+agents/<name>.md                   dedicated subagent definitions (e.g. comment-hater.md)
 commands-source/<phase>.toml       the phase commands' source
 .claude/commands/                  generated phase-command wrappers (Claude Code, through the plugin)
 .opencode/commands/                generated phase-command wrappers, plus thin /name skill wrappers

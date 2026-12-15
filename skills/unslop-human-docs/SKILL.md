@@ -1,26 +1,26 @@
 ---
-name: unslop
-description: Cuts AI writing tells from docs, markdown, copy, and other prose in a change, rewriting text cleanly while preserving meaning and intended tone. Use when editing or cleaning up human-facing prose, READMEs, docs, PR text, or markdown in a diff, branch, or path, or in the Tidy phase (/tidy).
+name: unslop-human-docs
+description: Cuts AI writing tells from human-facing docs, markdown, copy, and prose in a change, rewriting text cleanly while preserving meaning and intended tone. Use when editing or cleaning up human-facing prose, READMEs, docs, PR text, or markdown in a diff, branch, or path, or in the Tidy phase (/tidy).
 license: MIT
 metadata:
-  author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack/unslop)
+  author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack)
 ---
 
-# Unslop
+# Unslop Human Docs
 
 ## Overview
 
-AI-generated prose carries unmistakable tells: inflated vocabulary, filler clauses, forced triads, em-dash piles, decorative emojis, and vague conclusions. Scan changed prose against concrete rules and rewrite it into clear, direct writing while preserving meaning and intended tone.
+AI-generated prose carries unmistakable tells: inflated vocabulary, filler clauses, forced triads, em-dash piles, decorative emojis, and vague conclusions. Scan changed human-facing prose against concrete rules and rewrite it into clear, direct writing while preserving meaning and intended tone.
 
 ## When to Use
 
-- In the Tidy phase (`/tidy`) whenever the diff touches READMEs, docs, markdown files, UI copy, commit/PR descriptions, or surviving doc comments.
-- Any time you want to strip AI writing patterns from a document or draft.
-- Not for rewriting code logic (use `code-simplification`, `prune-dead-code`, and `tighten-boundaries-and-types`), and not for agent-facing instruction pruning that converts rules into checks (use `no-prose`).
+- In the Tidy phase (`/tidy`) whenever the diff touches READMEs, human-facing docs, markdown files, UI copy, commit/PR descriptions, or surviving doc comments.
+- Any time you want to strip AI writing patterns from a human-facing document or draft.
+- Not for rewriting code logic (use `prune-dead-code`, `harden-boundaries`, and `simplify-code`), and not for context-budget pruning of agent-facing instructions (use `unslop-agent-docs`).
 
 ## Scope
 
-Default to prose and documentation files added or modified in the current diff against the default branch, plus uncommitted changes, or the exact files/text the user named.
+Default to human-facing prose and documentation files added or modified in the current diff against the default branch, plus uncommitted changes, or the exact files/text the user named.
 
 ## Rules
 
@@ -57,7 +57,7 @@ Scan for every pattern below and rewrite. Rule numbers are stable IDs; a removed
 
 ## Process
 
-1. **Locate changed prose.** Identify every doc, README, markdown file, user-facing copy string, or text block in scope.
+1. **Locate changed prose.** Identify every human-facing doc, README, markdown file, user-facing copy string, or text block in scope.
 2. **Scan line by line against the rules.** Flag every violation without altering technical meaning, code snippets, or established project terminology.
 3. **Rewrite in place.** Replace flagged phrasing with crisp, concrete sentences that match the document's intended register.
 4. **Re-read the result.** Verify no meaning was lost, no links or code blocks were broken, and the prose reads naturally rather than robotic.
@@ -79,6 +79,6 @@ Scan for every pattern below and rewrite. Rule numbers are stable IDs; a removed
 
 ## Verification
 
-- [ ] Every prose file in scope was scanned against the rules above.
+- [ ] Every human-facing prose file in scope was scanned against the rules above.
 - [ ] Meaning, links, code blocks, and established technical terms are intact.
 - [ ] Report lists touched files and the tells removed.

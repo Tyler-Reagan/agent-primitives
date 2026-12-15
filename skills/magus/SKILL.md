@@ -16,7 +16,7 @@ behaviors. Load it when no phase command was invoked; it does not replace a phas
 ## When to Use
 
 - Starting a non-trivial task without an explicit phase command, or deciding which workflow phase or skill applies.
-- Not when the user already ran a phase command (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), named a standalone skill (`no-comments`, `unslop`, `quiz`), or asked a pure question or trivial one-liner.
+- Not when the user already ran a phase command (`/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`), named a standalone skill (`unslop-comments`, `unslop-human-docs`, `quiz`), or asked a pure question or trivial one-liner.
 - Not as a substitute for a phase or its skills: route to the phase or skill that fits.
 
 ## Core Operating Behaviors
@@ -58,7 +58,7 @@ Each phase command owns its skills and run conditions. This index only names the
 - `/spec`: `write-spec` (uses `find-unknowns`)
 - `/plan`: `write-plan`
 - `/build`: `build-from-plan`
-- `/tidy`: `no-comments`, `prune-dead-code`, `tighten-boundaries-and-types`, `code-simplification`, `trim-test-bloat`, `unslop`, `no-prose`, `encode-guardrails`
+- `/tidy`: `unslop-comments`, `unslop-human-docs`, `prune-dead-code`, `unslop-agent-docs`, `harden-boundaries`, `encode-guardrails`, `simplify-code`, `simplify-tests`
 - `/test`: `run-checks`
 - `/review`: `review-against-plan`
 - `/ship`: `shipping-and-launch`

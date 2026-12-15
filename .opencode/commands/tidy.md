@@ -1,23 +1,27 @@
 ---
 # Generated from commands-source/tidy.toml by scripts/sync-commands.sh; edit that file, not this one.
-description: "Tidy: clean up comments, dead code, boundaries, types, complexity, tests, and prose before testing"
+description: "Tidy: clean up comments, prose, dead code, boundaries, guardrails, complexity, and tests before testing"
 ---
 
 Input: the target given, else the branch since its merge-base plus uncommitted changes.
 Output: edits in place, and a report. With a plan, add the report under "Tidy" in `<plan>-notes.md`.
-Stop: after the report.
+Stop: after the report. Skip redundant per-skill full builds/tests; `/test` runs the full suite once.
 
-Always run on code changes:
-1. `no-comments`: spawn Comment Sicko on the diff, fix accepted reshape flags, and encode or drop claimed constraints.
-2. `prune-dead-code`: remove dead code, unused exports/imports, and legacy compatibility shims.
-3. `tighten-boundaries-and-types`: drop redundant internal guards and eliminate type escapes (`any`, blind casts).
-4. `code-simplification`: flatten nesting, collapse pass-through wrappers, and lower reader load without changing behavior.
+Run applicable skills in ascending inference order (parallelize disjoint prose surfaces where safe, and batch handoffs so no specialist runs twice):
 
-Run conditionally when matching files or patterns are in the diff:
-- `trim-test-bloat`: when tests were added or modified.
-- `unslop`: when docs, markdown, or user-facing prose changed.
-- `no-prose`: when agent instructions, rules, or skills changed.
-- `encode-guardrails`: when a recurring mistake or workaround should become a type, lint, or test.
+Low inference (factual & pattern):
+- `unslop-comments` (code changes): spawn `comment-hater`, audit deletions, and return `MUST KILL` and constraint handoffs.
+- `unslop-human-docs` (human docs/READMEs/copy changed): strip AI writing tells without altering meaning.
+- `prune-dead-code` (code/tests changed): delete unused symbols, unreachable branches, superseded shims, dead fixtures, orphaned/skipped/duplicate tests.
+
+Medium inference (repo-grounded triage, boundaries & enforcement):
+- `unslop-agent-docs` (agent instructions/rules/skills changed): trim context bloat and return enforceable-rule handoffs.
+- `harden-boundaries` (prod code changed): move validation to real boundaries, drop redundant internal guards, eliminate type escapes.
+- `encode-guardrails` (recurring mistakes or batched handoffs from `unslop-comments` / `unslop-agent-docs`): encode structural checks once and prove each fails on a violation.
+
+High inference (design & behavioral contract):
+- `simplify-code` (prod code changed or batched `MUST KILL` handoffs): lower reader load and execute accepted reshapes once without changing behavior.
+- `simplify-tests` (live tests changed, last after prod settles): fresh read-only behavioral audit of live tests; never edit prod code.
 
 Report a concise summary of what changed. Next: `/test` (if `/test` or `/review` later alters code, restart Refine at `/tidy`).
 
