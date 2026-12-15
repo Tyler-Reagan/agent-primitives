@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>agent-primitives v0.4.0 — Framework Architecture</title>
+<title>agent-primitives v0.5.0 — Framework Architecture</title>
 <style>
   :root {
     --bg: #0b0e14;
@@ -424,11 +424,11 @@
     <div class="title-block">
       <h1>
         agent-primitives
-        <span class="badge create">v0.4.0</span>
+        <span class="badge create">v0.5.0</span>
         <span class="badge ok">OpenCode · Claude Code · Antigravity · Cursor</span>
       </h1>
       <p class="subtitle">
-        Visual architecture of the development-workflow framework. Eight phase commands, 25 portable skills,
+        Visual architecture of the development-workflow framework. Eight phase commands, 28 portable skills,
         and one dedicated subagent built from one source of truth.
       </p>
     </div>
@@ -443,8 +443,8 @@
       <div class="lbl">Create (4) · Refine (3) · Release (1)</div>
     </div>
     <div class="stat">
-      <div class="num" style="color:var(--meta)">25 Skills + 1 Agent</div>
-      <div class="lbl">19 lifecycle · 6 non-lifecycle · <code>comment-hater</code></div>
+      <div class="num" style="color:var(--meta)">28 Skills + 1 Agent</div>
+      <div class="lbl">22 lifecycle · 6 non-lifecycle · <code>comment-hater</code></div>
     </div>
     <div class="stat">
       <div class="num" style="color:var(--release)">4 Harnesses</div>
@@ -537,7 +537,7 @@
         <g class="phase-node" data-phase="build">
           <rect class="node-bg" x="424" y="54" width="110" height="82" rx="9" fill="var(--surface)" stroke="var(--create)" stroke-width="1.8" />
           <text x="479" y="76" text-anchor="middle" fill="var(--create)" font-size="12.5" font-weight="700" font-family="var(--mono)">/build</text>
-          <text x="479" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">build-from-plan</text>
+          <text x="479" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">1 always + 3 cond</text>
           <text x="479" y="109" text-anchor="middle" fill="var(--muted)" font-size="9.5">fresh builder</text>
           <text x="479" y="127" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">commits + notes</text>
         </g>
@@ -717,8 +717,8 @@
     </div>
 
     <div class="filters" id="skillFilters">
-      <button class="filter-btn active" data-filter="all" type="button">All Skills (25)</button>
-      <button class="filter-btn" data-filter="create" type="button">Create (6)</button>
+      <button class="filter-btn active" data-filter="all" type="button">All Skills (28)</button>
+      <button class="filter-btn" data-filter="create" type="button">Create (9)</button>
       <button class="filter-btn" data-filter="refine" type="button">Refine (10)</button>
       <button class="filter-btn" data-filter="release" type="button">Release (3)</button>
       <button class="filter-btn" data-filter="nonlifecycle" type="button">Meta, Understand, Out of Band (6)</button>
@@ -750,7 +750,7 @@
 
         <rect x="20" y="114" width="230" height="58" rx="9" fill="var(--surface)" stroke="var(--meta)" stroke-width="1.6" />
         <text x="34" y="137" fill="var(--meta)" font-size="11.5" font-weight="700" font-family="var(--mono)">skills/&lt;name&gt;/SKILL.md</text>
-        <text x="34" y="156" fill="var(--muted)" font-size="10.5">25 flat portable skills</text>
+        <text x="34" y="156" fill="var(--muted)" font-size="10.5">28 flat portable skills</text>
 
         <rect x="20" y="188" width="230" height="58" rx="9" fill="var(--surface)" stroke="var(--refine)" stroke-width="1.6" />
         <text x="34" y="211" fill="var(--refine)" font-size="11.5" font-weight="700" font-family="var(--mono)">agents/comment-hater.md</text>
@@ -779,7 +779,7 @@
         <text x="427" y="309" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="700" font-family="var(--mono)">scripts/validate.sh (bash 3.2)</text>
 
         <!-- Target Harnesses -->
-        <text x="615" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">HARNESS ADAPTERS (all manifests v0.4.0)</text>
+        <text x="615" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">HARNESS ADAPTERS (all manifests v0.5.0)</text>
         <rect x="615" y="36" width="485" height="72" rx="9" fill="var(--release-bg)" stroke="var(--release)" stroke-width="1.8" />
         <text x="631" y="58" fill="var(--release)" font-size="12" font-weight="700" font-family="var(--mono)">OpenCode (Recommended) · package.json → opencode-plugin/index.ts</text>
         <text x="631" y="77" fill="var(--text)" font-size="10.5">Registers skills/, agents/, .opencode/commands/ at load; copies nothing.</text>
@@ -887,7 +887,12 @@ const PHASES = {
     input: "docs/plan-<slug>.md, or the path given.",
     output: "Commits as the plan says, and <plan>-notes.md next to the plan.",
     stop: "After the fresh builder reports and each DECISION-CHANGING deviation is put to the user.",
-    skills: ["build-from-plan (Always)"],
+    skills: [
+      "build-from-plan (Always)",
+      "test-driven-development (cond.)",
+      "source-driven-development (cond.)",
+      "debugging-and-error-recovery (cond.)"
+    ],
     next: "/tidy"
   },
   tidy: {
@@ -951,7 +956,10 @@ const SKILLS = [
   { name: "write-spec", group: "create", phase: "/spec", run: "Always", desc: "Runs Phase 0 (scope, find-unknowns, seeds lookup) and writes approved docs/spec-<slug>.md." },
   { name: "find-unknowns", group: "create", phase: "/spec", run: "Conditional", desc: "Surfaces codebase and domain blindspots as verified file:line facts before planning." },
   { name: "write-plan", group: "create", phase: "/plan", run: "Always", desc: "Writes vertically sliced, dependency-ordered docs/plan-<slug>.md with checkpoints and acceptance checks." },
-  { name: "build-from-plan", group: "create", phase: "/build", run: "Always", desc: "Builds from the plan file alone in a fresh context, keeping <plan>-notes.md and logging deviations." },
+  { name: "build-from-plan", group: "create", phase: "/build", run: "Always", desc: "Builds slice by slice from the plan file alone in a fresh context, forwarding conditional Build skills, keeping <plan>-notes.md, and logging deviations." },
+  { name: "test-driven-development", group: "create", phase: "/build", run: "Conditional", desc: "Drives implementation with failing behavioral tests before production code (Red -> Green -> Refactor, test pyramid, DAMP over DRY)." },
+  { name: "source-driven-development", group: "create", phase: "/build", run: "Conditional", desc: "Verifies external framework, library, SDK, and tool APIs against version-matched official docs and cites sources." },
+  { name: "debugging-and-error-recovery", group: "create", phase: "/build", run: "Conditional", desc: "Stop-the-line root-cause debugging loop (Reproduce -> Localize -> Reduce -> Fix -> Guard) ending in a regression test." },
   { name: "unslop-comments", group: "refine", phase: "/tidy", run: "Always", desc: "Low inference: spawns comment-hater subagent to kill comments/suppressions and hands off MUST KILL and constraint items." },
   { name: "unslop-human-docs", group: "refine", phase: "/tidy", run: "Conditional", desc: "Low inference: cuts AI writing tells from human-facing docs, READMEs, markdown, and copy." },
   { name: "prune-dead-code", group: "refine", phase: "/tidy", run: "Always", desc: "Low inference: deletes unused symbols, unreachable branches, superseded shims, dead test fixtures, and orphaned/duplicate tests." },

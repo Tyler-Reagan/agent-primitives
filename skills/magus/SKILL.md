@@ -57,7 +57,7 @@ Each phase command owns its skills and run conditions. This index only names the
 - `/ideate`: `collect-seed`, `plant-seed`
 - `/spec`: `write-spec` (uses `find-unknowns`)
 - `/plan`: `write-plan`
-- `/build`: `build-from-plan`
+- `/build`: `build-from-plan`, `test-driven-development`, `source-driven-development`, `debugging-and-error-recovery`
 - `/tidy`: `unslop-comments`, `unslop-human-docs`, `prune-dead-code`, `unslop-agent-docs`, `harden-boundaries`, `encode-guardrails`, `simplify-code`, `simplify-tests`
 - `/test`: `run-checks`
 - `/review`: `review-against-plan`

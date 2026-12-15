@@ -14,6 +14,7 @@ Source: [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (M
 - **Multi-harness distribution:** Single shared `skills/` core paired with native plugin manifests (`.claude-plugin/`, `.antigravity-plugin/`, `.cursor-plugin/`, `plugin.json`) and universal `npx skills add` support.
 - **User-facing `docs/` layout:** `docs/getting-started.md` plus dedicated `<harness>-setup.md` guides for each supported harness.
 - **Operating behaviours:** `magus` (Meta) takes `using-agent-skills`' core operating behaviours as its rules: surface assumptions, manage confusion, push back, enforce simplicity, scope discipline, verify with evidence.
+- **Build-phase implementation skills:** `/build` adopts `test-driven-development`, `source-driven-development`, and `debugging-and-error-recovery` as conditional skills alongside `build-from-plan` (Always), and absorbs `incremental-implementation`'s slice-by-slice execution discipline directly into `build-from-plan`.
 
 ## Where `agent-primitives` diverges
 
