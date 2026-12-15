@@ -115,6 +115,15 @@ done <<EOF
 $(grep -rnE "$TOOL_PATTERN" "$SKILLS_DIR" 2>/dev/null)
 EOF
 
+if [ -d "$REPO_DIR/agents" ]; then
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    fail "harness tool name in agent text: ${hit#"$REPO_DIR"/}"
+  done <<EOF
+$(grep -rnE "$TOOL_PATTERN" "$REPO_DIR/agents" 2>/dev/null)
+EOF
+fi
+
 # Skills and phase commands describe goals in plain English, not capability labels or per-harness references.
 for d in "$SKILLS_DIR"/*/references/harness; do
   [ -d "$d" ] && fail "${d#"$SKILLS_DIR"/}: skills have no references/harness"
@@ -250,20 +259,25 @@ if os.path.isdir(agents_dir):
         m = re.match(r"---\n(.*?)\n---", text, re.S)
         if not m:
             print(f"agents/{fname}: missing front matter (--- ... ---)")
-            continue
-        nm = re.search(r"^name:\s*(.+)$", m.group(1), re.M)
-        dm = re.search(r"^description:\s*(.+)$", m.group(1), re.M)
-        if not nm or nm.group(1).strip().strip('"').strip("'") != fname[:-3]:
-            print(f"agents/{fname}: name must match filename '{fname[:-3]}'")
-        if not dm or not dm.group(1).strip():
-            print(f"agents/{fname}: missing description")
-    sicko_src = os.path.join(agents_dir, "comment-sicko.md")
-    sicko_ref = os.path.join(skills_dir, "no-comments", "references", "comment-sicko.md")
-    if os.path.isfile(sicko_src):
-        if not os.path.isfile(sicko_ref):
-            print("skills/no-comments/references/comment-sicko.md is missing (copy from agents/comment-sicko.md)")
-        elif open(sicko_src, encoding="utf-8").read() != open(sicko_ref, encoding="utf-8").read():
-            print("skills/no-comments/references/comment-sicko.md is out of date with agents/comment-sicko.md")
+        else:
+            nm = re.search(r"^name:\s*(.+)$", m.group(1), re.M)
+            dm = re.search(r"^description:\s*(.+)$", m.group(1), re.M)
+            if not nm or nm.group(1).strip().strip('"').strip("'") != fname[:-3]:
+                print(f"agents/{fname}: name must match filename '{fname[:-3]}'")
+            if not dm or not dm.group(1).strip():
+                print(f"agents/{fname}: missing description")
+        matches = []
+        for sname in sorted(os.listdir(skills_dir)):
+            ref_path = os.path.join(skills_dir, sname, "references", fname)
+            if os.path.isfile(ref_path):
+                matches.append((sname, ref_path))
+        if not matches:
+            print(f"agents/{fname}: no fallback copy found under skills/*/references/{fname}")
+        else:
+            src_bytes = open(fpath, "rb").read()
+            for sname, ref_path in matches:
+                if open(ref_path, "rb").read() != src_bytes:
+                    print(f"skills/{sname}/references/{fname} is out of date with agents/{fname}")
 
 # Keep check-install's OUR_SKILLS in sync with skills/.
 skills = sorted(e for e in os.listdir(skills_dir) if os.path.isfile(os.path.join(skills_dir, e, "SKILL.md")))
