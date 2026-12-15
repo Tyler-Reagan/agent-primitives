@@ -7,7 +7,8 @@ Use when the plan is built by more than one builder.
    than they asked for.
 2. **The plan is every builder's only context.** Builders can't ask questions, so every open
    decision needs a default in the plan. Lead with user-facing and data-model decisions and show
-   new types as code.
+   new types as code. Pass each builder only the plan path, its notes path, applicable conditional
+   Build skill names, its worktree path, and the build rules.
 3. **Split by file ownership.** Give each builder an explicit Owns / Must-not-touch list so the
    branches merge cleanly. Put a shared trigger (a nav button, say) in one builder's files rather
    than in a file both need to touch.

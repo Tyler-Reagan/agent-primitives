@@ -21,7 +21,7 @@ Because `npx skills` installs skills without phase-command wrappers, invoke the 
 - **Ideate:** `collect-seed`, `plant-seed`
 - **Spec:** `write-spec`, `find-unknowns`
 - **Plan:** `write-plan`
-- **Build:** `build-from-plan`
+- **Build:** `build-from-plan`, `test-driven-development`, `source-driven-development`, `debugging-and-error-recovery`
 - **Tidy:** `unslop-comments`, `unslop-human-docs`, `prune-dead-code`, `unslop-agent-docs`, `harden-boundaries`, `encode-guardrails`, `simplify-code`, `simplify-tests`
 - **Test:** `run-checks`
 - **Review:** `review-against-plan`

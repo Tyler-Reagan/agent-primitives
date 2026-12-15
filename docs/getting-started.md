@@ -19,7 +19,7 @@ Each phase command invokes the skills for that phase:
 1. **`/ideate [idea or ask]`** (optional, before `/spec`): Capture a raw seed (`docs/seeds/[idea-name].md`) with `collect-seed`, then optionally plant it through divergent/convergent exploration (`docs/seeds/[idea-name].planted.md`) with `plant-seed` in plan mode.
 2. **`/spec <task>`**: Run Phase 0 (scope check, `find-unknowns`, optional `docs/seeds/` lookup) and write an approved spec in `docs/spec-<slug>.md` in plan mode (`write-spec`).
 3. **`/plan [spec or plan path]`**: Write a vertically sliced implementation plan in `docs/plan-<slug>.md` with checkpoints and acceptance checks for a fresh builder (`write-plan`).
-4. **`/build [plan path]`**: Hand the plan to a fresh builder that implements it and records deviations in `<plan>-notes.md` (`build-from-plan`).
+4. **`/build [plan path]`**: Hand the plan to a fresh builder that executes slice by slice and records deviations in `<plan>-notes.md` (`build-from-plan`; plus conditional `test-driven-development`, `source-driven-development`, and `debugging-and-error-recovery`).
 5. **`/tidy [target]`**: Run 8 inference-tiered cleanup skills in ascending order: Low (`unslop-comments` via `comment-hater`, `unslop-human-docs`, `prune-dead-code`), Medium (`unslop-agent-docs`, `harden-boundaries`, `encode-guardrails`), and High (`simplify-code`, `simplify-tests`).
 6. **`/test [plan path]`**: Run the plan's acceptance checks and the project's test suite (`run-checks`). If fixing a failure alters code, restart Refine at `/tidy`.
 7. **`/review [target]`**: Run an independent read-only review of correctness, plan adherence, deviations, and conventions (`review-against-plan`). If review leads to code edits, restart Refine at `/tidy`.

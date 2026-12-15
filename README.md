@@ -119,7 +119,10 @@ Under each lifecycle phase, **Run** shows whether the phase command invokes the 
 
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |
-| [`build-from-plan`](skills/build-from-plan/SKILL.md) | Always | Hands the plan file alone to a fresh builder that implements it, updates `<plan>-notes.md`, and logs every deviation | A plan with steps and acceptance checks is ready to build |
+| [`build-from-plan`](skills/build-from-plan/SKILL.md) | Always | Hands the plan file alone to a fresh builder that executes slice by slice, applies conditional Build skills, updates `<plan>-notes.md`, and logs every deviation | A plan with tasks and acceptance checks is ready to build |
+| [`test-driven-development`](skills/test-driven-development/SKILL.md) | Conditional | Drives implementation through failing behavioral tests written before production code (Red -> Green -> Refactor, test pyramid, DAMP over DRY) | Implementing new logic, changing observable behavior, or fixing bugs that need regression tests |
+| [`source-driven-development`](skills/source-driven-development/SKILL.md) | Conditional | Verifies external framework, library, SDK, and tool APIs against official docs matched to the project's installed versions and cites sources | Integrating external APIs, configuring unfamiliar libraries, or upgrading dependencies |
+| [`debugging-and-error-recovery`](skills/debugging-and-error-recovery/SKILL.md) | Conditional | Enforces a stop-the-line root-cause loop (Reproduce -> Localize -> Reduce -> Fix -> Guard) ending in a regression test for the fixed bug | A build breaks, tests fail unexpectedly, or a runtime defect needs fixing |
 
 ### Tidy (`/tidy`)
 
