@@ -123,7 +123,7 @@ Under each lifecycle phase, **Run** shows whether the phase command invokes the 
 
 ### Tidy (`/tidy`)
 
-Ordered by ascending inference tier (Low: factual/pattern → Medium: repo-grounded triage, boundaries, and enforcement → High: design and behavioral contract):
+Skills run in ascending inference order: Low (factual and pattern checks), Medium (repo-grounded triage, boundaries, and enforcement), then High (design and behavioral contract judgment).
 
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |
