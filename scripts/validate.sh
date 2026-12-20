@@ -13,10 +13,6 @@ fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
 PHASE_COMMANDS="ideate spec plan build tidy test review ship"
 TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md package.json plugin.json .gitignore .gitattributes "
-# Harness tool names and old paths that skill text must not name (see CONTRIBUTING.md).
-TOOL_PATTERN='tools\.opencode|AskUserQuestion|AskQuestion|ask_question|invoke_subagent|browser\.tabs|subagent_type|~/\.opencode/plan|~/\.claude/plans|opencode-page[s]'
-OLD_PATH_PATTERN='src/github\.com|opencode-page[s]'
-
 # Prints the front matter as tab-separated records: key<TAB>value, plus "meta<TAB>line" for
 # lines nested under metadata and "fm<TAB>end" when the closing --- is found.
 front_matter() {
@@ -76,8 +72,6 @@ for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
 
   if [ -n "$has_dmi" ]; then
     [ "$dmi" = true ] || fail "$where: disable-model-invocation must be true when present (is '$dmi')"
-    printf '%s\n' "$fm" | grep -Eq $'^meta\topencode/autoinvoke:[ \t]*false[ \t]*$' ||
-      fail "$where: disable-model-invocation without metadata opencode/autoinvoke: false"
     case $desc in *"Only when the user explicitly asks"*) ;; *) fail "$where: disable-model-invocation without \"Only when the user explicitly asks.\" in the description" ;; esac
   fi
 done
@@ -104,164 +98,62 @@ else
   printf 'note: ruby not found, so front matter was not parsed as strict YAML\n' >&2
 fi
 
-# Tool names in skill text, outside the places CONTRIBUTING allows them.
-while IFS= read -r hit; do
-  [ -n "$hit" ] || continue
-  case $hit in
-    */check-install/references/*|*/check-install/scripts/*) continue ;;
-  esac
-  fail "harness tool name in skill text: ${hit#"$SKILLS_DIR"/}"
-done <<EOF
-$(grep -rnE "$TOOL_PATTERN" "$SKILLS_DIR" 2>/dev/null)
-EOF
-
-if [ -d "$REPO_DIR/agents" ]; then
-  while IFS= read -r hit; do
-    [ -n "$hit" ] || continue
-    fail "harness tool name in agent text: ${hit#"$REPO_DIR"/}"
-  done <<EOF
-$(grep -rnE "$TOOL_PATTERN" "$REPO_DIR/agents" 2>/dev/null)
-EOF
-fi
-
-# Skills and phase commands describe goals in plain English, not capability labels or per-harness references.
 for d in "$SKILLS_DIR"/*/references/harness; do
   [ -d "$d" ] && fail "${d#"$SKILLS_DIR"/}: skills have no references/harness"
 done
-
-# OpenCode makes a skill /name only through a wrapper; each one points at a real skill.
-for f in .opencode/commands/*.md; do
-  [ -f "$f" ] || continue
-  n=${f##*/}; n=${n%.md}
-  front_matter "$f" | grep -q $'^description\t.' || fail "$f: missing description"
-  case " $PHASE_COMMANDS " in *" $n "*) continue ;; esac
-  [ -f "$REPO_DIR/skills/$n/SKILL.md" ] || fail "$f: neither a phase command ($PHASE_COMMANDS) nor a wrapper of a skill in skills/"
-done
-# Claude Code runs a skill over a same-name .claude/commands file, so such a wrapper never runs.
-for f in .claude/commands/*.md; do
-  [ -f "$f" ] || continue
-  n=${f##*/}; n=${n%.md}
-  [ -d "$REPO_DIR/skills/$n" ] && fail "$f: shadowed by skills/$n in Claude Code; remove it"
-  fm=$(front_matter "$f")
-  printf '%s\n' "$fm" | grep -q $'^description\t.' || fail "$f: missing description"
-  printf '%s\n' "$fm" | grep -Eq $'^disable-model-invocation\ttrue[ \t]*$' ||
-    fail "$f: missing disable-model-invocation: true (commands carry the opt-out)"
-done
-
-# Phase commands: one source in commands-source/, and wrappers generated from it in each harness.
-for f in commands-source/*; do
-  [ -e "$f" ] || continue
-  n=${f##*/}; n=${n%.toml}
-  case " $PHASE_COMMANDS " in *" $n "*) [ "$f" = "commands-source/$n.toml" ] && continue ;; esac
-  fail "$f: commands-source/ holds only the phase command sources ($PHASE_COMMANDS, as <phase>.toml)"
-done
-sync_out=$(bash scripts/sync-commands.sh --check 2>&1) || fail "phase commands:"$'\n'"$sync_out"
 sync_refs_out=$(bash scripts/sync-references.sh --check 2>&1) || fail "shared references:"$'\n'"$sync_refs_out"
-for n in $PHASE_COMMANDS; do
-  for f in commands-source/$n.toml .claude/commands/$n.md .opencode/commands/$n.md .antigravity/commands/$n/SKILL.md; do
-    [ -f "$f" ] || fail "phase command $f is missing (each phase command needs a source in commands-source/ and wrappers in .claude, .opencode and .antigravity)"
-  done
-done
 
-# Validate phase-command skill references, manifest paths, and status.py skill list.
+# Phase prompts, package.json, and agents.
 while IFS= read -r msg; do
   [ -n "$msg" ] && fail "$msg"
 done <<EOF
 $("$PYTHON" - "$REPO_DIR" "$SKILLS_DIR" "$PHASE_COMMANDS" <<'PY'
-import ast, json, os, re, sys, tomllib
+import json, os, re, sys
 repo, skills_dir, phases = sys.argv[1], sys.argv[2], sys.argv[3].split()
 
-def opted_out(skill_md):
-    m = re.match(r"---\n(.*?)\n---", open(skill_md, encoding="utf-8").read(), re.S)
-    return bool(m and re.search(r"^disable-model-invocation:", m.group(1), re.M))
+def front(text):
+    m = re.match(r"---\n(.*?)\n---", text, re.S)
+    return m.group(1) if m else None
 
 for n in phases:
-    src = f"commands-source/{n}.toml"
+    rel = f"prompts/{n}.md"
     try:
-        c = tomllib.load(open(os.path.join(repo, src), "rb"))
-    except (OSError, tomllib.TOMLDecodeError):
+        text = open(os.path.join(repo, rel), encoding="utf-8").read()
+    except OSError:
+        print(f"{rel}: missing (each phase command is a prompt file)")
         continue
-    listed = c.get("skills") or []
-    for s in listed:
-        md = os.path.join(skills_dir, s, "SKILL.md")
-        if not os.path.isfile(md):
-            print(f"{src}: lists skill '{s}', which isn't in skills/")
-        elif opted_out(md):
-            print(f"{src}: lists skill '{s}', which has disable-model-invocation (Claude Code can't load it from a command)")
-    for s in sorted(set(re.findall(r"`([a-z0-9]+(?:-[a-z0-9]+)*)`", c.get("prompt", "")))):
-        if os.path.isfile(os.path.join(skills_dir, s, "SKILL.md")) and s not in listed:
-            print(f"{src}: the prompt names skill '{s}', but skills doesn't list it")
+    fm = front(text)
+    if fm is None or not re.search(r"^description:\s*\S", fm, re.M):
+        print(f"{rel}: missing front matter description")
+    for s in sorted(set(re.findall(r"`([a-z0-9]+(?:-[a-z0-9]+)*)` skill", text))):
+        if not os.path.isfile(os.path.join(skills_dir, s, "SKILL.md")):
+            print(f"{rel}: names skill '{s}', which isn't in skills/")
 
-# Keep root commands/ absent so Claude Code, Cursor, and Antigravity do not scan or warn on it.
-if os.path.exists(os.path.join(repo, "commands")):
-    print("commands/ at the repo root: plugin loaders scan or warn on it by default; keep command sources in commands-source/")
-
-# Verify paths declared in plugin manifests exist and contain no duplicate primitive names.
-for manifest_rel in (
-    ".claude-plugin/plugin.json",
-    ".antigravity-plugin/plugin.json",
-    ".cursor-plugin/plugin.json",
-):
-    mpath = os.path.join(repo, manifest_rel)
-    if not os.path.isfile(mpath):
-        continue
-    m = json.load(open(mpath, encoding="utf-8"))
-    for key in ("skills", "commands", "agents"):
-        val = m.get(key)
-        if val is None:
-            continue
-        paths = [val] if isinstance(val, str) else val
-        seen = {}
-        for p in paths:
-            clean = os.path.normpath(p[2:] if p.startswith("./") else p)
-            full = os.path.join(repo, clean)
-            if not os.path.exists(full):
-                print(f"{manifest_rel}: {key} lists '{p}', which doesn't exist")
-                continue
-            for e in sorted(os.listdir(full)):
-                ep = os.path.join(full, e)
-                if key == "skills" and os.path.isfile(os.path.join(ep, "SKILL.md")):
-                    name = e
-                elif key in ("commands", "agents") and e.endswith(".md") and os.path.isfile(ep):
-                    name = e[:-3]
-                else:
-                    continue
-                if name in seen:
-                    print(f"{manifest_rel} loads {key} '{name}' twice: {seen[name]} and {clean}/{e}")
-                seen[name] = f"{clean}/{e}"
-
-# package.json is the OpenCode plugin: its entry must exist, and its files must ship what the entry reads.
 pkg_path = os.path.join(repo, "package.json")
-if os.path.isfile(pkg_path):
-    try:
-        pkg = json.load(open(pkg_path, encoding="utf-8"))
-    except json.JSONDecodeError:
-        pkg = None
-    if isinstance(pkg, dict):
-        exports = pkg.get("exports")
-        entry = exports.get(".") if isinstance(exports, dict) else None
-        if not isinstance(entry, str):
-            print("package.json: exports['.'] (the OpenCode plugin entry) is missing")
-        elif not os.path.isfile(os.path.join(repo, os.path.normpath(entry))):
-            print(f"package.json: exports['.'] is {entry}, which doesn't exist")
-        files = pkg.get("files") or []
-        for need in ("skills", "agents", ".opencode/commands"):
-            if need not in files:
-                print(f"package.json: files doesn't list '{need}' (the plugin reads it)")
+try:
+    pkg = json.load(open(pkg_path, encoding="utf-8"))
+except (OSError, json.JSONDecodeError):
+    pkg = None
+if not isinstance(pkg, dict):
+    print("package.json: missing or not valid JSON")
+elif not pkg.get("version"):
+    print("package.json: no version field")
 
 agents_dir = os.path.join(repo, "agents")
+shipped = [os.path.join(repo, "prompts", f) for f in sorted(os.listdir(os.path.join(repo, "prompts")))] if os.path.isdir(os.path.join(repo, "prompts")) else []
 if os.path.isdir(agents_dir):
     for fname in sorted(os.listdir(agents_dir)):
         fpath = os.path.join(agents_dir, fname)
         if not fname.endswith(".md") or not os.path.isfile(fpath):
             continue
+        shipped.append(fpath)
         text = open(fpath, encoding="utf-8").read()
-        m = re.match(r"---\n(.*?)\n---", text, re.S)
-        if not m:
+        fm = front(text)
+        if fm is None:
             print(f"agents/{fname}: missing front matter (--- ... ---)")
         else:
-            nm = re.search(r"^name:\s*(.+)$", m.group(1), re.M)
-            dm = re.search(r"^description:\s*(.+)$", m.group(1), re.M)
+            nm = re.search(r"^name:\s*(.+)$", fm, re.M)
+            dm = re.search(r"^description:\s*(.+)$", fm, re.M)
             if not nm or nm.group(1).strip().strip('"').strip("'") != fname[:-3]:
                 print(f"agents/{fname}: name must match filename '{fname[:-3]}'")
             if not dm or not dm.group(1).strip():
@@ -279,28 +171,14 @@ if os.path.isdir(agents_dir):
                 if open(ref_path, "rb").read() != src_bytes:
                     print(f"skills/{sname}/references/{fname} is out of date with agents/{fname}")
 
-# Keep check-install's OUR_SKILLS in sync with skills/.
-skills = sorted(e for e in os.listdir(skills_dir) if os.path.isfile(os.path.join(skills_dir, e, "SKILL.md")))
-status_py = os.path.join(repo, "skills/check-install/scripts/status.py")
-if os.path.isfile(status_py):
-    tree = ast.parse(open(status_py, encoding="utf-8").read())
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "OUR_SKILLS" for t in node.targets):
-            have = sorted(ast.literal_eval(node.value))
-            if have != skills:
-                print(f"skills/check-install/scripts/status.py OUR_SKILLS is {have}; the repo has {skills}")
+# No model or thinking default in anything that ships (comment-hater predates this and sets none).
+for f in shipped:
+    fm = front(open(f, encoding="utf-8").read())
+    if fm and re.search(r"^(model|thinking):", fm, re.M):
+        print(f"{os.path.relpath(f, repo)}: sets model or thinking; users override those")
 PY
 )
 EOF
-
-# Claude Code reserves /ship and replaces /verify and /simplify; a phase command name would collide.
-for dir in "$SKILLS_DIR"/*/; do
-  [ -d "$dir" ] || continue
-  n=${dir%/}; n=${n##*/}
-  case " ship verify simplify $PHASE_COMMANDS " in
-    *" $n "*) fail "skills/$n: the name collides with a reserved or phase command (ship verify simplify $PHASE_COMMANDS); rename it" ;;
-  esac
-done
 
 for dir in "$SKILLS_DIR"/*/; do
   [ -d "$dir" ] || continue
@@ -310,48 +188,6 @@ done
 for n in $PHASE_COMMANDS; do
   grep -qF "\`/$n" README.md || fail "README.md doesn't list phase command /$n (as \`/$n …\`)"
 done
-
-if [ -f "$SKILLS_DIR/magus/SKILL.md" ]; then
-  for dir in "$SKILLS_DIR"/*/; do
-    [ -d "$dir" ] || continue
-    n=${dir%/}; n=${n##*/}
-    case " magus check-install " in *" $n "*) continue ;; esac
-    grep -qF "\`$n\`" "$SKILLS_DIR/magus/SKILL.md" || fail "skills/magus/SKILL.md doesn't route skill '$n' (as \`$n\`)"
-  done
-fi
-
-versions=""
-for f in package.json plugin.json .antigravity-plugin/*.json .claude-plugin/*.json .cursor-plugin/*.json; do
-  [ -f "$f" ] || { fail "manifest $f is missing"; continue; }
-  if ! "$PYTHON" -m json.tool "$f" >/dev/null 2>&1; then
-    fail "$f isn't valid JSON"
-    continue
-  fi
-  for v in $("$PYTHON" -c '
-import json, sys
-def walk(o):
-    if isinstance(o, dict):
-        for k, v in o.items():
-            if k == "version": print(v)
-            walk(v)
-    elif isinstance(o, list):
-        for v in o: walk(v)
-walk(json.load(open(sys.argv[1])))' "$f"); do
-    versions="$versions$f $v"$'\n'
-  done
-done
-n_versions=$(printf '%s' "$versions" | awk 'NF { print $2 }' | sort -u | grep -c .)
-if [ "$n_versions" -gt 1 ]; then
-  fail "manifest versions differ:"$'\n'"$(printf '%s' "$versions" | sed 's/^/       /')"
-elif [ "$n_versions" = 0 ]; then
-  fail "no version field in any manifest"
-fi
-
-while IFS= read -r hit; do
-  [ -n "$hit" ] && fail "old path: $hit"
-done <<EOF
-$(grep -rnE "$OLD_PATH_PATTERN" README.md AGENTS.md CONTRIBUTING.md docs skills scripts commands-source .claude .opencode .antigravity 2>/dev/null)
-EOF
 
 for f in * .[!.]*; do
   [ -e "$f" ] || [ -L "$f" ] || continue
@@ -364,4 +200,4 @@ if [ $ERRORS -gt 0 ]; then
   printf '%d problem(s).\n' "$ERRORS" >&2
   exit 1
 fi
-printf 'ok: %d skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level\n' "$n_skills"
+printf 'ok: %d skills, phase prompts, agents, shared references, README, package.json, top level\n' "$n_skills"
