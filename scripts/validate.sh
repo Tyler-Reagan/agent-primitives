@@ -36,6 +36,7 @@ front_matter() {
 unquote() { local v=$1; v=${v#\"}; v=${v%\"}; v=${v#\'}; v=${v%\'}; printf '%s' "$v"; }
 
 n_skills=0
+total_desc=0
 for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
   [ -f "$skill_md" ] || continue
   n_skills=$((n_skills + 1))
@@ -62,7 +63,8 @@ for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
   if [ -z "$desc" ]; then
     fail "$where: missing description"
   else
-    [ ${#desc} -le 1024 ] || fail "$where: description is ${#desc} characters (max 1024)"
+    [ ${#desc} -le 220 ] || fail "$where: description is ${#desc} characters (max 220)"
+    total_desc=$((total_desc + ${#desc}))
     case $desc in *"Use when"*) ;; *) fail "$where: description has no \"Use when\" trigger" ;; esac
   fi
 
@@ -76,6 +78,7 @@ for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
   fi
 done
 [ $n_skills -gt 0 ] || fail "no skills found in $SKILLS_DIR"
+[ $total_desc -le 6000 ] || fail "skill descriptions total $total_desc characters (max 6000)"
 
 # The awk reader above is lenient; installers (npx skills) parse YAML strictly and skip a skill that
 # fails, e.g. an unquoted ": " inside a description.
