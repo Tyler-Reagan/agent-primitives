@@ -1,15 +1,15 @@
 # Contributing
 
-How to write and change a skill here. Adapted from Addy Osmani's
+How to write and change a skill, prompt or agent here. Adapted from Addy Osmani's
 [`docs/skill-anatomy.md`](https://github.com/addyosmani/agent-skills/blob/main/docs/skill-anatomy.md)
-(agent-skills, MIT), with this repo's own rules for harness differences.
+(agent-skills, MIT).
 
 ## Build only the gap
 
-Every harness already ships some of what a dev-workflow skill could do: plan modes, review
-commands, question forms, subagents. Before adding a skill or a step, verify that harnesses do not
-already provide it natively. State what the workflow needs in plain language and let the agent use
-its own tools (see "Goals, not tools").
+Pi and its packages already ship some of what a dev-workflow skill could do: model switching,
+subagents, a code-quality review (`/ponytail-review`). Before adding a skill or a step, verify they
+do not already provide it. State what the workflow needs in plain language and let the agent use
+its own tools.
 
 ## Layout
 
@@ -17,20 +17,17 @@ its own tools (see "Goals, not tools").
 skills/<name>/SKILL.md                   required; the folder name is the skill name
 skills/<name>/references/*.md            optional; skill-private references
 skills/<name>/references/shared/*.md     generated copies synced from references/ by scripts/sync-references.sh
-agents/<name>.md                         optional; dedicated subagent definitions loaded by plugins
+prompts/<phase>.md                      one per phase command
+agents/<name>.md                         dedicated agents loaded through pi-subagents
 references/*.md                          canonical shared checklists synced into consuming skills
 ```
 
-Skills sit flat under `skills/`: every harness discovers flat folders. The lifecycle phases
-(grouped into Create: Ideate · Spec · Plan · Build; Refine loop: Tidy · Test · Review; Release:
-Ship) and non-lifecycle groups (Meta · Understand · Out of band) live in the phase commands and the
-README index, not in the folders. Meta holds `magus`, Understand holds on-demand
-explanation/comprehension skills (`quiz`, `buy-in-doc`, `eli5`), and Out of band holds
-phase-agnostic `make-pages` (model-invocable) and `check-install` (opted out). Dedicated subagents live in `agents/<name>.md` (with `name` and
-`description` front matter); when a skill delegates to one, keep a synced fallback copy under
-`skills/<name>/references/` so skills-only installs (`npx skills`, Antigravity) still work. Don't
-add an empty `scripts/` or `references/` folder. Keep `SKILL.md` under 500 lines, and edit shared
-checklists only in root `references/` (then run `scripts/sync-references.sh`).
+Skills sit flat under `skills/`. The lifecycle phases (grouped into Create: Ideate · Spec · Plan ·
+Build; Refine loop: Tidy · Test · Review; Release: Ship) and the Understand group (`quiz`,
+`buy-in-doc`, `eli5`) plus out-of-band `make-pages` live in the phase prompts and the README index,
+not in the folders. Don't add an empty `scripts/` or `references/` folder. Keep `SKILL.md` under
+500 lines, and edit shared checklists only in root `references/` (then run
+`scripts/sync-references.sh`).
 
 ## Front matter
 
@@ -39,32 +36,16 @@ Top-level keys are the [Agent Skills spec](https://agentskills.io) keys only: `n
 settings under `metadata`.
 
 - `name`: lowercase-hyphen (`^[a-z0-9]+(-[a-z0-9]+)*$`), at most 64 characters, equal to the folder.
-- `description`: at most 1024 characters. Say what the skill does (third person), then one or
+- `description`: at most 220 characters each and 6,000 in total across all skills (`validate.sh`
+  enforces both); quote the value if it contains `: `. Say what the skill does (third person), then one or
   more "Use when …" triggers. **Never summarize the workflow**: the description is in the
   agent's context at startup, and an agent that sees process steps there may follow the summary
   instead of reading the skill.
-- `metadata.version` isn't used; the one version lives in the manifests (below).
+- `metadata.version` isn't used; the one version lives in `package.json`.
 
-**The one exception, the opt-out.** The phase commands carry the opt-out (see Phase commands),
-so a skill a command invokes must stay model-invocable: in Claude Code an opted-out skill is out of
-context and a command can't load it. A skill that no command invokes, with side effects or a flow
-the user should start themselves, may carry a top-level
-`disable-model-invocation: true`. It must then also carry `metadata.opencode/autoinvoke: false`,
-and its description must end with "Only when the user explicitly asks." (Antigravity has no flag
-that reads it, so the sentence does the job there.) One skill opts out: `check-install`
-(out of band). `magus` (Meta) stays model-invocable.
-
-```yaml
----
-name: check-install
-description: Checks how agent-primitives is installed … Use when … Only when the user explicitly asks.
-license: MIT
-disable-model-invocation: true
-metadata:
-  author: Tyler Reagan (https://github.com/Tyler-Reagan)
-  opencode/autoinvoke: false
----
-```
+Phase prompts invoke skills, so a skill a prompt invokes stays model-invocable. A skill that no
+prompt invokes may carry a top-level `disable-model-invocation: true`; its description must then end
+with "Only when the user explicitly asks."
 
 ## Sections
 
@@ -83,91 +64,52 @@ behaviour, remove it**, and **describe the capability, not the mechanism**.
 
 ## Goals, not tools
 
-Skill text states what the step needs in plain English ("ask the user", "delegate parallel
-read-only searches", "start a builder in a fresh context", "show the page or share its path"). It
-never names harness-specific tools, env vars, or harness-specific workarounds, and skills have no
-`references/harness/` folder. Seeds, specs, plans, and their notes live in `docs/`
-(`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`). Generated pages live in
-`<workspace>/agent-pages/`, which is gitignored globally. The user can give another path for either.
+Skill text states what the step needs in plain English ("ask the user", "start a builder in a fresh
+context", "show the page or share its path"). Skills are standard Agent Skills and may name pi
+features (`/model`, `/tree`, `/fork`, `/new`) where they help; avoid tool names that only one
+other harness has. Skills have no `references/harness/` folder. Seeds, specs, plans, and their notes
+live in `docs/` (`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`). Generated pages live
+in `<workspace>/agent-pages/`, which is gitignored globally. The user can give another path for either.
 
-Harness tool names may appear only in the adapter folders (`.claude/`, `.opencode/`,
-`.antigravity/`, `opencode-plugin/`, and the plugin manifests) and `skills/check-install/scripts/`.
+## Phase prompts
 
-`scripts/validate.sh` greps `skills/` for common harness tool names and rejects
-`references/harness/`.
+One prompt per lifecycle phase: `/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`,
+`/ship`. Each is a pi prompt template, `prompts/<phase>.md`, edited by hand:
 
-## Wrappers
+```markdown
+---
+description: "Spec: assess scope, find unknowns, write docs/spec-<slug>.md"
+argument-hint: "<task>"
+---
+Input: ...
+Output: ...
+Stop: ...
 
-An opted-out skill outside the phase commands (`check-install`) gets a thin same-name
-command wrapper where the harness doesn't already make a skill `/name`:
+Invoke the `write-spec` skill. ...
 
-| File | Shape |
-|---|---|
-| `.opencode/commands/<name>.md` | front matter `description`; body "Invoke the `<name>` skill …" with `$ARGUMENTS` (OpenCode loads skills through `@`, not `/name`) |
+The task: $@
+```
 
-No `.claude/commands/` wrapper: Claude Code runs a skill over a same-name command file, so it
-would never run (`scripts/validate.sh` rejects one). Antigravity needs none: its skills are
-already `/name`. A wrapper only points
-at the skill; the behaviour lives in `SKILL.md`.
+- Keep the Input / Output / Stop contract and the 3-6 numbered steps; the behaviour lives in the skills.
+- Name each skill the prompt invokes as `` `name` skill `` or in a list; `validate.sh` checks that a
+  backticked name followed by ` skill` is a real folder in `skills/`.
+- Phases that only read code say "Read the code; do not change source unless the user asks."
+- `$@` is where the user's arguments go.
+- Never set `model` or `thinking`. Users override through `~/.pi/agent/prompts` or `/model`.
+- No skill takes a phase name.
 
-## Phase commands
+## Agents
 
-One command per lifecycle phase: `/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`, `/ship`.
-Each phase has one or more skills, and its command invokes them; the README index lists which.
-
-Each command is written once, in `commands-source/<phase>.toml`; each harness gets its native
-form, generated. Only native, current install routes get one: Gemini CLI is replaced by
-Antigravity. The folder isn't named `commands/` because
-Claude Code's and Cursor's plugins scan a root `commands/` by default and Antigravity warns about
-one; `validate.sh` rejects any root path a harness scans unless it's meant to be loaded.
-
-| File | Shape |
-|---|---|
-| `commands-source/<phase>.toml` | **the source**, fields below |
-| `.claude/commands/<phase>.md` | generated: front matter `description`, `argument-hint`, `disable-model-invocation: true`; the plugin loads it as `/agent-primitives:<phase>` |
-| `.opencode/commands/<phase>.md` | generated: front matter `description`, and `agent: plan` when `plan-mode` is true |
-| `.antigravity/commands/<phase>/SKILL.md` | generated: a skill named `<phase>` with `disable-model-invocation: true`, run only as `/<phase>` (Antigravity has no command files); `.antigravity-plugin/plugin.json` adds the folder to the plugin's skills |
-
-The source's fields, all required, nothing else (TOML, read with Python 3.11+'s `tomllib`):
-
-| Field | Type | Meaning |
-|---|---|---|
-| `phase` | string | `Ideate`, `Spec`, `Plan`, `Build`, `Tidy`, `Test`, `Review` or `Ship` |
-| `description` | string | `<Phase>: <what it does>`; the README index drops the prefix |
-| `argument-hint` | string | what the user types after the command, e.g. `<task>`, `[plan path]` |
-| `skills` | list of strings | the skills the prompt invokes, in order |
-| `plan-mode` | boolean | the phase reads code but changes none (OpenCode runs it on the Plan agent) |
-| `prompt` | string (`"""…"""`) | the body; `{{args}}` where the user's arguments go |
-
-Edit only `commands-source/`, then run `scripts/sync-commands.sh`. A new phase also goes in that
-script's `PHASES` and `PHASE_NAMES`, and in `validate.sh`'s `PHASE_COMMANDS`.
-
-- **The command carries the opt-out;** every skill it invokes stays model-invocable.
-- **The prompt is thin,** at most 25 lines: "Invoke the `<a>` skill, then `<b>`", the phase's 3-6
-  steps, and `{{args}}`. The behaviour lives in the skills.
-- **`skills` and the prompt agree:** every listed skill is named in the prompt, and every skill the
-  prompt names is listed. Other backticked names are plain text.
-- **No skill takes a phase name** or a name Claude Code reserves or replaces (`ship`, `verify`,
-  `simplify`).
-
-`scripts/validate.sh` checks that:
-
-- each phase command has its source and all three wrappers, and every generated wrapper matches
-  what `sync-commands.sh` would write;
-- `commands-source/` holds only the sources, each with exactly the fields above;
-- every skill a command lists exists and is model-invocable, and matches the prompt;
-- every path listed in the plugin manifests exists, no manifest loads two primitives with the same
-  name, no root `commands/` folder exists, and `skills/check-install/scripts/status.py` lists the
-  repo's exact skill set;
-- a `.claude/commands` file has `description` and `disable-model-invocation: true`, every
-  `.opencode` command is a phase command or a same-name wrapper, no skill folder takes a reserved
-  name, and the README lists every skill and phase command.
+A package agent is `agents/<name>.md` with `name` (equal to the file name) and `description` front
+matter, plus the pi-subagents fields it needs (`acceptanceRole`, `tools`, `defaultContext`). It sets
+no `model` or `thinking`. The owning skill keeps a byte-identical copy at
+`skills/<skill>/references/<name>.md` (`cp agents/<name>.md skills/<skill>/references/<name>.md`),
+so a skills-only install can paste it into a subagent prompt. `validate.sh` fails when the copy is
+missing or differs.
 
 ## Versions
 
-One version for the whole repo, the same in every manifest: `package.json`, `plugin.json`,
-`.antigravity-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`,
-`.cursor-plugin/plugin.json`. Bump all of them together.
+One version for the whole repo, in `package.json`. Bump it there.
 
 ## Before committing
 
@@ -175,7 +117,7 @@ One version for the whole repo, the same in every manifest: `package.json`, `plu
 scripts/validate.sh        # needs Python 3.11+; set AGENT_PRIMITIVES_PYTHON if python3 is older
 ```
 
-It checks the front matter, the opt-out, the phase commands, shared references, wrapper parity,
-the README index, `magus` routing, the manifests' versions and JSON, tool names in skill text and
-the top-level file set. Update the README index and `skills/magus/SKILL.md` when a skill is added,
-renamed or removed.
+It checks the front matter and description caps, shared references, the phase prompts and the skills
+they name, agent front matter and fallback sync, no `model`/`thinking` in shipped prompts and agents,
+the README index, `package.json`, and the top-level file set. Update the README index when a skill
+is added, renamed or removed.
