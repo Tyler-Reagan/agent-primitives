@@ -1,6 +1,6 @@
 ---
 name: review-against-plan
-description: Gets an independent review of a change that checks it against its plan's decisions and the builder's deviations, not only the code, and reports the findings together with the deviations. Use when a change built from a plan is ready for review, when the user asks for a review against the plan, or in the Review phase (/review).
+description: Reviews a change against its plan's decisions, the builder's deviations, and acceptance checks. Use when a plan-built change is ready for review, or in the Review phase (/review).
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
@@ -11,7 +11,8 @@ metadata:
 ## Overview
 
 A reviewer that sees only the diff checks the code. Given the plan and the notes, it also checks
-that the decisions were built as settled and that each deviation was sound. The user's own look
+that the decisions were built as settled and that each deviation was sound. It does not judge
+code quality; that is `/ponytail-review`'s job. The user's own look
 comes first, for the taste calls no reviewer can make for them.
 
 Plans live in `docs/plan-<slug>.md`, or at a path the user gives. Run
@@ -33,12 +34,14 @@ edits cannot sneak in.
    Default: go on to the review.
 3. **Run the review** in a fresh read-only context on the diff (or review it yourself against the
    plan). Give the plan path and the notes path in the same message as the
-   diff, and ask for: decisions built as settled, deviations sound and logged, acceptance checks
-   real, plus correctness, readability and security. Findings with file:line and a severity
-   (Critical, Required, Optional, Nit).
+   diff. The brief is [references/plan-reviewer.md](references/plan-reviewer.md), the same file as
+   the `plan-reviewer` agent; paste its body when no such agent is loaded. It asks for: decisions
+   built as settled, deviations sound and logged, acceptance checks real. Findings with file:line
+   and a severity (Critical, Required, Optional, Nit).
 4. **Check the findings** you'll pass on: open each file:line. Drop what's wrong; say you did.
 5. **Report** the findings by severity, then the deviations from the notes, with every
-   DECISION-CHANGING one first and as a question. The user decides what gets fixed.
+   DECISION-CHANGING one first and as a question. The user decides what gets fixed. End with one
+   line: run `/ponytail-review` for correctness, security, load and tests (skip if Ponytail is absent).
 
 ## Common Rationalizations
 
