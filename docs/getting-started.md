@@ -10,6 +10,8 @@ pi install npm:@dietrichgebert/ponytail                    # /ponytail-review, t
 pi install git:github.com/Tyler-Reagan/agent-primitives
 ```
 
+Install with `pi install`, not `pi -e`: `-e` loads the prompts but not `agents/`, so `/build` and `/review` cannot find `builder` or `plan-reviewer`. To try a checkout, `pi install /path/to/agent-primitives`.
+
 Run `/reload` in a pi session, then type `/` to see `/ideate /spec /plan /build /tidy /test /review /ship`.
 
 Without pi (for example on a work machine), `npx skills add Tyler-Reagan/agent-primitives` installs the skills alone. Run them by name.

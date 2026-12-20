@@ -65,6 +65,8 @@ pi install git:github.com/Tyler-Reagan/agent-primitives
 
 `/build` and `/review` stop and ask you to install `pi-subagents` when it is missing; they never do the work in your current session. Ponytail is optional for `/review`.
 
+Install the package with `pi install`, not `pi -e`: `-e` loads the prompts but not `agents/`, so `/build` and `/review` cannot find `builder` or `plan-reviewer`. To try a checkout, `pi install /path/to/agent-primitives`.
+
 On a machine without pi, install the skills alone and run them by name:
 
 ```sh
