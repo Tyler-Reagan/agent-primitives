@@ -1,6 +1,6 @@
 ---
 name: simplify-code
-description: Simplifies recently changed code for clarity and low reader load without changing observable behavior, flattening nesting, collapsing pass-through wrappers, removing introduced duplication, and executing accepted MUST KILL reshapes. Use when simplifying or cleaning up working code in a diff, branch, or path, or in the Tidy phase (/tidy).
+description: Simplifies changed code for clarity and low reader load without changing behavior. Use when cleaning up working code in a diff, branch, or path, or in /tidy.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Addy Osmani (agent-skills) and Lauren Tan (pstack/principle-minimize-reader-load & principle-laziness-protocol)

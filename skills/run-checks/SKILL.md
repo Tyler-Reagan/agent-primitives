@@ -1,6 +1,6 @@
 ---
 name: run-checks
-description: Runs a change's rule-based checks (lint, build, tests) and its plan's acceptance checks, and reports the real output as evidence. Use when a tidied build is ready to verify before review, when the user asks to verify or test a change, or in the Test phase (/test).
+description: Runs a change's lint, build, tests, and the plan's acceptance checks and reports the real output. Use when a tidied change needs verifying before review, or in /test.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan)

@@ -1,6 +1,6 @@
 ---
 name: simplify-tests
-description: Audits live tests against observable public behavior using a fresh read-only review pass, rewriting brittle implementation-pinned assertions, collapsing redundant equivalence classes, and removing mock-wiring tautologies without editing production code. Use when auditing or simplifying live tests in a diff, branch, or path, or in the Tidy phase (/tidy) after production code settles.
+description: Audits live tests against public behavior with a fresh read-only pass and rewrites brittle ones. Use when simplifying tests in a diff, branch, or path, or in /tidy after production code settles.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack/principle-test-behavior-not-implementation)
