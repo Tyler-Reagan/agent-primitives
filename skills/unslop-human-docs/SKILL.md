@@ -1,6 +1,6 @@
 ---
 name: unslop-human-docs
-description: Cuts AI writing tells from human-facing docs, markdown, copy, and prose in a change, rewriting text cleanly while preserving meaning and intended tone. Use when editing or cleaning up human-facing prose, READMEs, docs, PR text, or markdown in a diff, branch, or path, or in the Tidy phase (/tidy).
+description: Strips AI writing tells from human-facing docs and prose while preserving meaning and tone. Use when editing READMEs, docs, PR text, or markdown in a diff, or in /tidy.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack)

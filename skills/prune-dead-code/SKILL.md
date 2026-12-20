@@ -1,6 +1,6 @@
 ---
 name: prune-dead-code
-description: Removes factual dead code, unused symbols, unreachable branches, superseded internal shims, dead test fixtures, and orphaned or duplicate test cases across production and test files, migrating internal callers in the same wave. Use when subtracting unused code or dead tests from a diff, branch, or path, or in the Tidy phase (/tidy).
+description: Removes dead code, unused symbols, unreachable branches, and orphaned or duplicate tests. Use when subtracting unused code or tests from a diff, branch, or path, or in /tidy.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack/principle-subtract-before-you-add & principle-migrate-callers-then-delete-legacy-apis)

@@ -1,6 +1,6 @@
 ---
 name: harden-boundaries
-description: Removes redundant internal defensive guards and try/catch blocks while concentrating validation at real system boundaries, and eliminates type escapes such as any casts and blind assertions introduced in a change. Use when auditing defensive checks, error handling, or sloppy types in a diff, branch, or path, or in the Tidy phase (/tidy).
+description: Moves validation to real system boundaries, drops redundant internal guards, and removes type escapes. Use when auditing defensive checks, error handling, or loose types in a diff, or in /tidy.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack/principle-boundary-discipline & principle-type-system-discipline)

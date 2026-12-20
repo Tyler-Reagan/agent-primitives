@@ -1,6 +1,6 @@
 ---
 name: encode-guardrails
-description: Turns recurring agent mistakes, workarounds, or manual rules into structural guardrails at the highest level that works (architecture, types, lints, then tests, with docs last) and proves each check fails on a real violation. Use when a workaround or repeated mistake surfaces in a change, or in the Tidy phase (/tidy) when a rule should be encoded in structure.
+description: Turns recurring mistakes and manual rules into structural checks (types, lints, tests) and proves each fails on a violation. Use when a repeated mistake or workaround surfaces, or in /tidy.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack/correct & principle-encode-lessons-in-structure)

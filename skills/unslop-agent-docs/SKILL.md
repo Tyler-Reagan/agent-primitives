@@ -1,6 +1,6 @@
 ---
 name: unslop-agent-docs
-description: Audits agent-facing instructions, rules, and skills for context-window bloat, deletes claims that restate code or existing checks, and hands off mechanically enforceable rules to encode-guardrails. Use when auditing or trimming AGENTS.md, CLAUDE.md, rules, skills, or agent-facing docs, or in the Tidy phase (/tidy) when agent instructions changed.
+description: Trims agent instructions, rules, and skills of context bloat and hands enforceable rules to encode-guardrails. Use when auditing AGENTS.md, rules, or skills, or in /tidy.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack/principle-encode-lessons-in-structure)
