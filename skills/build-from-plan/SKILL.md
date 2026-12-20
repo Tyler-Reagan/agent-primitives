@@ -1,6 +1,6 @@
 ---
 name: build-from-plan
-description: Builds a task from its plan file alone, in a fresh context that never saw the planning conversation, with the builder keeping implementation notes and logging every deviation. Use when a plan is ready and the user says to build it, or in the Build phase (/build).
+description: Builds a task from its plan file alone in a fresh context, with the builder logging deviations in notes. Use when a plan is ready and the user says to build it, or in the Build phase (/build).
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar and Addy Osmani
@@ -31,7 +31,7 @@ Plans live in `docs/plan-<slug>.md`, or at a path the user gives.
    - `debugging-and-error-recovery` when tasks fix bugs or if builds/tests fail unexpectedly during execution.
 3. **Start the builder in a fresh context** (a subagent or fresh session) given only the plan
    path, the notes path (`<plan>-notes.md`, next to the plan), the applicable conditional Build
-   skill names (if any), and the build rules below — zero conversation history. If no fresh
+   skill names (if any), and the build rules — zero conversation history. If no fresh
    context is available, do the work from the plan file alone.
 4. **Several builders:** [references/parallel-build.md](references/parallel-build.md).
 5. **When the report arrives,** read the notes, not only the report. A deviation that changes a
@@ -41,22 +41,10 @@ Plans live in `docs/plan-<slug>.md`, or at a path the user gives.
 7. **Hand on to Refine:** tidy the change first (`/tidy`), then run the acceptance checks
    yourself in Test (`/test` / `run-checks`); the builder's word isn't evidence.
 
-### Build rules (paste into the builder's prompt)
+### Build rules
 
-- Read the whole plan first, then the files its steps say to read.
-- Execute one vertical plan slice at a time: implement the slice, run its per-task verification,
-  and keep every increment compilable and rollback-friendly with safe defaults rather than
-  batching one unverified monolithic diff.
-- Follow any conditional Build skills named in this prompt (`test-driven-development`,
-  `source-driven-development`, `debugging-and-error-recovery`) whenever their triggers apply.
-- Keep `<plan>-notes.md`: per step, the commit hash (if any) and one line; a "Deviations"
-  section; the real output of every acceptance check. Thariq's prompt: "If you hit an edge case
-  that forces you to deviate from the plan, pick the conservative option, log it under
-  'Deviations', and keep going."
-- A deviation that would change a decision in the plan: still take the conservative option, and
-  mark it DECISION-CHANGING in the notes.
-- Commit only as the plan says. Never push.
-- A check you couldn't run is reported as not run, with why; never faked.
+The rules live in [references/builder.md](references/builder.md), the same file as the `builder`
+agent. Paste its body into the builder's prompt when no builder agent is loaded.
 
 ## Common Rationalizations
 
