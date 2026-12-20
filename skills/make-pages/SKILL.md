@@ -1,6 +1,6 @@
 ---
 name: make-pages
-description: Makes a standalone HTML visual page when seeing beats reading, such as divergent design directions, side-by-side options, fake-data UI mocks, decisions-first plans, architecture diagrams, or explainers. Phase-agnostic and usable from Ideate, Spec, Plan, or on demand. Use when seeing beats reading, when the user asks for a page, mock, explainer, diagram, or visual comparison, or when a spec or plan has three or more decisions to review.
+description: "Makes a standalone HTML page when seeing beats reading: mocks, side-by-side options, diagrams, explainers. Use when the user asks for a page or visual comparison, or a spec or plan has three or more decisions."
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
