@@ -1,6 +1,6 @@
 ---
 name: write-spec
-description: Creates a structured specification in docs/spec-<slug>.md before planning or coding, combining a Phase 0 scope check, codebase discovery via find-unknowns, optional seed lookup in docs/seeds/, and an explicit human approval gate. Use when starting a new feature or significant change, when requirements need grounding in real code and boundaries before planning, when decomposing a multi-capability request, when evolving a shipped spec with a delta spec, or in the Spec phase (/spec).
+description: Writes a structured spec in docs/spec-<slug>.md with scope check, codebase facts, and an approval gate. Use when starting a feature or significant change, or decomposing a multi-capability request, or in /spec.
 ---
 
 # Write spec

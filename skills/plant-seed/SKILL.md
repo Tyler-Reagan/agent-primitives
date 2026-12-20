@@ -1,6 +1,6 @@
 ---
 name: plant-seed
-description: Plants a seed through structured divergent and convergent thinking, turning a vague concept or docs/seeds/[idea-name].md into a sharp, stress-tested proposal in docs/seeds/[idea-name].planted.md. Use when an idea needs exploration or option expansion before specifying, when stress-testing assumptions, when the user asks to "plant this seed", "ideate", or "refine this idea", or when collect-seed hands off a seed.
+description: Stress-tests a seed through divergent and convergent thinking into docs/seeds/[idea-name].planted.md. Use when an idea needs exploring or stress-testing before specifying, or collect-seed hands off a seed.
 ---
 
 # Plant seed

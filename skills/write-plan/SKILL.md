@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: "Writes an implementation plan in docs/plan-<slug>.md from an approved spec or clear requirements, decomposing work into vertically sliced, dependency-ordered tasks with acceptance checks and verification checkpoints for a fresh builder. Use when a spec is approved and needs implementable tasks before building, when a task feels too large to start, when the user asks for a plan, or in the Plan phase (/plan)."
+description: "Writes docs/plan-<slug>.md from an approved spec: vertically sliced tasks with acceptance checks for a fresh builder. Use when a spec is approved, a task feels too large to start, or in /plan."
 ---
 
 # Write plan

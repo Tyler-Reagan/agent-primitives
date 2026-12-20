@@ -1,6 +1,6 @@
 ---
 name: collect-seed
-description: Extracts what the user actually wants instead of what they think they should want, through a one-question-at-a-time interview until ~95% confidence, capturing the seed in docs/seeds/[idea-name].md. Use when an ask is underspecified ("build me X" without who, why, or success criteria), when catching a raw idea before shaping it, or when the user invokes "collect seed", "interview me", or "grill me".
+description: Interviews the user one question at a time until ~95% confident, then saves the seed in docs/seeds/[idea-name].md. Use when an ask is underspecified, a raw idea needs capturing, or the user says "grill me".
 ---
 
 # Collect seed
