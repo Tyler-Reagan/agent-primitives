@@ -59,5 +59,4 @@ scripts/python.sh                  finds Python 3.11+ for the scripts below
 scripts/sync-commands.sh           writes the phase-command wrappers from commands-source/
 scripts/validate.sh                checks run before commits
 docs/                              getting-started and per-harness setup guides
-research/                          stateful notes on inspirations and design philosophy
 ```

@@ -66,14 +66,14 @@ JSON_OK
 ### 5. Zero-dangling-reference audit
 ```sh
 grep -rnE "no-comments|no-prose|tighten-boundaries-and-types|code-simplification|trim-test-bloat|comment-sicko|Comment Sicko|0\.3\.0" \
-  --exclude-dir=.git --exclude-dir=seeds --exclude-dir=research \
+  --exclude-dir=.git --exclude-dir=seeds \
   --exclude="status.py" --exclude="spec-tidy-phase-architecture.md" --exclude="plan-tidy-phase-architecture.md" .
 ```
 Exit code: `1` (empty output, zero matches)
 
 ```sh
 grep -rnE '["`]unslop["`]' \
-  --exclude-dir=.git --exclude-dir=seeds --exclude-dir=research \
+  --exclude-dir=.git --exclude-dir=seeds \
   --exclude="status.py" --exclude="spec-tidy-phase-architecture.md" --exclude="plan-tidy-phase-architecture.md" .
 ```
 Exit code: `1` (empty output, zero matches)

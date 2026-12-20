@@ -22,7 +22,7 @@ Source spec: [docs/spec-build-phase-architecture.md](spec-build-phase-architectu
 | --- | --- | --- | --- | --- | --- |
 | 1 | Build skill lineup | 4 flat skills: `build-from-plan` (Always) + `test-driven-development`, `source-driven-development`, `debugging-and-error-recovery` (Conditional) | Single skill; or adding `incremental-implementation` / `arena` | Covers the 3 real build gaps from `addyosmani/agent-skills` and `pstack` with zero overlap against `/plan`, `/tidy`, `/test` | User |
 | 2 | `/build` command wiring | List Always + Conditional skills in `commands-source/build.toml` (like `tidy.toml`); `build-from-plan` passes applicable conditional skill names into the fresh builder prompt | Point `build.toml` only at `build-from-plan`; or keep conditional skills purely on-demand | Makes conditional Build skills explicit in `/build` while keeping fresh-context isolation intact | User |
-| 3 | Subagent architecture | No dedicated `agents/builder.md`; keep inline fresh-context delegation in `build-from-plan` | Add `agents/builder.md` + fallback copy | Preserves `research/inspo/lauren-tan/pstack.md:13` ("`build-from-plan` already briefs its builder from the plan") | User |
+| 3 | Subagent architecture | No dedicated `agents/builder.md`; keep inline fresh-context delegation in `build-from-plan` | Add `agents/builder.md` + fallback copy | Preserves `laputa-vault/research/inspo/lauren-tan/pstack.md:13` ("`build-from-plan` already briefs its builder from the plan") | User |
 | 4 | References in Build | Keep `skills/build-from-plan/references/parallel-build.md` as private ref; do NOT pull `references/definition-of-done.md` into Build | Sync `shared/definition-of-done.md` into `build-from-plan` | `definition-of-done.md` duplicates `/plan`, `/tidy`, `/test`, `/ship`; reference-machinery refactor deferred to GH issue #28 | User |
 | 5 | Debugging Guard boundary | `debugging-and-error-recovery`'s Guard step writes a regression test for the fixed bug; no special cross-phase handoff to `encode-guardrails` | Explicit Build -> Tidy handoff arrow | `encode-guardrails` already inspects diffs/commits in `/tidy`; avoids cross-phase coupling | User |
 | 6 | Version bump | Bump all 6 manifests from `0.4.0` to `0.5.0` | Keep `0.4.0` or bump to `0.4.1` | Minor version bump for 3 new skills (matches `0.3.0` -> `0.4.0` Tidy refactor) | Spec default (approved) |
@@ -45,7 +45,7 @@ Task 1 (build-from-plan + parallel-build)  ──┐
 Task 2 (test-driven-development)           ──┼──▶ Task 5 (build.toml + wrappers + status.py)
 Task 3 (source-driven-development)         ──┤           │
 Task 4 (debugging-and-error-recovery)      ──┘           ├──▶ Task 6 (magus + README + docs + diagram)
-                                                         ├──▶ Task 7 (research/inspo notes)
+                                                         ├──▶ Task 7 (laputa-vault/research/inspo notes)
                                                          └──▶ Task 8 (6 manifests -> 0.5.0)
 ```
 
@@ -147,17 +147,17 @@ Task 4 (debugging-and-error-recovery)      ──┘           ├──▶ Task
 - **Verify:** `grep -E "test-driven-development|source-driven-development|debugging-and-error-recovery" skills/magus/SKILL.md README.md docs/getting-started.md docs/cursor-setup.md docs/framework-architecture.html | wc -l` -> `>= 15` matches across all 5 files.
 - **Commit:** no commit yet
 
-### Task 7: Update `research/inspo/` notes
+### Task 7: Update `laputa-vault/research/inspo/` notes
 - **Scope:** S (2 files)
 - **Depends on:** Task 5
-- **Read first:** `research/inspo/addy-osmani/agent-skills.md`, `research/inspo/lauren-tan/pstack.md`
+- **Read first:** `laputa-vault/research/inspo/addy-osmani/agent-skills.md`, `laputa-vault/research/inspo/lauren-tan/pstack.md`
 - **Files:**
-  - `research/inspo/addy-osmani/agent-skills.md`
-  - `research/inspo/lauren-tan/pstack.md`
+  - `laputa-vault/research/inspo/addy-osmani/agent-skills.md`
+  - `laputa-vault/research/inspo/lauren-tan/pstack.md`
 - **Acceptance criteria:**
-  - [ ] `research/inspo/addy-osmani/agent-skills.md` notes adoption of `test-driven-development`, `source-driven-development`, `debugging-and-error-recovery`, and slice-by-slice discipline absorbed into `build-from-plan`.
-  - [ ] `research/inspo/lauren-tan/pstack.md` notes adoption of TDD and bug-fix debugging patterns alongside the existing divergence from `poteto-mode` / `worker.md`.
-- **Verify:** `grep -E "test-driven-development|source-driven-development|debugging-and-error-recovery" research/inspo/addy-osmani/agent-skills.md research/inspo/lauren-tan/pstack.md` -> matches present.
+  - [ ] `laputa-vault/research/inspo/addy-osmani/agent-skills.md` notes adoption of `test-driven-development`, `source-driven-development`, `debugging-and-error-recovery`, and slice-by-slice discipline absorbed into `build-from-plan`.
+  - [ ] `laputa-vault/research/inspo/lauren-tan/pstack.md` notes adoption of TDD and bug-fix debugging patterns alongside the existing divergence from `poteto-mode` / `worker.md`.
+- **Verify:** `grep -E "test-driven-development|source-driven-development|debugging-and-error-recovery" laputa-vault/research/inspo/addy-osmani/agent-skills.md laputa-vault/research/inspo/lauren-tan/pstack.md` -> matches present.
 - **Commit:** no commit yet
 
 ### Task 8: Bump all 6 plugin manifests from `0.4.0` to `0.5.0`

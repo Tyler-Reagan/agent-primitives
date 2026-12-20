@@ -202,7 +202,7 @@ Task 1 (agent-sync-infra: scripts/validate.sh)
 - **Acceptance criteria:**
   - [ ] All 6 manifests are at `"version": "0.4.0"` and valid JSON; the 4 manifests with skill keywords replace `"no-comments", "unslop"` with `"unslop-comments", "unslop-human-docs"`.
   - [ ] `bash scripts/validate.sh` exits `0` (`ok: 25 skills, ...`) AND negative test on `skills/unslop-comments/references/comment-hater.md` (1-char edit) causes `bash scripts/validate.sh` to exit non-zero before reverting.
-  - [ ] Repo-wide dangling-reference grep finds zero hits outside `skills/check-install/scripts/status.py` (`RETIRED_SKILLS`), `docs/seeds/`, `docs/spec-tidy-phase-architecture.md`, `docs/plan-tidy-phase-architecture.md`, and `research/`.
+  - [ ] Repo-wide dangling-reference grep finds zero hits outside `skills/check-install/scripts/status.py` (`RETIRED_SKILLS`), `docs/seeds/`, `docs/spec-tidy-phase-architecture.md`, and `docs/plan-tidy-phase-architecture.md`.
 - **Verify:** `bash scripts/validate.sh` -> `ok: 25 skills, phase commands (sources and wrappers in sync), shared references, wrappers, README, magus routing, manifests, paths, top level`
 - **Commit:** `feat(tidy): re-architect /tidy into 8 inference-tiered skills and comment-hater (v0.4.0)` (never push)
 
@@ -241,7 +241,7 @@ Task 1 (agent-sync-infra: scripts/validate.sh)
 5. **Zero-dangling-reference audit:**
    ```sh
    grep -rnE "no-comments|no-prose|tighten-boundaries-and-types|code-simplification|trim-test-bloat|comment-sicko|Comment Sicko|0\.3\.0" \
-     --exclude-dir=.git --exclude-dir=seeds --exclude-dir=research \
+     --exclude-dir=.git --exclude-dir=seeds \
      --exclude="status.py" --exclude="spec-tidy-phase-architecture.md" --exclude="plan-tidy-phase-architecture.md" .
    ```
    Expected output: empty (exit `1` from grep, zero matches). Also check `grep -rnE '["\`]unslop["\`]'` on the same set for zero standalone `unslop` references.

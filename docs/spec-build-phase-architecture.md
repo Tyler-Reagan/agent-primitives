@@ -29,7 +29,7 @@ Settle the Build phase (`/build`) into **4 flat, single-responsibility, non-over
 | --- | --- | --- |
 | `build-core-refinement` | Tighten `skills/build-from-plan/SKILL.md` (absorb incremental slice-by-slice execution discipline and pass applicable conditional Build skills into the fresh builder prompt without conversation history) and keep `skills/build-from-plan/references/parallel-build.md` sharp for worktree and competing-candidate builds. | — |
 | `build-conditional-skills` | Author the 3 new flat skills: `skills/test-driven-development/SKILL.md`, `skills/source-driven-development/SKILL.md`, and `skills/debugging-and-error-recovery/SKILL.md` with strict zero-overlap boundaries against `build-from-plan`, `simplify-tests`, `encode-guardrails`, and `run-checks`. | — |
-| `build-wiring-and-docs` | Update `commands-source/build.toml` (Always + Conditional skills, `<=25` line prompt) and regenerate wrappers (`scripts/sync-commands.sh`), update `skills/check-install/scripts/status.py` (`OUR_SKILLS`), `skills/magus/SKILL.md`, `README.md`, `docs/getting-started.md`, `docs/cursor-setup.md`, `docs/framework-architecture.html`, `research/inspo/addy-osmani/agent-skills.md`, `research/inspo/lauren-tan/pstack.md`, and bump all 6 manifests from `0.4.0` to `0.5.0`. | `build-core-refinement`, `build-conditional-skills` |
+| `build-wiring-and-docs` | Update `commands-source/build.toml` (Always + Conditional skills, `<=25` line prompt) and regenerate wrappers (`scripts/sync-commands.sh`), update `skills/check-install/scripts/status.py` (`OUR_SKILLS`), `skills/magus/SKILL.md`, `README.md`, `docs/getting-started.md`, `docs/cursor-setup.md`, `docs/framework-architecture.html`, `laputa-vault/research/inspo/addy-osmani/agent-skills.md`, `laputa-vault/research/inspo/lauren-tan/pstack.md`, and bump all 6 manifests from `0.4.0` to `0.5.0`. | `build-core-refinement`, `build-conditional-skills` |
 
 Build order: (`build-core-refinement` || `build-conditional-skills`) -> `build-wiring-and-docs`
 
@@ -75,8 +75,8 @@ commands-source/build.toml                      # UPDATED: list Always + Conditi
 README.md, docs/getting-started.md,             # UPDATED: Build skill table, walkthrough, cursor setup, diagram
 docs/cursor-setup.md,
 docs/framework-architecture.html
-research/inspo/addy-osmani/agent-skills.md,     # UPDATED: reflect adopted Build skills
-research/inspo/lauren-tan/pstack.md
+laputa-vault/research/inspo/addy-osmani/agent-skills.md,     # UPDATED: reflect adopted Build skills
+laputa-vault/research/inspo/lauren-tan/pstack.md
 package.json, plugin.json, .*-plugin/*.json     # UPDATED: version 0.4.0 -> 0.5.0
 ```
 
@@ -127,16 +127,16 @@ This repo has no unit-test runner; verification is structural and contract-based
 1. **4 Build skills, 28 total skills in `skills/`:** `build-from-plan` (Always), `test-driven-development` (Conditional), `source-driven-development` (Conditional), and `debugging-and-error-recovery` (Conditional) exist under `skills/`, are model-invocable, under 500 lines each, and listed in `skills/check-install/scripts/status.py` (`OUR_SKILLS`).
 2. **Single-source `/build` command synced across all 3 harnesses:** `commands-source/build.toml` lists all 4 skills, stays `<=25` lines in `prompt`, and `bash scripts/sync-commands.sh --check` exits `0`.
 3. **Fresh-context builder + slice-by-slice discipline:** `skills/build-from-plan/SKILL.md` enforces slice-by-slice execution, keeps `references/parallel-build.md` as its sole private reference (no `shared/definition-of-done.md`), and forwards applicable conditional Build skill names into the fresh builder prompt without leaking conversation history.
-4. **No dedicated builder subagent:** `agents/` still contains only `comment-hater.md` (preserving `research/inspo/lauren-tan/pstack.md:13`).
-5. **Docs, routing, and version parity:** `README.md`, `skills/magus/SKILL.md`, `docs/getting-started.md`, `docs/cursor-setup.md`, `docs/framework-architecture.html`, and `research/inspo/` notes reflect the 4-skill Build architecture; all 6 manifests are at version `0.5.0`; `bash scripts/validate.sh` exits `0`.
+4. **No dedicated builder subagent:** `agents/` still contains only `comment-hater.md` (preserving `laputa-vault/research/inspo/lauren-tan/pstack.md:13`).
+5. **Docs, routing, and version parity:** `README.md`, `skills/magus/SKILL.md`, `docs/getting-started.md`, `docs/cursor-setup.md`, `docs/framework-architecture.html`, and `laputa-vault/research/inspo/` notes reflect the 4-skill Build architecture; all 6 manifests are at version `0.5.0`; `bash scripts/validate.sh` exits `0`.
 
 ## Out of Scope (Deferred)
 
 - **Refining and refactoring root `references/` & `scripts/sync-references.sh` (including stale Addy names in `references/definition-of-done.md`):** Tracked in [issue #28](https://github.com/Tyler-Reagan/agent-primitives/issues/28); none of the 5 root `references/` files are currently shared across more than one skill, and `definition-of-done.md` duplicates adjacent phases if pulled into Build.
-- **Dedicated `agents/builder.md` subagent or per-role model configs:** Explicitly excluded per `research/inspo/lauren-tan/pstack.md:13`; `build-from-plan` already briefs its fresh builder from the plan.
+- **Dedicated `agents/builder.md` subagent or per-role model configs:** Explicitly excluded per `laputa-vault/research/inspo/lauren-tan/pstack.md:13`; `build-from-plan` already briefs its fresh builder from the plan.
 - **Standalone `incremental-implementation` skill:** Redundant with `write-plan` (vertical S/M slicing) + `build-from-plan` (slice-by-slice execution).
 - **Standalone `arena` skill:** Competing-candidate parallel builds stay lightweight inside `skills/build-from-plan/references/parallel-build.md`.
-- **`context-engineering` skill and `poteto-mode` playbooks:** Already covered by fresh-context phase boundaries (`build-from-plan`) and `unslop-agent-docs`, or explicitly excluded by attended-workflow philosophy (`research/inspo/lauren-tan/pstack.md:13`).
+- **`context-engineering` skill and `poteto-mode` playbooks:** Already covered by fresh-context phase boundaries (`build-from-plan`) and `unslop-agent-docs`, or explicitly excluded by attended-workflow philosophy (`laputa-vault/research/inspo/lauren-tan/pstack.md:13`).
 - **`architect` skill (`pstack`):** Overlaps with `/spec` (`write-spec`) and `/plan` (`write-plan`).
 - **Changes to non-Build phases (`/plan`, `/tidy`, `/test`, `/review`, `/ship`):** Deferred to their own phase-architecture specs.
 
@@ -148,7 +148,7 @@ This repo has no unit-test runner; verification is structural and contract-based
   - `skills/write-plan/SKILL.md:37-94` already produces vertically sliced S/M tasks (`<=5` files) with per-task `Read first`, `Files`, `Acceptance criteria`, `Verify`, `Commit`, and checkpoints every 2-3 tasks.
   - All 5 root `references/*.md` files are single-consumer today (4 only in `shipping-and-launch`, 1 only in `git-workflow-and-versioning`); `references/definition-of-done.md:21-51` overlaps `/plan`, `/tidy`, `/test`, and `/ship`.
   - `scripts/validate.sh:296-303` reserves `ship`, `verify`, `simplify`, and all phase command names; none of `test-driven-development`, `source-driven-development`, or `debugging-and-error-recovery` collide.
-  - `research/inspo/lauren-tan/pstack.md:13` records the standing decision against `poteto-mode` playbooks, `poteto-agent`/`worker.md`, and per-role models.
+  - `laputa-vault/research/inspo/lauren-tan/pstack.md:13` records the standing decision against `poteto-mode` playbooks, `poteto-agent`/`worker.md`, and per-role models.
   - `package.json:3` (and all 6 manifests) are currently at version `0.4.0`.
 - **Decisions:**
   - **Build skill lineup (settled by user):** 4 flat skills — `build-from-plan` (Always) + `test-driven-development`, `source-driven-development`, `debugging-and-error-recovery` (Conditional).

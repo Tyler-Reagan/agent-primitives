@@ -130,7 +130,7 @@ This repo has no unit-test runner; verification is structural and contract-based
    - Guardrail encoding lives only in `encode-guardrails`.
    - Factual dead-code deletion (prod + tests) lives only in `prune-dead-code`.
    - Behavioral test-contract auditing lives only in `simplify-tests`.
-   - No dangling references to removed `no-comments`, `unslop`, `no-prose`, `tighten-boundaries-and-types`, `code-simplification`, `trim-test-bloat`, or `comment-sicko` remain outside `RETIRED_SKILLS` in `status.py` and `docs/seeds/` / `research/`.
+   - No dangling references to removed `no-comments`, `unslop`, `no-prose`, `tighten-boundaries-and-types`, `code-simplification`, `trim-test-bloat`, or `comment-sicko` remain outside `RETIRED_SKILLS` in `status.py` and `docs/seeds/`.
 4. **Install checker smoke test:** Run `python3 skills/check-install/scripts/status.py` and verify valid JSON output with `code-simplification`, `no-comments`, `no-prose`, `tighten-boundaries-and-types`, `trim-test-bloat`, and `unslop` in `RETIRED_SKILLS` and all 8 Tidy skill names in `OUR_SKILLS`.
 
 ## Boundaries

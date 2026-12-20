@@ -188,6 +188,5 @@ Skills run in ascending inference order: Low (factual and pattern checks), Mediu
 | `.cursor-plugin/` | Cursor plugin manifest |
 | `plugin.json` | Agent Plugins manifest |
 | `docs/` | Visual architecture diagram ([`framework-architecture.html`](docs/framework-architecture.html)), getting-started guide, per-harness setup guides, and phase artifacts |
-| `research/` | Stateful notes on design philosophy and `inspo/` references |
 | `scripts/` | `validate.sh`, `sync-commands.sh`, `sync-references.sh`, and `python.sh` |
 | `AGENTS.md`, `CONTRIBUTING.md` | Contributor invariants, repo map, and skill authoring guide |
