@@ -1,6 +1,6 @@
 ---
 name: source-driven-development
-description: Grounds framework, library, SDK, and tool implementation in authoritative official documentation matched to the project's actual installed dependency versions. Use when integrating external APIs, configuring unfamiliar frameworks or libraries, upgrading dependencies, or in the Build phase (/build) when tasks rely on version-sensitive external APIs.
+description: Grounds framework and library code in official docs matched to the installed versions. Use when integrating external APIs, configuring unfamiliar frameworks, upgrading dependencies, or in /build.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Addy Osmani

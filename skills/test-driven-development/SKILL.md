@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Drives implementation through failing behavioral tests written before production code, proportioning unit, integration, and end-to-end coverage around public interfaces. Use when implementing new logic, changing observable behavior, fixing bugs that need regression coverage, or in the Build phase (/build) when tasks require new tests.
+description: Drives implementation through failing behavioral tests written before production code. Use when implementing new logic, changing behavior, fixing bugs needing regression tests, or in /build.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Addy Osmani and Lauren Tan (pstack/tdd)

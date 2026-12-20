@@ -1,6 +1,6 @@
 ---
 name: debugging-and-error-recovery
-description: Diagnoses broken builds, failing tests, and runtime bugs through a systematic stop-the-line root-cause loop ending in a regression test. Use when a build breaks, tests fail unexpectedly, a runtime defect needs fixing, or in the Build phase (/build) when investigating bugs or unexpected failures.
+description: Diagnoses failing builds, tests, and runtime bugs through a stop-the-line root-cause loop ending in a regression test. Use when something breaks unexpectedly or a bug needs fixing.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Addy Osmani and Lauren Tan (pstack/bug-fix)
