@@ -1,6 +1,6 @@
 ---
 name: eli5
-description: Explains a change or topic to someone who knows nothing about it, as one HTML page with big pictures and few words. Use when the user asks for an ELI5 or a plain explanation page.
+description: Explains a change or topic to a newcomer as one HTML page with big pictures and few words. Use when the user asks for an ELI5 or a plain explanation page.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan)

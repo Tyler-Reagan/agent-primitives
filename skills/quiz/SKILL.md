@@ -1,6 +1,6 @@
 ---
 name: quiz
-description: Checks that the user understands a change before they merge it, with an HTML report on the diff and a quiz they must pass. Use when the user asks to be quizzed on a diff, branch, commit range, PR or path before merging.
+description: Checks the user understands a change before merging, with an HTML report and a quiz. Use when the user asks to be quizzed on a diff, branch, commit range, PR, or path.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar

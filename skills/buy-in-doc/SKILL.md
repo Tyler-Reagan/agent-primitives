@@ -1,6 +1,6 @@
 ---
 name: buy-in-doc
-description: Packages a change's prototype, plan and implementation notes into one doc the user can share to get buy-in on shipping it, leading with the demo. Use when the user asks for a buy-in doc, pitch or write-up to share before shipping.
+description: Packages a change's prototype, plan, and notes into a shareable doc that leads with the demo. Use when the user asks for a buy-in doc, pitch, or write-up before shipping.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Thariq Shihipar
