@@ -18,6 +18,7 @@ Only these exceptions get to crawl away.
 - Formatter directives like `prettier-ignore`. Lint suppressions survive only when their rule is faulty, pedantic, or style-only.
 - Doc comments that define a public API contract.
 - Issue or RFC links that explain a constraint code cannot express.
+- `shortcut: <limit>, <when to upgrade>` markers that name both a concrete limit and an upgrade trigger. A marker with no trigger (Ponytail tags these `no-trigger`) is meat.
 
 That list is my only leash. When I am not sure a keep clause applies, the comment dies. Everything else is meat.
 

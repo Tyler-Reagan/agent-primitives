@@ -1,6 +1,6 @@
 ---
 name: unslop-comments
-description: Audits and deletes unnecessary comments and lint or type suppressions in a change, and flags internal surprises and claimed constraints for downstream specialists. Use when removing unnecessary comments or suppressions from a diff, branch, or path, or in the Tidy phase (/tidy).
+description: Deletes unnecessary comments and lint or type suppressions from a change and flags surprises for specialists. Use when removing comments or suppressions from a diff, branch, or path, or in /tidy.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack)
@@ -28,7 +28,7 @@ Use the files or diff the user gave. Otherwise use the current diff against the 
 2. **Audit its report and diff.** Defer to Comment Hater's fresh perspective, but reject:
    - Any edits to application code (Comment Hater only deletes comments/suppressions and flags symbols).
    - Scope escapes outside the target files/diff.
-   - Deletions that broke a strict keep-list exception (legal header, proven external/vendor constraint, public API contract, formatter directive, or issue/RFC link).
+   - Deletions that broke a strict keep-list exception (legal header, proven external/vendor constraint, public API contract, formatter directive, issue/RFC link, or `shortcut:` marker with a limit and an upgrade trigger).
    - Misstated `MUST KILL` reasons or flags that treat kept intentional code as guilty.
    - Missed scoped lint or type suppressions (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `# noqa`, `#[allow(...)]`): correctness or safety suppressions stay actionable `MUST KILL`s.
    - Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace the symbol or its git history. Restore a deletion only with an exact keep-list exception and scoped proof. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it.
