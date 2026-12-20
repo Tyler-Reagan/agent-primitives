@@ -12,7 +12,7 @@ fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
 PHASE_COMMANDS="ideate spec plan build tidy test review ship"
-TOP_FILES=" AGENTS.md CLAUDE.md CONTRIBUTING.md LICENSE README.md package.json plugin.json .gitignore .gitattributes "
+TOP_FILES=" AGENTS.md CONTRIBUTING.md LICENSE README.md package.json .gitignore .gitattributes "
 # Prints the front matter as tab-separated records: key<TAB>value, plus "meta<TAB>line" for
 # lines nested under metadata and "fm<TAB>end" when the closing --- is found.
 front_matter() {

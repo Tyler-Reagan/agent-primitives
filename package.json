@@ -1,18 +1,16 @@
 {
   "name": "agent-primitives",
-  "version": "0.5.0",
-  "description": "Tyler Reagan's development-workflow skills and lifecycle phase commands (/ideate /spec /plan /build /tidy /test /review /ship), written OpenCode-first; also for Claude Code, Cursor, and Antigravity.",
-  "type": "module",
-  "exports": {
-    ".": "./opencode-plugin/index.ts"
-  },
-  "files": ["opencode-plugin", "skills", "agents", ".opencode/commands"],
-  "dependencies": {
-    "@opencode/plugin": "latest"
+  "version": "0.6.0",
+  "description": "Tyler Reagan's development-workflow skills, phase prompts (/ideate /spec /plan /build /tidy /test /review /ship) and builder/plan-reviewer agents, as a pi package.",
+  "keywords": ["pi-package", "skills", "agents", "workflow"],
+  "files": ["skills", "prompts", "agents"],
+  "pi": {
+    "skills": ["./skills"],
+    "prompts": ["./prompts"],
+    "subagents": { "agents": ["./agents"] }
   },
   "author": "Tyler Reagan (https://github.com/Tyler-Reagan)",
   "homepage": "https://github.com/Tyler-Reagan/agent-primitives",
   "repository": "github:Tyler-Reagan/agent-primitives",
-  "license": "MIT",
-  "keywords": ["opencode", "opencode-plugin", "skills", "agents", "workflow"]
+  "license": "MIT"
 }
