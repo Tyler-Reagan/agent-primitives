@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>agent-primitives v0.5.0 — Framework Architecture</title>
+<title>agent-primitives v0.6.0 — Framework Architecture</title>
 <style>
   :root {
     --bg: #0b0e14;
@@ -424,12 +424,12 @@
     <div class="title-block">
       <h1>
         agent-primitives
-        <span class="badge create">v0.5.0</span>
-        <span class="badge ok">OpenCode · Claude Code · Antigravity · Cursor</span>
+        <span class="badge create">v0.6.0</span>
+        <span class="badge ok">pi package</span>
       </h1>
       <p class="subtitle">
-        Visual architecture of the development-workflow framework. Eight phase commands, 28 portable skills,
-        and one dedicated subagent built from one source of truth.
+        Visual architecture of the development-workflow framework. Eight phase prompts, 26 portable skills,
+        and three agents, packaged for pi.
       </p>
     </div>
     <div class="header-actions">
@@ -443,12 +443,8 @@
       <div class="lbl">Create (4) · Refine (3) · Release (1)</div>
     </div>
     <div class="stat">
-      <div class="num" style="color:var(--meta)">28 Skills + 1 Agent</div>
-      <div class="lbl">22 lifecycle · 6 non-lifecycle · <code>comment-hater</code></div>
-    </div>
-    <div class="stat">
-      <div class="num" style="color:var(--release)">4 Harnesses</div>
-      <div class="lbl">OpenCode · Claude Code · Antigravity · Cursor</div>
+      <div class="num" style="color:var(--meta)">26 Skills + 3 Agents</div>
+      <div class="lbl">22 lifecycle · 4 non-lifecycle · <code>builder</code> · <code>plan-reviewer</code> · <code>comment-hater</code></div>
     </div>
     <div class="stat">
       <div class="num" style="color:var(--oob)">2 Output Zones</div>
@@ -459,9 +455,7 @@
   <nav class="tabs" aria-label="Architecture views">
     <button class="tab-btn active" data-tab="all" type="button">All Views</button>
     <button class="tab-btn" data-tab="lifecycle" type="button">1. Lifecycle &amp; Contracts</button>
-    <button class="tab-btn" data-tab="wiring" type="button">2. Entry Points &amp; Routing</button>
-    <button class="tab-btn" data-tab="catalog" type="button">3. Skills Catalog</button>
-    <button class="tab-btn" data-tab="harnesses" type="button">4. Multi-Harness &amp; Plan Mode</button>
+    <button class="tab-btn" data-tab="catalog" type="button">2. Skills Catalog</button>
   </nav>
 
   <!-- PANEL 1: LIFECYCLE -->
@@ -515,7 +509,6 @@
           <text x="83" y="76" text-anchor="middle" fill="var(--create)" font-size="12.5" font-weight="700" font-family="var(--mono)">/ideate</text>
           <text x="83" y="94" text-anchor="middle" fill="var(--text)" font-size="10.5">collect-seed</text>
           <text x="83" y="109" text-anchor="middle" fill="var(--muted)" font-size="10">plant-seed</text>
-          <text x="83" y="127" text-anchor="middle" fill="var(--create)" font-size="9.5" font-family="var(--mono)">plan-mode</text>
         </g>
 
         <g class="phase-node" data-phase="spec">
@@ -602,241 +595,22 @@
     <div class="inspector" id="phaseInspector" aria-live="polite"></div>
   </section>
 
-  <!-- PANEL 2: ENTRY POINTS & ROUTING -->
-  <section class="panel" data-section="wiring">
-    <div class="panel-head">
-      <h2>2. Entry points and magus routing</h2>
-      <span class="hint">Phase commands own their skills and run conditions. <code>magus</code> routes unstructured asks and sets baseline operating behaviors.</span>
-    </div>
-
-    <div class="svg-box">
-      <svg viewBox="0 0 1120 330" role="img" aria-label="Entry points and routing diagram">
-        <defs>
-          <marker id="a2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M0,1 L9,5 L0,9 z" fill="var(--muted)" />
-          </marker>
-          <marker id="a2m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M0,1 L9,5 L0,9 z" fill="var(--meta)" />
-          </marker>
-        </defs>
-
-        <!-- User -->
-        <rect x="20" y="126" width="132" height="74" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="2" />
-        <text x="86" y="158" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">User Task</text>
-        <text x="86" y="178" text-anchor="middle" fill="var(--muted)" font-size="10.5">3 entry points</text>
-
-        <!-- Entry 1 -->
-        <rect x="210" y="20" width="260" height="82" rx="10" fill="var(--create-bg)" stroke="var(--create)" stroke-width="1.8" />
-        <text x="226" y="43" fill="var(--create)" font-size="12" font-weight="700" font-family="var(--mono)">Entry 1: Phase Command</text>
-        <text x="226" y="62" fill="var(--text)" font-size="11">/ideate /spec /plan /build</text>
-        <text x="226" y="79" fill="var(--text)" font-size="11">/tidy /test /review /ship</text>
-        <text x="226" y="94" fill="var(--muted)" font-size="10">Owns skill list, conditions, contracts</text>
-
-        <!-- Entry 2 -->
-        <rect x="210" y="124" width="260" height="82" rx="10" fill="var(--meta-bg)" stroke="var(--meta)" stroke-width="1.8" />
-        <text x="226" y="147" fill="var(--meta)" font-size="12" font-weight="700" font-family="var(--mono)">Entry 2: Unstructured Ask</text>
-        <text x="226" y="166" fill="var(--text)" font-size="11">Model auto-loads magus</text>
-        <text x="226" y="183" fill="var(--muted)" font-size="10.5">Routes to a phase command or skill</text>
-        <text x="226" y="198" fill="var(--muted)" font-size="10">Skipped when a phase command runs</text>
-
-        <!-- Entry 3 -->
-        <rect x="210" y="228" width="260" height="82" rx="10" fill="var(--oob-bg)" stroke="var(--oob)" stroke-width="1.8" />
-        <text x="226" y="251" fill="var(--oob)" font-size="12" font-weight="700" font-family="var(--mono)">Entry 3: Skill Alone</text>
-        <text x="226" y="270" fill="var(--text)" font-size="11">e.g. prune-dead-code, quiz, eli5</text>
-        <text x="226" y="287" fill="var(--muted)" font-size="10.5">Invoked directly by name or trigger</text>
-        <text x="226" y="302" fill="var(--muted)" font-size="10">Self-contained standalone workflow</text>
-
-        <!-- Magus core box -->
-        <rect x="540" y="94" width="260" height="126" rx="12" fill="var(--surface)" stroke="var(--meta)" stroke-width="2" />
-        <text x="558" y="118" fill="var(--meta)" font-size="13" font-weight="700" font-family="var(--mono)">magus (Meta Skill)</text>
-        <text x="558" y="140" fill="var(--text)" font-size="11">• 6 core operating behaviors</text>
-        <text x="558" y="159" fill="var(--text)" font-size="11">• Starting-phase routing table</text>
-        <text x="558" y="178" fill="var(--text)" font-size="11">• Name-only Skill index</text>
-        <text x="558" y="197" fill="var(--text)" font-size="11">• Conditional &amp; on-demand triggers</text>
-        <text x="558" y="213" fill="var(--muted)" font-size="10" font-family="var(--mono)">same role as using-agent-skills</text>
-
-        <!-- Portable skills box -->
-        <rect x="540" y="240" width="556" height="70" rx="10" fill="var(--surface)" stroke="var(--oob)" stroke-width="1.6" />
-        <text x="558" y="264" fill="var(--oob)" font-size="12" font-weight="700" font-family="var(--mono)">Portable Skill Bodies (skills/*/SKILL.md)</text>
-        <text x="558" y="284" fill="var(--text)" font-size="11">Plain English goals · No harness tool names · Self-contained references</text>
-        <text x="558" y="300" fill="var(--muted)" font-size="10">All phase skills remain model-invocable. Only phase commands and check-install opt out.</text>
-
-        <!-- Phase execution box -->
-        <rect x="850" y="20" width="246" height="82" rx="10" fill="var(--surface)" stroke="var(--create)" stroke-width="1.6" />
-        <text x="866" y="44" fill="var(--create)" font-size="12" font-weight="700" font-family="var(--mono)">Phase Execution</text>
-        <text x="866" y="64" fill="var(--text)" font-size="11">Input → Owned Skills → Output</text>
-        <text x="866" y="81" fill="var(--muted)" font-size="10.5">Stops at declared checkpoint</text>
-
-        <!-- Arrows -->
-        <path d="M 152 145 C 180 145, 180 61, 206 61" fill="none" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#a2)" />
-        <line x1="152" y1="163" x2="206" y2="163" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#a2)" />
-        <path d="M 152 181 C 180 181, 180 269, 206 269" fill="none" stroke="var(--muted)" stroke-width="1.8" marker-end="url(#a2)" />
-
-        <line x1="470" y1="61" x2="846" y2="61" stroke="var(--create)" stroke-width="1.8" marker-end="url(#a2)" />
-        <line x1="470" y1="165" x2="536" y2="165" stroke="var(--meta)" stroke-width="1.8" marker-end="url(#a2m)" />
-        <path d="M 340 124 L 340 106" fill="none" stroke="var(--meta)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#a2m)" />
-        <line x1="470" y1="274" x2="536" y2="274" stroke="var(--oob)" stroke-width="1.8" marker-end="url(#a2)" />
-        <path d="M 973 102 L 973 236" fill="none" stroke="var(--create)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a2)" />
-        <path d="M 670 220 L 670 236" fill="none" stroke="var(--meta)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a2m)" />
-      </svg>
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Entry point</th>
-          <th>Behavior</th>
-          <th>Skills invoked</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Phase command</strong> (<code>/tidy</code>, <code>/spec</code>, …)</td>
-          <td>Runs the phase contract (<code>Input</code>, <code>Output</code>, <code>Stop</code>) directly</td>
-          <td>Owned skills per <code>commands-source/&lt;phase&gt;.toml</code></td>
-        </tr>
-        <tr>
-          <td><strong>Task routed by <code>magus</code></strong></td>
-          <td>Applies the 6 core operating behaviors and routes where the task starts</td>
-          <td>Recommends the matching phase command (or invokes a standalone skill)</td>
-        </tr>
-        <tr>
-          <td><strong>Skill alone</strong> (direct call)</td>
-          <td>Runs standalone without phase-command wrappers or <code>magus</code></td>
-          <td>The named skill only</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
   <!-- PANEL 3: SKILL CATALOG -->
   <section class="panel" data-section="catalog">
     <div class="panel-head">
-      <h2>3. Skills and dedicated subagent</h2>
+      <h2>2. Skills</h2>
       <span class="hint">Filter by lifecycle group</span>
     </div>
 
     <div class="filters" id="skillFilters">
-      <button class="filter-btn active" data-filter="all" type="button">All Skills (28)</button>
+      <button class="filter-btn active" data-filter="all" type="button">All Skills (26)</button>
       <button class="filter-btn" data-filter="create" type="button">Create (9)</button>
       <button class="filter-btn" data-filter="refine" type="button">Refine (10)</button>
       <button class="filter-btn" data-filter="release" type="button">Release (3)</button>
-      <button class="filter-btn" data-filter="nonlifecycle" type="button">Meta, Understand, Out of Band (6)</button>
+      <button class="filter-btn" data-filter="nonlifecycle" type="button">Understand and Out of Band (4)</button>
     </div>
 
     <div class="grid-cards" id="skillGrid"></div>
-  </section>
-
-  <!-- PANEL 4: MULTI-HARNESS & PLAN MODE -->
-  <section class="panel" data-section="harnesses">
-    <div class="panel-head">
-      <h2>4. Multi-harness build pipeline and OpenCode Plan-mode boundary</h2>
-      <span class="hint">Authored once, synced into native wrappers, verified by <code>scripts/validate.sh</code></span>
-    </div>
-
-    <div class="svg-box">
-      <svg viewBox="0 0 1120 340" role="img" aria-label="Multi-harness build and distribution pipeline">
-        <defs>
-          <marker id="a4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M0,1 L9,5 L0,9 z" fill="var(--muted)" />
-          </marker>
-        </defs>
-
-        <!-- Sources -->
-        <text x="20" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">SINGLE SOURCES OF TRUTH</text>
-        <rect x="20" y="36" width="230" height="62" rx="9" fill="var(--surface)" stroke="var(--create)" stroke-width="1.6" />
-        <text x="34" y="59" fill="var(--create)" font-size="11.5" font-weight="700" font-family="var(--mono)">commands-source/*.toml</text>
-        <text x="34" y="79" fill="var(--muted)" font-size="10.5">8 phase commands (TOML)</text>
-
-        <rect x="20" y="114" width="230" height="58" rx="9" fill="var(--surface)" stroke="var(--meta)" stroke-width="1.6" />
-        <text x="34" y="137" fill="var(--meta)" font-size="11.5" font-weight="700" font-family="var(--mono)">skills/&lt;name&gt;/SKILL.md</text>
-        <text x="34" y="156" fill="var(--muted)" font-size="10.5">28 flat portable skills</text>
-
-        <rect x="20" y="188" width="230" height="58" rx="9" fill="var(--surface)" stroke="var(--refine)" stroke-width="1.6" />
-        <text x="34" y="211" fill="var(--refine)" font-size="11.5" font-weight="700" font-family="var(--mono)">agents/comment-hater.md</text>
-        <text x="34" y="230" fill="var(--muted)" font-size="10.5">Dedicated subagent definition</text>
-
-        <rect x="20" y="262" width="230" height="54" rx="9" fill="var(--surface)" stroke="var(--oob)" stroke-width="1.6" />
-        <text x="34" y="285" fill="var(--oob)" font-size="11.5" font-weight="700" font-family="var(--mono)">references/*.md</text>
-        <text x="34" y="303" fill="var(--muted)" font-size="10.5">Shared checklists</text>
-
-        <!-- Sync Scripts -->
-        <text x="315" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">GENERATORS &amp; SYNC</text>
-        <rect x="315" y="36" width="225" height="94" rx="9" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6" />
-        <text x="330" y="58" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--mono)">sync-commands.sh</text>
-        <text x="330" y="77" fill="var(--muted)" font-size="10.5">→ .opencode/commands/*.md</text>
-        <text x="330" y="94" fill="var(--muted)" font-size="10.5">→ .claude/commands/*.md</text>
-        <text x="330" y="111" fill="var(--muted)" font-size="10.5">→ .antigravity/commands/*/SKILL.md</text>
-
-        <rect x="315" y="188" width="225" height="82" rx="9" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6" />
-        <text x="330" y="211" fill="var(--text)" font-size="11.5" font-weight="700" font-family="var(--mono)">sync-references.sh</text>
-        <text x="330" y="231" fill="var(--muted)" font-size="10.5">→ skills/unslop-comments/references/</text>
-        <text x="342" y="245" fill="var(--muted)" font-size="10">comment-hater.md (byte-identical)</text>
-        <text x="330" y="261" fill="var(--muted)" font-size="10.5">→ skills/*/references/shared/</text>
-
-        <!-- Validator -->
-        <rect x="315" y="284" width="225" height="40" rx="9" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.6" />
-        <text x="427" y="309" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="700" font-family="var(--mono)">scripts/validate.sh (bash 3.2)</text>
-
-        <!-- Target Harnesses -->
-        <text x="615" y="24" fill="var(--muted)" font-size="11" font-weight="700" font-family="var(--mono)">HARNESS ADAPTERS (all manifests v0.5.0)</text>
-        <rect x="615" y="36" width="485" height="72" rx="9" fill="var(--release-bg)" stroke="var(--release)" stroke-width="1.8" />
-        <text x="631" y="58" fill="var(--release)" font-size="12" font-weight="700" font-family="var(--mono)">OpenCode (Recommended) · package.json → opencode-plugin/index.ts</text>
-        <text x="631" y="77" fill="var(--text)" font-size="10.5">Registers skills/, agents/, .opencode/commands/ at load; copies nothing.</text>
-        <text x="631" y="94" fill="var(--muted)" font-size="10.5">Plan agent switch for /ideate, /spec, /plan + 8 edit rules (docs/ and agent-pages/).</text>
-
-        <rect x="615" y="122" width="485" height="58" rx="9" fill="var(--surface)" stroke="var(--create)" stroke-width="1.5" />
-        <text x="631" y="145" fill="var(--create)" font-size="12" font-weight="700" font-family="var(--mono)">Claude Code · .claude-plugin/plugin.json &amp; marketplace.json</text>
-        <text x="631" y="165" fill="var(--muted)" font-size="10.5">Native plugin: skills/, agents/, and /agent-primitives:&lt;phase&gt; commands.</text>
-
-        <rect x="615" y="194" width="485" height="58" rx="9" fill="var(--surface)" stroke="var(--meta)" stroke-width="1.5" />
-        <text x="631" y="217" fill="var(--meta)" font-size="12" font-weight="700" font-family="var(--mono)">Antigravity · .antigravity-plugin/plugin.json</text>
-        <text x="631" y="237" fill="var(--muted)" font-size="10.5">Native plugin: skills/ and .antigravity/commands (&lt;phase&gt; as /name-only skills).</text>
-
-        <rect x="615" y="266" width="485" height="58" rx="9" fill="var(--surface)" stroke="var(--oob)" stroke-width="1.5" />
-        <text x="631" y="289" fill="var(--oob)" font-size="12" font-weight="700" font-family="var(--mono)">Cursor &amp; Universal · npx skills add / .cursor-plugin/plugin.json</text>
-        <text x="631" y="309" fill="var(--muted)" font-size="10.5">Skills-only route uses synced comment-hater.md fallback; invoke skills directly.</text>
-
-        <!-- Connectors -->
-        <line x1="250" y1="67" x2="311" y2="67" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a4)" />
-        <line x1="250" y1="217" x2="311" y2="217" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a4)" />
-        <path d="M 250 289 C 280 289, 280 245, 311 245" fill="none" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a4)" />
-
-        <line x1="540" y1="68" x2="611" y2="68" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a4)" />
-        <path d="M 540 88 C 578 88, 578 148, 611 148" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a4)" />
-        <path d="M 540 108 C 570 108, 570 220, 611 220" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#a4)" />
-        <path d="M 250 144 C 585 144, 580 292, 611 292" fill="none" stroke="var(--meta)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a4)" />
-      </svg>
-    </div>
-
-    <div class="two-col">
-      <div class="card">
-        <div class="card-top">
-          <span class="card-title" style="color:var(--ok)">OpenCode Plan Agent: allowed edit globs</span>
-          <span class="badge ok">8 rules</span>
-        </div>
-        <p class="card-desc">Applied by <code>opencode-plugin/index.ts</code> for <code>/ideate</code>, <code>/spec</code>, and <code>/plan</code> in both relative and absolute (<code>*/</code>) forms:</p>
-        <div class="pill-row">
-          <span class="pill">docs/seeds/*</span>
-          <span class="pill">*/docs/seeds/*</span>
-          <span class="pill">docs/spec-*.md</span>
-          <span class="pill">*/docs/spec-*.md</span>
-          <span class="pill">docs/plan-*.md</span>
-          <span class="pill">*/docs/plan-*.md</span>
-          <span class="pill">agent-pages/*</span>
-          <span class="pill">*/agent-pages/*</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <span class="card-title" style="color:var(--danger)">OpenCode Plan Agent: denied paths</span>
-          <span class="badge" style="color:var(--danger);border-color:var(--danger);background:var(--danger-bg)">Guardrail</span>
-        </div>
-        <p class="card-desc">Every other file edit (source code, <code>README.md</code>, other <code>docs/*.md</code>) stays denied. The plugin rewrites the denial message to name <code>docs/</code> (seeds, specs, plans) and <code>agent-pages/</code> (HTML pages) instead of <code>~/.opencode/plan</code>.</p>
-        <p class="card-meta"><code>make-pages</code>, <code>quiz</code>, <code>buy-in-doc</code>, and <code>eli5</code> write HTML to <code>agent-pages/</code> (globally gitignored) so pages open in the browser pane.</p>
-      </div>
-    </div>
   </section>
 
   <footer>
@@ -850,7 +624,6 @@ const PHASES = {
     cmd: "/ideate",
     meta: "Create",
     metaClass: "create",
-    planMode: true,
     input: "The idea or ask, plus any matching seed in docs/seeds/.",
     output: "docs/seeds/<idea-name>.md, then docs/seeds/<idea-name>.planted.md if planted.",
     stop: "After each seed file is saved, for the user's confirmation.",
@@ -861,7 +634,6 @@ const PHASES = {
     cmd: "/spec",
     meta: "Create",
     metaClass: "create",
-    planMode: true,
     input: "The task, and any matching seed in docs/seeds/.",
     output: "docs/spec-<slug>.md.",
     stop: "After the spec is saved, for explicit user approval.",
@@ -872,7 +644,6 @@ const PHASES = {
     cmd: "/plan",
     meta: "Create",
     metaClass: "create",
-    planMode: true,
     input: "The approved docs/spec-<slug>.md, or the path given.",
     output: "docs/plan-<slug>.md.",
     stop: "After the plan is saved, for explicit user approval.",
@@ -883,7 +654,6 @@ const PHASES = {
     cmd: "/build",
     meta: "Create",
     metaClass: "create",
-    planMode: false,
     input: "docs/plan-<slug>.md, or the path given.",
     output: "Commits as the plan says, and <plan>-notes.md next to the plan.",
     stop: "After the fresh builder reports and each DECISION-CHANGING deviation is put to the user.",
@@ -899,7 +669,6 @@ const PHASES = {
     cmd: "/tidy",
     meta: "Refine",
     metaClass: "refine",
-    planMode: false,
     input: "Target given, else branch since merge-base plus uncommitted changes.",
     output: "Edits in place and a report (+ Tidy section in <plan>-notes.md with a plan).",
     stop: "After the report.",
@@ -919,7 +688,6 @@ const PHASES = {
     cmd: "/test",
     meta: "Refine",
     metaClass: "refine",
-    planMode: false,
     input: "Plan's acceptance checks (when a plan exists), plus project lint, build, and tests.",
     output: "Real command output under Acceptance checks in <plan>-notes.md (or chat report).",
     stop: "After the report. Meaningful code fixes restart Refine at /tidy.",
@@ -930,7 +698,6 @@ const PHASES = {
     cmd: "/review",
     meta: "Refine",
     metaClass: "refine",
-    planMode: false,
     input: "The diff, plus the plan and <plan>-notes.md when they exist.",
     output: "Findings by severity and deviations (+ Review section in <plan>-notes.md).",
     stop: "After the findings. Code edits from review restart Refine at /tidy.",
@@ -941,7 +708,6 @@ const PHASES = {
     cmd: "/ship",
     meta: "Release",
     metaClass: "release",
-    planMode: false,
     input: "The change, after /tidy, /test, and /review.",
     output: "GO / NO-GO call with rollout and rollback plans (+ Ship section in <plan>-notes.md).",
     stop: "After the readiness call. Merging, tagging, and deploying stay the user's call.",
@@ -969,16 +735,14 @@ const SKILLS = [
   { name: "simplify-code", group: "refine", phase: "/tidy", run: "Always", desc: "High inference: lowers reader load, removes incidental complexity, and executes accepted MUST KILL reshapes without changing behavior." },
   { name: "simplify-tests", group: "refine", phase: "/tidy", run: "Conditional", desc: "High inference: fresh read-only behavioral audit of live tests using the two-edit check without editing production code." },
   { name: "run-checks", group: "refine", phase: "/test", run: "Always", desc: "Runs lint, build, test suite, and plan acceptance checks directly, recording real output." },
-  { name: "review-against-plan", group: "refine", phase: "/review", run: "Always", desc: "Independent read-only review against settled decisions, deviations, and conventions." },
+  { name: "review-against-plan", group: "refine", phase: "/review", run: "Always", desc: "Independent read-only review against settled decisions, deviations, and acceptance checks; points to /ponytail-review for code quality." },
   { name: "shipping-and-launch", group: "release", phase: "/ship", run: "Always", desc: "Pre-launch checklists, feature flags, staged rollout, monitoring, and rollback plan." },
   { name: "git-workflow-and-versioning", group: "release", phase: "/ship", run: "Conditional", desc: "Atomic commits, diff splitting, PR summaries, semver tags, and changelogs." },
   { name: "documentation-and-adrs", group: "release", phase: "/ship", run: "Conditional", desc: "ADRs, public and README docs, changelogs, and git-based doc drift checks." },
-  { name: "magus", group: "nonlifecycle", phase: "Meta", run: "Model-invocable", desc: "Meta-skill router (where to start, name-only skill index) and 6 baseline operating behaviors." },
   { name: "quiz", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Generates an HTML diff report and comprehension quiz in agent-pages/ before merging." },
   { name: "buy-in-doc", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Packages the demo, plan, and notes into a shareable buy-in page in agent-pages/." },
   { name: "eli5", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Plain visual HTML explainer with big pictures and few words in agent-pages/." },
-  { name: "make-pages", group: "nonlifecycle", phase: "Out of band", run: "Model-invocable", desc: "Phase-agnostic standalone HTML page generator in agent-pages/ for diagrams, mocks, and options." },
-  { name: "check-install", group: "nonlifecycle", phase: "Out of band", run: "User-only opt-out", desc: "Read-only scan for duplicate installs, broken symlinks, retired skills, and agent-pages/ gitignore." }
+  { name: "make-pages", group: "nonlifecycle", phase: "Out of band", run: "Model-invocable", desc: "Phase-agnostic standalone HTML page generator in agent-pages/ for diagrams, mocks, and options." }
 ];
 
 function renderInspector(key) {
@@ -989,7 +753,6 @@ function renderInspector(key) {
       <h3>
         <code>${p.cmd}</code>
         <span class="badge ${p.metaClass}">${p.meta}</span>
-        ${p.planMode ? '<span class="badge create">plan-mode = true</span>' : '<span class="badge">plan-mode = false</span>'}
       </h3>
       <dl class="kv">
         <dt>Input</dt><dd>${p.input}</dd>
@@ -999,7 +762,7 @@ function renderInspector(key) {
       </dl>
     </div>
     <div>
-      <div style="font-size:0.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Owned Skills (commands-source/${key}.toml)</div>
+      <div style="font-size:0.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Owned Skills (prompts/${key}.md)</div>
       <div class="pill-row">${p.skills.map(s => `<span class="pill">${s}</span>`).join("")}</div>
     </div>
   `;
