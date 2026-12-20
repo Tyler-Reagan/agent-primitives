@@ -1,6 +1,6 @@
 # agent-primitives
 
-Development-workflow skills and lifecycle phase commands for OpenCode (recommended), Claude Code, Cursor, and Antigravity. Skills state goals in plain language so each agent maps them to its own tools. Open [`docs/framework-architecture.html`](docs/framework-architecture.html) for an interactive visual diagram of the lifecycle, phase contracts, and harness setup.
+Development-workflow skills, phase prompts, and builder and reviewer agents, packaged for [pi](https://pi.dev). Skills state goals in plain language. Open [`docs/framework-architecture.html`](docs/framework-architecture.html) for an interactive diagram of the lifecycle and phase contracts. The earlier multi-harness version (other agent harnesses included) is the `v0.5.0-multi-harness` tag.
 
 ```text
   CREATE (one-way, IDEATE optional)                     REFINE (loop on failure/edit)           RELEASE
@@ -15,29 +15,36 @@ Development-workflow skills and lifecycle phase commands for OpenCode (recommend
 
 ## Commands
 
-The slash commands group into three meta-phases:
+The phase prompts group into three meta-phases:
 
-- **Create:** `/ideate`, `/spec`, `/plan`, and `/build` run in order. `/ideate`, `/spec`, and `/plan` run in plan mode.
+- **Create:** `/ideate`, `/spec`, `/plan`, and `/build` run in order. The first three only read the code unless you ask otherwise.
 - **Refine:** `/tidy`, `/test`, and `/review` run in a loop. If checks fail or code changes, restart Refine at `/tidy`.
 - **Release:** `/ship` runs pre-launch readiness, rollout, and rollback checks.
 
-Each phase command declares an `Input`, `Output`, and `Stop` contract and invokes its owned skills automatically. Every skill also runs on its own by name.
+Each prompt in [`prompts/`](prompts/) declares an `Input`, `Output`, and `Stop` contract and invokes its owned skills. Every skill also runs on its own by name.
 
 | Meta-phase | Goal | Command | Summary |
 | --- | --- | --- | --- |
-| Create | Capture an idea | `/ideate` | Capture a seed, then plant it in plan mode |
-| Create | Define what to build | `/spec` | Assess scope, find unknowns, and write an approved spec in plan mode |
-| Create | Plan how to build it | `/plan` | Write a plan contract for a fresh builder in plan mode |
-| Create | Build from the plan | `/build` | Build in a fresh context and log every deviation |
+| Create | Capture an idea | `/ideate` | Capture a seed, then plant it |
+| Create | Define what to build | `/spec` | Assess scope, find unknowns, and write an approved spec |
+| Create | Plan how to build it | `/plan` | Write a plan contract for a fresh builder |
+| Create | Build from the plan | `/build` | Launch the `builder` agent in a fresh context and log every deviation |
 | Refine | Clean up before testing | `/tidy` | Remove comment, dead-code, type, structural, test, and prose slop in place |
 | Refine | Prove it works | `/test` | Run the test suite and plan acceptance checks with real command output |
-| Refine | Review code and plan | `/review` | Run an independent read-only review of correctness, plan adherence, and deviations |
+| Refine | Review against the plan | `/review` | Launch the read-only `plan-reviewer` agent on plan adherence, deviations, and acceptance checks |
 | Release | Ship with confidence | `/ship` | Verify readiness, rollout, and rollback before release |
 
-Phase commands and `check-install` run only when you invoke them. All other skills stay model-invocable so phase commands and agents can load them.
+### Where to start
 
-- In OpenCode, the plugin's `/review` replaces OpenCode's built-in `/review`.
-- In Claude Code and Antigravity, plugin commands load as `/agent-primitives:<phase>` so built-in `/plan` and `/review` stay intact.
+| The task | Phase command | Skips |
+| --- | --- | --- |
+| An underspecified ask or a raw idea | `/ideate` | nothing |
+| One file, obvious approach | make it, then `/tidy`, `/test`, `/review` | `/spec`, `/plan`, `/build` |
+| Files and approach already named | `/plan` | `/spec` |
+| Unfamiliar code, open forks, or several goals | `/spec` | nothing |
+| A plan with steps and acceptance checks | `/build` | `/spec`, `/plan` |
+| A diff or branch with no plan | `/tidy`, `/test`, `/review` (reviews the diff alone) | `/spec`, `/plan`, `/build` |
+| About to merge or deploy | `/ship` | nothing |
 
 ### Artifact paths
 
@@ -48,13 +55,17 @@ Phase commands and `check-install` run only when you invoke them. All other skil
 
 ## Quick start
 
-Install the OpenCode plugin (recommended) to load every skill, subagent, and phase command:
+Install the prerequisites, then this package:
 
 ```sh
-opencode plugin add github:Tyler-Reagan/agent-primitives#main
+pi install npm:pi-subagents                                # /build and /review launch agents through it
+pi install npm:@dietrichgebert/ponytail                    # /ponytail-review, the code-quality lens
+pi install git:github.com/Tyler-Reagan/agent-primitives
 ```
 
-To install skills only in any harness, run `npx skills`:
+`/build` and `/review` stop and ask you to install `pi-subagents` when it is missing; they never do the work in your current session. Ponytail is optional for `/review`.
+
+On a machine without pi, install the skills alone and run them by name:
 
 ```sh
 npx skills add Tyler-Reagan/agent-primitives                 # all skills
@@ -62,16 +73,7 @@ npx skills add Tyler-Reagan/agent-primitives --list          # browse first
 npx skills add Tyler-Reagan/agent-primitives --skill unslop-comments  # single skill
 ```
 
-Use a native plugin route below when you want phase commands. Pick one route per harness so skills do not load twice.
-
-| Harness | Route | Guide |
-| --- | --- | --- |
-| OpenCode (recommended) | Native plugin with skills, agents, and phase commands | [`docs/opencode-setup.md`](docs/opencode-setup.md) |
-| Claude Code | Native plugin with skills, agents, and `/agent-primitives:<phase>` | [`docs/claude-code-setup.md`](docs/claude-code-setup.md) |
-| Cursor | `npx skills add` | [`docs/cursor-setup.md`](docs/cursor-setup.md) |
-| Antigravity | Native plugin with skills and `/agent-primitives:<phase>` | [`docs/antigravity-setup.md`](docs/antigravity-setup.md) |
-
-Read [`docs/getting-started.md`](docs/getting-started.md) for the full walkthrough. After you install, apply the [one-time settings](#one-time-settings) and verify your setup with `/check-install` in OpenCode and Cursor, or `/agent-primitives:check-install` in Claude Code and Antigravity.
+Read [`docs/getting-started.md`](docs/getting-started.md) for the walkthrough.
 
 ### One-time settings
 
@@ -81,19 +83,23 @@ Ignore `agent-pages/` in your global Git ignore file so generated HTML pages sta
 echo 'agent-pages/' >> ~/.config/git/ignore
 ```
 
-In OpenCode, `/ideate`, `/spec`, and `/plan` run on the Plan agent. The plugin lets that agent write phase artifacts in `docs/` and HTML pages in `<workspace>/agent-pages/` with no extra config. See [`docs/opencode-setup.md`](docs/opencode-setup.md#plan-mode) for the exact edit rules.
+### Choosing models
+
+The package sets no model or thinking level. Override one where you need it.
+
+Per agent, in pi's `settings.json` (pi-subagents `agentOverrides`):
+
+```json
+{ "subagents": { "agentOverrides": { "plan-reviewer": { "model": "<provider/model>" } } } }
+```
+
+Per phase, shadow a prompt by copying it to `~/.pi/agent/prompts/spec.md` and editing it. A `model:` line in its front matter takes effect only if you also install `pi-prompt-template-model`; pi alone ignores it, so use `/model` there.
 
 ## Skills
 
-Each skill defines numbered steps, anti-rationalization checks, and evidence-backed verification. The pack also ships the `comment-hater` subagent in [`agents/comment-hater.md`](agents/comment-hater.md).
+Each skill defines numbered steps, anti-rationalization checks, and evidence-backed verification. The package also ships three agents in [`agents/`](agents/): `builder`, `plan-reviewer`, and `comment-hater`.
 
 Under each lifecycle phase, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when matching conditions apply or when invoked directly).
-
-### Meta
-
-| Skill | What it does | Use when |
-| --- | --- | --- |
-| [`magus`](skills/magus/SKILL.md) | Routes tasks into the right lifecycle phase or skill and sets baseline operating behaviors | Starting a non-trivial task without a phase command, or deciding which workflow phase or skill applies |
 
 ### Ideate (`/ideate`)
 
@@ -149,7 +155,7 @@ Skills run in ascending inference order: Low (factual and pattern checks), Mediu
 
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |
-| [`review-against-plan`](skills/review-against-plan/SKILL.md) | Always | Runs an independent read-only review against settled plan decisions and `<plan>-notes.md`, putting `DECISION-CHANGING` deviations first | A tidied, tested change is ready for review |
+| [`review-against-plan`](skills/review-against-plan/SKILL.md) | Always | Runs an independent read-only review against settled plan decisions and `<plan>-notes.md`, putting `DECISION-CHANGING` deviations first, then points to `/ponytail-review` for code quality | A tidied, tested change is ready for review |
 
 ### Ship (`/ship`)
 
@@ -172,21 +178,16 @@ Skills run in ascending inference order: Low (factual and pattern checks), Mediu
 | Skill | What it does | Use when |
 | --- | --- | --- |
 | [`make-pages`](skills/make-pages/SKILL.md) | Creates a standalone HTML page in `<workspace>/agent-pages/` for options, mocks, diagrams, or explainers | Seeing beats reading in Ideate, Spec, Plan, or on demand |
-| [`check-install`](skills/check-install/SKILL.md) | Scans local skill folders read-only for duplicate copies, broken symlinks, retired names, and missing `agent-pages/` gitignore | Verifying or troubleshooting your install with `/check-install` (only when you invoke it) |
 
 ## Repo layout
 
 | Path | Purpose |
 | --- | --- |
-| `skills/` | Portable `SKILL.md` workflows shared across every harness |
-| `agents/` | Dedicated subagent definitions (such as `comment-hater.md`) with synced fallback copies under `skills/` |
+| `skills/` | Portable `SKILL.md` workflows |
+| `prompts/` | The eight phase prompts, one Markdown file each |
+| `agents/` | `builder`, `plan-reviewer`, and `comment-hater`, each with a synced fallback copy under its owning skill's `references/` |
 | `references/` | Single source of truth for shared checklists synced into `skills/*/references/shared/` |
-| `commands-source/` | Single source of truth (`<phase>.toml`) for phase commands |
-| `package.json`, `opencode-plugin/`, `.opencode/` | OpenCode plugin manifest, plugin entry, generated phase commands, `/check-install` wrapper, and project discovery links |
-| `.claude-plugin/`, `.claude/commands/` | Claude Code plugin and marketplace manifests and generated phase commands |
-| `.antigravity-plugin/`, `.antigravity/commands/` | Antigravity plugin manifest and generated phase commands as `/name`-only skills |
-| `.cursor-plugin/` | Cursor plugin manifest |
-| `plugin.json` | Agent Plugins manifest |
-| `docs/` | Visual architecture diagram ([`framework-architecture.html`](docs/framework-architecture.html)), getting-started guide, per-harness setup guides, and phase artifacts |
-| `scripts/` | `validate.sh`, `sync-commands.sh`, `sync-references.sh`, and `python.sh` |
+| `package.json` | The pi package manifest and version |
+| `docs/` | Visual architecture diagram ([`framework-architecture.html`](docs/framework-architecture.html)), getting-started guide, and phase artifacts |
+| `scripts/` | `validate.sh`, `sync-references.sh`, and `python.sh` |
 | `AGENTS.md`, `CONTRIBUTING.md` | Contributor invariants, repo map, and skill authoring guide |
