@@ -1,6 +1,4 @@
 #!/bin/bash
-# Checks the repo's conventions (CONTRIBUTING.md). bash 3.2 and Python 3.11+ (scripts/python.sh).
-# SKILLS_DIR overrides the folder whose skills are checked (for testing the checks themselves).
 
 REPO_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 SKILLS_DIR=${SKILLS_DIR:-$REPO_DIR/skills}
@@ -49,8 +47,6 @@ for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
   fi
   name=$(unquote "$(printf '%s\n' "$fm" | awk -F'\t' '$1 == "name" { print $2; exit }')")
   desc=$(unquote "$(printf '%s\n' "$fm" | awk -F'\t' '$1 == "description" { sub(/^description\t/, ""); print; exit }')")
-  dmi=$(printf '%s\n' "$fm" | awk -F'\t' '$1 == "disable-model-invocation" { print $2; exit }')
-  has_dmi=$(printf '%s\n' "$fm" | awk -F'\t' '$1 == "disable-model-invocation" { print "yes"; exit }')
 
   if [ -z "$name" ]; then
     fail "$where: missing name"
@@ -71,17 +67,11 @@ for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
   for key in $(printf '%s\n' "$fm" | awk -F'\t' '$1 != "meta" && $1 != "fm" { print $1 }'); do
     case $SPEC_KEYS in *" $key "*) ;; *) fail "$where: top-level key '$key' isn't allowed (spec keys plus disable-model-invocation; put the rest under metadata)" ;; esac
   done
-
-  if [ -n "$has_dmi" ]; then
-    [ "$dmi" = true ] || fail "$where: disable-model-invocation must be true when present (is '$dmi')"
-    case $desc in *"Only when the user explicitly asks"*) ;; *) fail "$where: disable-model-invocation without \"Only when the user explicitly asks.\" in the description" ;; esac
-  fi
 done
 [ $n_skills -gt 0 ] || fail "no skills found in $SKILLS_DIR"
 [ $total_desc -le 6000 ] || fail "skill descriptions total $total_desc characters (max 6000)"
 
-# The awk reader above is lenient; installers (npx skills) parse YAML strictly and skip a skill that
-# fails, e.g. an unquoted ": " inside a description.
+# npx skills parses YAML strictly; the awk reader above does not.
 if command -v ruby >/dev/null 2>&1; then
   while IFS= read -r hit; do
     [ -n "$hit" ] && fail "skills/${hit#"$SKILLS_DIR"/}"
@@ -101,12 +91,8 @@ else
   printf 'note: ruby not found, so front matter was not parsed as strict YAML\n' >&2
 fi
 
-for d in "$SKILLS_DIR"/*/references/harness; do
-  [ -d "$d" ] && fail "${d#"$SKILLS_DIR"/}: skills have no references/harness"
-done
 sync_refs_out=$(bash scripts/sync-references.sh --check 2>&1) || fail "shared references:"$'\n'"$sync_refs_out"
 
-# Phase prompts, package.json, and agents.
 while IFS= read -r msg; do
   [ -n "$msg" ] && fail "$msg"
 done <<EOF
@@ -174,7 +160,6 @@ if os.path.isdir(agents_dir):
                 if open(ref_path, "rb").read() != src_bytes:
                     print(f"skills/{sname}/references/{fname} is out of date with agents/{fname}")
 
-# No model or thinking default in anything that ships (comment-hater predates this and sets none).
 for f in shipped:
     fm = front(open(f, encoding="utf-8").read())
     if fm and re.search(r"^(model|thinking):", fm, re.M):

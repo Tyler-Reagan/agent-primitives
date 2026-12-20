@@ -67,7 +67,7 @@ behaviour, remove it**, and **describe the capability, not the mechanism**.
 Skill text states what the step needs in plain English ("ask the user", "start a builder in a fresh
 context", "show the page or share its path"). Skills are standard Agent Skills and may name pi
 features (`/model`, `/tree`, `/fork`, `/new`) where they help; avoid tool names that only one
-other harness has. Skills have no `references/harness/` folder. Seeds, specs, plans, and their notes
+other harness has. Seeds, specs, plans, and their notes
 live in `docs/` (`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`). Generated pages live
 in `<workspace>/agent-pages/`, which is gitignored globally. The user can give another path for either.
 
