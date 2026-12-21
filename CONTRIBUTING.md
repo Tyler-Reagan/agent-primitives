@@ -16,17 +16,13 @@ its own tools.
 ```
 skills/<name>/SKILL.md                   required; the folder name is the skill name
 skills/<name>/references/*.md            optional; skill-private references
-skills/<name>/references/shared/*.md     generated copies synced from references/ by scripts/sync-references.sh
 prompts/<phase>.md                      one per phase command
 agents/<name>.md                         dedicated agents loaded through pi-subagents
-references/*.md                          canonical shared checklists synced into consuming skills
 ```
 
-Skills sit flat under `skills/`. The lifecycle phases (grouped into Create: Ideate · Spec · Plan ·
-Build; Refine loop: Tidy · Test · Review; Release: Ship) and the Understand group (`quiz`,
-`buy-in-doc`) live in the phase prompts and the README index, not in the folders. Don't add an empty `scripts/` or `references/` folder. Keep `SKILL.md` under
-500 lines, and edit shared checklists only in root `references/` (then run
-`scripts/sync-references.sh`).
+Skills sit flat under `skills/`. The pre-build workflow phases (`ideate`, `breakdown`, `spec`,
+`plan`) and the standalone `tidy` command live in the phase prompts and the README index, not in
+the folders. Don't add an empty `scripts/` folder. Keep `SKILL.md` under 500 lines.
 
 ## Front matter
 
@@ -66,18 +62,20 @@ behaviour, remove it**, and **describe the capability, not the mechanism**.
 Skill text states what the step needs in plain English ("ask the user", "start a builder in a fresh
 context", "show the page or share its path"). Skills are standard Agent Skills and may name pi
 features (`/model`, `/tree`, `/fork`, `/new`) where they help; avoid tool names that only one
-other harness has. Seeds, specs, plans, and their notes
-live in `docs/` (`docs/seeds/`, `docs/spec-<slug>.md`, `docs/plan-<slug>.md`). Generated pages live
-in `<workspace>/agent-pages/`, which is gitignored globally. The user can give another path for either.
+other harness has. Idea docs live in one folder per idea, `docs/<idea>/`:
+optional `seed.md` and `planted.md`, `breakdown.md` when an idea splits into independently shippable
+slices, and an approved `spec.md` plus `plan.md` either flat or under
+`docs/<idea>/tasks/<nn-slug>/` once a breakdown exists. Plans carry no builder notes and no per-task
+commit field; the user may give another path.
 
 ## Phase prompts
 
-One prompt per lifecycle phase: `/ideate`, `/spec`, `/plan`, `/build`, `/tidy`, `/test`, `/review`,
-`/ship`. Each is a pi prompt template, `prompts/<phase>.md`, edited by hand:
+One prompt per phase: `/ideate`, `/breakdown`, `/spec`, `/plan`, and the standalone `/tidy`. Each is
+a pi prompt template, `prompts/<phase>.md`, edited by hand:
 
 ```markdown
 ---
-description: "Spec: assess scope, find unknowns, write docs/spec-<slug>.md"
+description: "Spec: write one slice's spec in docs/<idea>/spec.md"
 argument-hint: "<task>"
 ---
 Input: ...
@@ -116,7 +114,7 @@ One version for the whole repo, in `package.json`. Bump it there.
 scripts/validate.sh        # needs Python 3.11+; set AGENT_PRIMITIVES_PYTHON if python3 is older
 ```
 
-It checks front matter, shared references, the phase prompts and the skills they name, agent front
-matter and fallback sync, no `model`/`thinking` in shipped prompts and agents, the README index,
-`package.json`, and the top-level file set. It warns when skill descriptions exceed the advisory
+It checks front matter, the phase prompts and the skills they name, agent front matter and fallback
+sync, no `model`/`thinking` in shipped prompts and agents, the README index, `package.json`, and the
+top-level file set. It warns when skill descriptions exceed the advisory
 220/6,000-character budget. Update the README index when a skill is added, renamed or removed.

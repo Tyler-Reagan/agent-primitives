@@ -1,72 +1,80 @@
 # agent-primitives
 
-Development-workflow skills, phase prompts, and builder and reviewer agents, packaged for [pi](https://pi.dev). Skills state goals in plain language. Open [`docs/framework-architecture.html`](docs/framework-architecture.html) for an interactive diagram of the lifecycle and phase contracts. The earlier multi-harness version (other agent harnesses included) is the `v0.5.0-multi-harness` tag.
+Pre-build workflow skills, phase prompts, and the comment-hater agent, packaged for [pi](https://pi.dev). Skills state goals in plain language. Open [`docs/framework-architecture.html`](docs/framework-architecture.html) for an interactive diagram of the workflow and phase contracts. The earlier multi-harness version (other agent harnesses included) is the `v0.5.0-multi-harness` tag.
 
 ```text
-  CREATE (one-way, IDEATE optional)                     REFINE (loop on failure/edit)           RELEASE
-┌────────┐    ┌──────┐    ┌──────┐    ┌───────┐      ┌──────┐    ┌──────┐    ┌────────┐      ┌──────┐
-│ IDEATE │ ─▶ │ SPEC │ ─▶ │ PLAN │ ─▶ │ BUILD │ ───▶ │ TIDY │ ─▶ │ TEST │ ─▶ │ REVIEW │ ───▶ │ SHIP │
-└────────┘    └──────┘    └──────┘    └───────┘      └──────┘    └──────┘    └────────┘      └──────┘
- /ideate       /spec       /plan       /build         /tidy       /test       /review         /ship
-                                                         ▲           │           │
-                                                         └───────────┴───────────┘
-                                                           if checks fail or code changes
+┌────────┐    ┌───────────┐    ┌──────┐    ┌──────┐        external builder
+│ IDEATE │ ─▶ │ BREAKDOWN │ ─▶ │ SPEC │ ─▶ │ PLAN │ ──▶  plan file only, then
+└────────┘    └───────────┘    └──────┘    └──────┘        merge, tidy, log
+ /ideate       /breakdown       /spec       /plan
 ```
+
+The four-command pre-build workflow stops at an approved, self-contained plan that any external builder can execute. The tidy prompt runs standalone when you want to clean up a diff or branch.
 
 ## Commands
 
-The phase prompts group into three meta-phases:
+The workflow runs four phases in order, with back-edges when a phase finds the input is not yet ready:
 
-- **Create:** `/ideate`, `/spec`, `/plan`, and `/build` run in order. The first three only read the code unless you ask otherwise.
-- **Refine:** `/tidy`, `/test`, and `/review` run in a loop. If checks fail or code changes, restart Refine at `/tidy`.
-- **Release:** `/ship` runs pre-launch readiness, rollout, and rollback checks.
+- **Use threshold:** skip the workflow for small work touching 1 or 2 files with no open decisions; it leaves no docs.
+- **Entry rule and back-edges:** start at the earliest unsettled phase. `/ideate` captures a seed; `/breakdown` trims an idea to one independently shippable slice; `/spec` confirms that slice and its acceptance; `/plan` writes the builder-agnostic tasks. A phase that finds out-of-slice work or an unclear contract sends you back to an earlier phase: `/breakdown` when scope is more than one slice, `/spec` when the slice or its acceptance is unclear, or the user for a decision.
+- **Tidy:** `/tidy` runs standalone on a target, cleaning up comments, prose, dead code, boundaries, guardrails, complexity, and tests before you hand the diff to checks or an external builder.
 
 Each prompt in [`prompts/`](prompts/) declares an `Input`, `Output`, and `Stop` contract and invokes its owned skills. Every skill also runs on its own by name.
 
-| Meta-phase | Goal | Command | Summary |
+| Phase | Goal | Command | Summary |
 | --- | --- | --- | --- |
-| Create | Capture an idea | `/ideate` | Capture a seed, then plant it |
-| Create | Define what to build | `/spec` | Assess scope, find unknowns, and write an approved spec |
-| Create | Plan how to build it | `/plan` | Write a plan contract for a fresh builder |
-| Create | Build from the plan | `/build` | Launch the `builder` agent in a fresh context and log every deviation |
-| Refine | Clean up before testing | `/tidy` | Remove comment, dead-code, type, structural, test, and prose slop in place |
-| Refine | Prove it works | `/test` | Run the test suite and plan acceptance checks with real command output |
-| Refine | Review against the plan | `/review` | Launch the read-only `plan-reviewer` agent on plan adherence, deviations, and acceptance checks |
-| Release | Ship with confidence | `/ship` | Verify readiness, rollout, and rollback before release |
+| Ideate | Capture an idea | `/ideate` | Capture a seed, then optionally plant it |
+| Breakdown | Trim to one slice | `/breakdown` | Clean landed tasks and trim the idea to one independently shippable slice |
+| Spec | Define the slice | `/spec` | Reframe, find unknowns, and write an approved one-slice spec |
+| Plan | Plan the slice | `/plan` | Write a self-contained, builder-agnostic plan with a Slice boundary |
+| Tidy | Clean up standalone | `/tidy` | Remove comment, dead-code, type, structural, test, and prose slop in place |
 
 ### Where to start
 
 | The task | Phase command | Skips |
 | --- | --- | --- |
 | An underspecified ask or a raw idea | `/ideate` | nothing |
-| One file, obvious approach | make it, then `/tidy`, `/test`, `/review` | `/spec`, `/plan`, `/build` |
-| Files and approach already named | `/plan` | `/spec` |
-| Unfamiliar code, open forks, or several goals | `/spec` | nothing |
-| A plan with steps and acceptance checks | `/build` | `/spec`, `/plan` |
-| A diff or branch with no plan | `/tidy`, `/test`, `/review` (reviews the diff alone) | `/spec`, `/plan`, `/build` |
-| About to merge or deploy | `/ship` | nothing |
+| Small work: 1 or 2 files, no open decisions | make it, then `/tidy` | `/ideate`, `/breakdown`, `/spec`, `/plan` |
+| An idea with several possible slices | `/breakdown` | `/ideate` unless the seed is missing |
+| A clear one-slice idea | `/spec` | `/ideate`, `/breakdown` |
+| A confirmed slice and acceptance | `/plan` | `/ideate`, `/breakdown`, `/spec` |
+| A diff or branch to clean up | `/tidy` | `/ideate`, `/breakdown`, `/spec`, `/plan` |
 
-### Artifact paths
+### Idea-doc layout and lifecycle
 
-- Seeds live in `docs/seeds/` as `[idea-name].md` and `[idea-name].planted.md`.
-- Specs live in `docs/spec-<slug>.md` and pass from `/spec` to `/plan`.
-- Plans live in `docs/plan-<slug>.md` and pass from `/plan` to `/build`, which tracks task state in `<plan>-notes.md`.
-- Generated HTML pages from `quiz` and `buy-in-doc` live in `<workspace>/agent-pages/`.
+One folder per idea: `docs/<idea>/`.
+
+```text
+docs/<idea>/
+  seed.md                   optional, from /ideate
+  planted.md                optional, from plant-seed
+  breakdown.md              when the idea splits into independently shippable slices
+  spec.md                   flat when no breakdown exists
+  plan.md                   flat when no breakdown exists
+  tasks/<nn-slug>/
+    spec.md                 one slice when breakdown.md exists
+    plan.md
+```
+
+- Every live idea doc starts with `Consumer: ... Delete when: ...` before its `#` title, and plans carry no YAML front matter.
+- `breakdown.md` is a one-page contract: Big idea, Current slice, Why it stands alone, Not in this slice, Done when, Status (`active <task-slug>` or `shipped <sha>`), and a Shipped log. It holds no future inventory and no open-row ledger.
+- When a slice lands, its merge sha and passing done-when checks are logged in `Shipped log`, `Status` becomes `shipped <sha>`, and the landed `docs/<idea>/tasks/<nn-slug>/` folder is removed.
+- Once the idea ships, delete the idea folder in one commit. Git history keeps the record.
+- Plans are builder-agnostic and self-contained: cited sources, vertical S/M tasks, acceptance criteria, verification commands, and a `Slice boundary`. No builder notes, no builder agent, and no per-task commit field.
 
 ## Quick start
 
-Install the prerequisites, then this package:
+Install this package:
 
 ```sh
-pi install npm:pi-subagents                                # /build, /review, and /tidy use subagents
-pi install npm:@dietrichgebert/ponytail                    # /ponytail-review, the code-quality lens
-pi install git:github.com/nicobailon/visual-explainer      # optional visual HTML pages and explainers
 pi install git:github.com/Tyler-Reagan/agent-primitives
 ```
 
-`/build` and `/review` stop and ask you to install `pi-subagents` when it is missing; they never do the work in your current session. `/tidy` skips only its generic parallel-cleanup pass when `pi-subagents` is missing. Ponytail is optional for `/review`; `visual-explainer` is optional for visual pages and explainers.
+Optional: `/tidy` skips only its generic `pi-subagents` parallel-cleanup pass when the package is missing:
 
-Install the package with `pi install`, not `pi -e`: `-e` loads the prompts but not `agents/`, so `/build` and `/review` cannot find `builder` or `plan-reviewer`. To try a checkout, `pi install /path/to/agent-primitives`.
+```sh
+pi install npm:pi-subagents
+```
 
 On a machine without pi, install the skills alone and run them by name:
 
@@ -78,14 +86,6 @@ npx skills add Tyler-Reagan/agent-primitives --skill unslop-comments  # single s
 
 Read [`docs/getting-started.md`](docs/getting-started.md) for the walkthrough.
 
-### One-time settings
-
-Ignore `agent-pages/` in your global Git ignore file so generated HTML pages stay untracked across every repository:
-
-```sh
-echo 'agent-pages/' >> ~/.config/git/ignore
-```
-
 ### Choosing models
 
 The package sets no model or thinking level. Override one where you need it.
@@ -93,49 +93,46 @@ The package sets no model or thinking level. Override one where you need it.
 Per agent, in pi's `settings.json` (pi-subagents `agentOverrides`):
 
 ```json
-{ "subagents": { "agentOverrides": { "plan-reviewer": { "model": "<provider/model>" } } } }
+{ "subagents": { "agentOverrides": { "comment-hater": { "model": "<provider/model>" } } } }
 ```
 
-Per phase, shadow a prompt by copying it to `~/.pi/agent/prompts/spec.md` and editing it. A `model:` line in its front matter takes effect only if you also install `pi-prompt-template-model`; pi alone ignores it, so use `/model` there.
+Per phase, shadow a prompt by copying it to `~/.pi/agent/prompts/plan.md` and editing it. A `model:` line in its front matter takes effect only if you also install `pi-prompt-template-model`; pi alone ignores it, so use `/model` there.
 
 ## Skills
 
-Each skill defines numbered steps, anti-rationalization checks, and evidence-backed verification. The package also ships three agents in [`agents/`](agents/): `builder`, `plan-reviewer`, and `comment-hater`.
+Each skill defines numbered steps, anti-rationalization checks, and evidence-backed verification. The package also ships one agent in [`agents/`](agents/): [`comment-hater`](agents/comment-hater.md), with a fallback copy under `skills/unslop-comments/references/`.
 
-Under each lifecycle phase, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when matching conditions apply or when invoked directly).
+Under each phase, **Run** shows whether the phase command invokes the skill **Always** or **Conditional** (when matching conditions apply or when invoked directly).
 
 ### Ideate (`/ideate`)
 
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |
-| [`collect-seed`](skills/collect-seed/SKILL.md) | Always | Runs a one-question-at-a-time interview with guesses attached until ~95% confidence and saves `docs/seeds/[idea-name].md` | An ask is underspecified, or you invoke "collect seed", "interview me", or "grill me" |
-| [`plant-seed`](skills/plant-seed/SKILL.md) | Conditional | Expands a raw concept or seed through divergent lenses, tests assumptions, and saves `docs/seeds/[idea-name].planted.md` | A rough idea needs exploration before specifying, or `collect-seed` hands off a seed |
+| [`collect-seed`](skills/collect-seed/SKILL.md) | Always | Runs an adaptive one-question-at-a-time interview with guesses attached, confirms the seed explicitly, and saves `docs/<idea>/seed.md` | An ask is underspecified, or you invoke "collect seed", "interview me", or "grill me" |
+| [`plant-seed`](skills/plant-seed/SKILL.md) | Conditional | Expands a raw concept or seed through divergent lenses, tests assumptions, and saves `docs/<idea>/planted.md` | A rough idea needs exploration before specifying, or `collect-seed` hands off a seed |
+
+### Breakdown (`/breakdown`)
+
+| Skill | Run | What it does | Use when |
+| --- | --- | --- | --- |
+| [`write-breakdown`](skills/write-breakdown/SKILL.md) | Always | Writes the one-page `docs/<idea>/breakdown.md` contract trimmed to one independently shippable slice, cleans landed task folders, and hands off to `/spec` | An idea covers more than one slice, a slice feels too large, or a slice lands and needs logging |
 
 ### Spec (`/spec`)
 
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |
-| [`write-spec`](skills/write-spec/SKILL.md) | Always | Runs Phase 0 (scope check, `find-unknowns`, and `docs/seeds/` lookup) and writes an approved spec in `docs/spec-<slug>.md` | Starting a new feature, decomposing multi-capability work, or writing delta specs |
-| [`find-unknowns`](skills/find-unknowns/SKILL.md) | Conditional | Finds codebase, domain, and design unknowns as facts with `file:line` citations and turns open choices into defaults | Starting in unfamiliar code or asking for a blindspot pass before specifying |
+| [`write-spec`](skills/write-spec/SKILL.md) | Always | Runs the Phase 0 reframe gate and one batched question gate, then writes the approved one-slice spec in `docs/<idea>/spec.md` or `docs/<idea>/tasks/<nn-slug>/spec.md` | Starting a new slice, confirming what is in and out of scope, or writing an approved spec |
+| [`find-unknowns`](skills/find-unknowns/SKILL.md) | Conditional | Finds codebase, domain, and design unknowns as facts with `file:line` citations and turns open choices into defaults inside the active spec | Starting in unfamiliar code or asking for a blindspot pass before specifying |
 
 ### Plan (`/plan`)
 
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |
-| [`write-plan`](skills/write-plan/SKILL.md) | Always | Writes a vertically sliced, dependency-ordered plan in `docs/plan-<slug>.md` with checkpoints and acceptance checks | A spec is approved or decisions are settled and you need tasks before building |
-
-### Build (`/build`)
-
-| Skill | Run | What it does | Use when |
-| --- | --- | --- | --- |
-| [`build-from-plan`](skills/build-from-plan/SKILL.md) | Always | Hands the plan file alone to a fresh builder that executes slice by slice, applies conditional Build skills, updates `<plan>-notes.md`, and logs every deviation | A plan with tasks and acceptance checks is ready to build |
-| [`test-driven-development`](skills/test-driven-development/SKILL.md) | Conditional | Drives implementation through failing behavioral tests written before production code (Red, Green, Refactor; test pyramid; DAMP over DRY) | Implementing new logic, changing observable behavior, or fixing bugs that need regression tests |
-| [`source-driven-development`](skills/source-driven-development/SKILL.md) | Conditional | Verifies external framework, library, SDK, and tool APIs against official docs matched to the project's installed versions and cites sources | Integrating external APIs, configuring unfamiliar libraries, or upgrading dependencies |
-| [`debugging-and-error-recovery`](skills/debugging-and-error-recovery/SKILL.md) | Conditional | Enforces a stop-the-line root-cause loop (Reproduce, Localize, Reduce, Fix, Guard) ending in a regression test for the fixed bug | A build breaks, tests fail unexpectedly, or a runtime defect needs fixing |
+| [`write-plan`](skills/write-plan/SKILL.md) | Always | Writes a self-contained, builder-agnostic plan with a Slice boundary, cited sources, vertically sliced S/M tasks, and verification commands | A one-slice spec is approved or a slice feels too large to start, and you need tasks before building |
 
 ### Tidy (`/tidy`)
 
-Skills run in ascending inference order: Low (factual and pattern checks), Medium (repo-grounded triage, boundaries, and enforcement), then High (design and behavioral contract judgment). A fresh-context `pi-subagents` parallel-cleanup review feeds generic deslop and verbosity findings into `unslop-comments` and `simplify-code`.
+`/tidy` runs standalone on a target. Skills run in ascending inference order: Low (factual and pattern checks), Medium (repo-grounded triage, boundaries, and enforcement), then High (design and behavioral contract judgment). A fresh-context `pi-subagents` parallel-cleanup review is optional and feeds generic deslop and verbosity findings into `unslop-comments` and `simplify-code`.
 
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |
@@ -148,42 +145,14 @@ Skills run in ascending inference order: Low (factual and pattern checks), Mediu
 | [`simplify-code`](skills/simplify-code/SKILL.md) | Always | Lowers reader load, tightens mutable state and naming, removes speculative patterns, and executes accepted `MUST KILL` reshapes without changing behavior | Lowering complexity and reader load after a build |
 | [`simplify-tests`](skills/simplify-tests/SKILL.md) | Conditional | Runs a fresh read-only behavioral audit of live tests using the two-edit check, collapsing equivalence classes and removing mock-wiring tautologies without editing production code | Live tests changed in the diff (runs last after production code settles) |
 
-### Test (`/test`)
-
-| Skill | Run | What it does | Use when |
-| --- | --- | --- | --- |
-| [`run-checks`](skills/run-checks/SKILL.md) | Always | Runs project lint, build, and tests plus the plan's acceptance checks directly and records real command output | A tidied build is ready to verify before review, or when testing any change |
-
-### Review (`/review`)
-
-| Skill | Run | What it does | Use when |
-| --- | --- | --- | --- |
-| [`review-against-plan`](skills/review-against-plan/SKILL.md) | Always | Runs an independent read-only review against settled plan decisions and `<plan>-notes.md`, putting `DECISION-CHANGING` deviations first, then points to `/ponytail-review` for code quality | A tidied, tested change is ready for review |
-
-### Ship (`/ship`)
-
-| Skill | Run | What it does | Use when |
-| --- | --- | --- | --- |
-| [`shipping-and-launch`](skills/shipping-and-launch/SKILL.md) | Always | Runs pre-launch checklists, feature flag plans, staged rollouts, rollback procedures, monitoring checks, and error-budget gates | Preparing to deploy or release a change |
-| [`git-workflow-and-versioning`](skills/git-workflow-and-versioning/SKILL.md) | Conditional | Covers trunk-based development, atomic commits, splitting diffs, PR summaries, semantic versioning, tags, and changelogs | Committing, branching, splitting uncommitted work, opening PRs, or cutting releases |
-| [`documentation-and-adrs`](skills/documentation-and-adrs/SKILL.md) | Conditional | Maintains Architecture Decision Records (ADRs), API and README docs, changelogs, and git-based doc drift checks | Recording design decisions, updating public docs, or checking for stale docs |
-
-### Understand
-
-| Skill | What it does | Use when |
-| --- | --- | --- |
-| [`quiz`](skills/quiz/SKILL.md) | Generates an HTML diff report (context, intuition, and changes) with a quiz you pass before merging | Checking that you understand a diff, branch, or PR before merging |
-| [`buy-in-doc`](skills/buy-in-doc/SKILL.md) | Packages the demo or prototype, plan, and notes into one shareable HTML page that leads with the demo | Sharing a write-up to get buy-in on shipping a change |
-
 ## Repo layout
 
 | Path | Purpose |
 | --- | --- |
-| `skills/` | Portable `SKILL.md` workflows |
-| `prompts/` | The eight phase prompts, one Markdown file each |
-| `agents/` | `builder`, `plan-reviewer`, and `comment-hater`, each with a synced fallback copy under its owning skill's `references/` |
-| `references/` | Single source of truth for shared checklists synced into `skills/*/references/shared/` |
+| `skills/` | Portable `SKILL.md` workflows (flat; folder name = skill name) |
+| `prompts/` | The five phase prompts: `ideate`, `breakdown`, `spec`, `plan`, `tidy` |
+| `agents/` | `comment-hater`, with a synced fallback copy under `skills/unslop-comments/references/` |
 | `package.json` | The pi package manifest and version |
-| `docs/` | Visual architecture diagram ([`framework-architecture.html`](docs/framework-architecture.html)), getting-started guide, and phase artifacts |
-| `scripts/` | `validate.sh`, `sync-references.sh`, and `python.sh` |
+| `docs/` | Visual architecture diagram ([`framework-architecture.html`](docs/framework-architecture.html)), getting-started guide, and the `pre-build-workflow/` worked example |
+| `scripts/` | `validate.sh` and `python.sh` |
 | `AGENTS.md`, `CONTRIBUTING.md` | Contributor invariants, repo map, and skill authoring guide |

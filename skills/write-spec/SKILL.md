@@ -1,80 +1,66 @@
 ---
 name: write-spec
-description: Writes a structured spec in docs/spec-<slug>.md with scope check, codebase facts, and an approval gate. Use when starting a feature or significant change, or decomposing a multi-capability request, or in /spec.
+description: Writes a one-slice spec with a reframe gate, codebase facts, and an approval gate. Use when a slice and acceptance are clear, or in /spec.
 ---
 
 # Write spec
 
 ## Overview
 
-Write a grounded specification before planning or writing code. The spec (`docs/spec-<slug>.md`) is the checkpoint artifact between Spec (`/spec`) and Plan (`/plan`): it captures what we are building, why, what is out of scope, what the codebase actually looks like (`file:line`), and how we will know it is done.
+Write a grounded specification for strictly one slice before planning or writing code. The spec is the checkpoint artifact between Spec (`/spec`) and Plan (`/plan`): it captures the slice objective and why now, what is out of scope, what the codebase actually looks like (`file:line`), what the user settled versus what defaults stand, and how we will know the slice is done.
+
+Where to write it:
+- If `docs/<idea>/breakdown.md` exists and names an active task, write `docs/<idea>/tasks/<nn-slug>/spec.md`.
+- Otherwise write the flat `docs/<idea>/spec.md`.
 
 ## When to Use
 
-- Starting a new project, feature, or significant change with no spec yet.
-- Requirements touch multiple files or modules, involve architectural decisions, or carry unknown unknowns in the code.
-- A request bundles several independently testable capabilities and needs a capability map inside the spec.
-- Evolving a shipped spec with a follow-up delta spec.
-- Invoked directly or via `/spec <task>`.
+- A slice and its acceptance are clear and the user invokes `/spec`.
+- Requirements for one slice touch multiple files or modules, involve decisions, or carry unknown unknowns in the code.
 
-**When NOT to use:** Single-file fixes, typos, or self-contained changes with an obvious approach.
+**When NOT to use:**
+
+- The request spans more than one independently shippable slice: route to `/breakdown` (`write-breakdown`).
+- The intent, slice, or acceptance are too unclear to specify: stop and suggest `/ideate` (`collect-seed` / `plant-seed`) or `/breakdown`.
+- Small work touching 1 or 2 files with no open decisions: skip the workflow; it leaves no docs.
 
 ## Process
 
 Read code only; do not edit source files.
 
-### Phase 0: Scope & Territory
+### Phase 0: Reframe gate and territory
 
 Run these checks before writing any spec content:
 
-1. **Scope check (single vs. multi-capability).**
-   Most tasks describe one capability; if so, proceed directly to step 2. When one request bundles several independently testable capabilities (distinct consumers or data, acceptance criteria that could ship separately, or one capability that could be cut without rewriting the others), plan to include a **Capability Map** section inside `docs/spec-<slug>.md` with stable kebab-case module ids, responsibilities, acyclic dependencies, and build order, and confirm the map with the user before detailing each capability.
-
-2. **Check for an existing spec.**
-   Look in `docs/` for a matching `spec-<slug>.md`. If a shipped spec already exists and this request changes it, do not overwrite it: follow **Spec Evolution (Delta Specs)** below and write `docs/spec-<slug>-<change-slug>.md`.
-
-3. **Ground in territory (`find-unknowns`) and check `docs/seeds/`.**
-   - Invoke `find-unknowns` first: **facts are yours to find; decisions are the user's.** Gather verified codebase and domain facts with `file:line`, read `AGENTS.md`, and surface open choices with recommended defaults.
-   - Check `docs/seeds/` for any matching `[idea-name].md` or `[idea-name].planted.md` files. If found, pre-fill Objective, Success Criteria, Key Assumptions, and Out of Scope from them rather than re-asking what is already settled. Proceed cleanly with or without seed docs.
-
-4. **Clarity check.**
-   If the objectives, scope, or requirements are still too unclear, ambiguous, or vague to draft a spec — even after reading the codebase and any available seeds — **stop here**. Explain what is missing and suggest the user run the standalone **Ideate** phase (`collect-seed` to capture intent, `plant-seed` to explore and stress-test options) and then return to `/spec`. Do not guess your way into a spec.
+1. **Locate the idea docs.** Find the idea folder `docs/<idea>/` and read what exists: optional `seed.md` and `planted.md`, `breakdown.md` when present, and any active task docs. Pre-fill Objective, Success Criteria, and Out of Scope from them instead of re-asking what is settled. Seed files are optional at every entry point.
+2. **Reframe gate (CRITICAL).** Restate the slice in one sentence and check that it is one independently implementable, verifiable, mergeable slice:
+   - If the request spans more than one slice, route to `/breakdown` and stop.
+   - If the slice is too large for a first V1, propose a smaller V1 and name what moves to Out of Scope.
+   - Get explicit user confirmation of the reframed slice before drafting. If the user rejects the reframe, revise or route back; do not start drafting an unconfirmed slice.
+   - Any change to the confirmed slice contract routes through the user.
+3. **Ground in territory with `find-unknowns`.** Invoke `find-unknowns` inside Spec: **facts are yours to find; decisions are the user's.** Gather verified codebase and domain facts with `file:line`, read `AGENTS.md`, and surface open choices with recommended defaults. `find-unknowns` feeds only this spec.
+4. **Clarity check.** If the slice objective, scope, or acceptance are still too vague to draft a spec after the reframe gate and `find-unknowns`, stop here. Explain what is missing and suggest `/ideate` or `/breakdown`. Do not guess your way into a spec.
+5. **Existing spec.** If the target path already holds a spec for this slice, read it and update it in place with user approval rather than inventing a new path. Out-of-slice additions go under Out of Scope (Deferred), not into this slice.
 
 ### Phase 1: Specify
 
-1. **Surface assumptions immediately.**
-   Before drafting the spec, list the assumptions you are making, grounded in `find-unknowns` `file:line` facts and any `docs/seeds/` files:
-
-   ```text
-   ASSUMPTIONS I AM MAKING:
-   1. [Fact or assumption with file:line when from code]
-   2. [Recommended default for an open choice]
-   -> Correct me now or I will proceed with these.
-   ```
-
-2. **Resolve open choices and re-check new unknowns.**
-   Ask the user only about genuine decisions (not facts a file read can answer), ordered by architectural impact, with a recommended default and a one-clause reason. If an answer introduces a new factual unknown, run `find-unknowns` on it before locking the spec.
-
-3. **Reframe vague requirements as testable success criteria.**
-   Turn qualitative goals ("make it faster", "improve UX") into specific, measurable conditions and confirm them with the user.
-
-4. **Write the spec to `docs/spec-<slug>.md`** (create `docs/` if needed), covering all six core areas plus unknowns, decisions, and scope boundaries:
+1. **Use one batched question gate.** Present genuine decisions only (not facts a file read can answer) in a single batch, each with a recommended default and a one-clause reason. Also list the assumptions/defaults that will stand if the user does not object. Fold the user's answers in once, and only re-run `find-unknowns` if an answer introduces a new factual unknown.
+2. **Separate user-settled choices from standing defaults.**
+   - **User-settled choices:** decisions the user explicitly settled in the reframe gate or the batched gate.
+   - **Standing defaults:** recommended defaults the user did not overturn; note each one so `/plan` knows it is changeable only through the user.
+   Any answer that changes the confirmed slice contract routes back through the user for confirmation.
+3. **Reframe vague requirements as testable success criteria.** Turn qualitative goals ("make it faster", "improve UX") into specific, measurable conditions and confirm them with the user.
+4. **Write the spec** to the target path above (create the idea folder if needed), starting with the lifecycle line before its title:
 
    ```markdown
-   # Spec: [Task Name] — V1
+   Consumer: /plan. Delete when: this slice ships and is logged, or the idea closes.
 
-   Seeds: [docs/seeds/[idea-name].planted.md] (omit if none)
+   # Spec: [Slice Name] — V1
+
+   Seeds: [seed.md](seed.md), [planted.md](planted.md) (omit whichever is absent)
 
    ## Objective
-   [What we are building, why, who benefits, and user stories / core behavior]
-
-   ## Capability Map (include only for multi-capability requests)
-   | Module id | Responsibility | Depends on |
-   | --- | --- | --- |
-   | [module-a] | [responsibility] | — |
-   | [module-b] | [responsibility] | [module-a] |
-
-   Build order: [module-a] -> [module-b]
+   [What this one slice is, why now, who benefits, and the core behavior]
 
    ## Tech Stack
    [Language, framework, key dependencies with versions — omit if unchanged]
@@ -89,7 +75,7 @@ Run these checks before writing any spec content:
    [One short representative snippet or key local conventions from the codebase]
 
    ## Testing Strategy
-   [Framework, test locations, test levels, and coverage or verification expectations]
+   [Framework, test locations, test levels, and verification expectations]
 
    ## Boundaries
    - **Always:** [non-negotiable practices]
@@ -97,84 +83,57 @@ Run these checks before writing any spec content:
    - **Never:** [hard prohibitions]
 
    ## Success Criteria
-   [Specific, testable conditions that prove done]
+   [Specific, testable conditions that prove the slice is done]
 
    ## Out of Scope (Deferred)
-   [Ideas explicitly excluded from V1 — one line each with why it is deferred]
+   [Out-of-slice work and ideas explicitly excluded from this slice — one line each with why it is deferred]
 
    ## Unknowns & Decisions
    - **Verified facts (`file:line`):** [key findings from `find-unknowns`]
-   - **Decisions:** [settled choices and any defaults still standing]
+   - **User-settled choices:** [decisions confirmed by the user]
+   - **Standing defaults:** [recommended defaults not overturned, each still standing]
 
    ## Open Questions
-   [Anything unresolved that still needs human input]
+   [Anything unresolved that still needs human input; empty if none]
    ```
 
-   If the project already uses an external spec system, follow its storage format instead of creating a duplicate file.
+   Out-of-slice discoveries always land under **Out of Scope (Deferred)**, never in the current slice.
 
-5. **Human Approval Gate & Hard Turn-Stop (CRITICAL).**
-   Once `docs/spec-<slug>.md` is saved:
-   - Summarize the spec path, its top `file:line` unknowns, out-of-scope items, and any Open Questions or defaults still standing.
+5. **Human approval gate and hard turn-stop (CRITICAL).**
+   Once the spec is saved:
+   - Summarize the spec path, its top `file:line` unknowns, user-settled choices, standing defaults, out-of-scope items, and any Open Questions.
    - Ask the user for explicit approval (not "sounds good" or silence) or requested changes.
-   - **STOP YOUR TURN IMMEDIATELY.** Do not start `/plan` (`write-plan`) or edit source code in this turn. This spec file is the checkpoint artifact passed to `/plan` once approved in a later turn.
-
-## Spec Evolution: V1 Scoping and Delta Specs
-
-A spec describes one version of the work. New ideas discovered mid-build go under **Out of Scope (Deferred)** rather than expanding V1.
-
-When changing a shipped spec in `docs/spec-<slug>.md`, write a **delta spec** alongside it at `docs/spec-<slug>-<change-slug>.md`:
-
-```markdown
-# Spec Delta: [Change Name]
-
-Status: proposed
-Base spec: docs/spec-<slug>.md
-
-## Objective
-[The change, why now, and any deferred item it promotes]
-
-## Current Behavior
-[What exists today, citing the base spec and file:line]
-
-## New Behavior
-[What will be true after the change]
-
-## Success Criteria
-[Testable conditions — including what must NOT change]
-
-## Boundaries
-[Only deltas from the base spec's boundaries; everything else inherits]
-```
-
-Run the delta spec through the same human approval gate. After the change ships, fold the outcome into the base spec, bump its version, and update the delta's `Status:` to `implemented`.
+   - **STOP YOUR TURN IMMEDIATELY.** Do not start `/plan` (`write-plan`) or edit source code in this turn. Name the next command and exact artifact path (`/plan` with the matching `docs/<idea>/tasks/<nn-slug>/plan.md` or `docs/<idea>/plan.md`).
 
 ## Common Rationalizations
 
 | Rationalization | Reality |
 | --- | --- |
-| "This is simple; I do not need a spec." | Small tasks do not need long specs, but they still need clear success criteria and boundaries. |
+| "This is simple; I do not need a spec." | Small work skips the workflow; once a slice is in spec, it still needs clear success criteria and boundaries. |
+| "It is close enough to one slice; I will just spec it." | More than one shippable slice belongs in `/breakdown`. The reframe gate needs user confirmation before drafting. |
 | "I already know the codebase; skip `find-unknowns`." | Facts with `file:line` catch blindspots before they become bad decisions. Always ground in the territory first. |
-| "The ask is vague, so I will guess and fill it in." | Stop and suggest Ideate (`collect-seed` / `plant-seed`) instead of inventing requirements. |
-| "I will ask the user how the existing module works." | Facts are yours to find. Bring the user only decisions with a recommendation. |
-| "It is one big feature; a capability map is overhead." | A 10-line map inside the spec prevents a monolithic plan where every task reasons over the whole system. |
-| "This new idea is great; I will fold it into V1." | Mid-cycle scope growth breaks delivery. Park it under Out of Scope (Deferred). |
+| "The ask is vague, so I will guess and fill it in." | Stop and suggest `/ideate` or `/breakdown` instead of inventing requirements. |
+| "I will ask one question per turn for a while." | `/spec` uses one batched question gate, not an interview. Facts are yours; decisions get one batch with defaults. |
+| "The user did not answer, so I will mark it settled." | Unanswered defaults are standing defaults, not user-settled choices. Keep the distinction explicit. |
+| "This new idea is great; I will fold it into the slice." | Out-of-slice work goes under Out of Scope (Deferred). Mid-slice scope growth breaks delivery. |
 | "The spec is saved, so I will write the plan now." | Saving the spec is a hard checkpoint. Stop the turn and wait for explicit human approval before `/plan`. |
-| "The feature already has a spec; I will edit it in place." | A shipped spec describes what exists. Write a delta spec for the transition and fold it in after shipping. |
 
 ## Red Flags
 
-- Skipping Phase 0 (`find-unknowns` or checking `docs/seeds/`) and jumping straight into drafting a spec.
-- Guessing through an unclear, ambiguous, or vague ask instead of stopping and suggesting Ideate.
-- Asking the user questions that reading the codebase could answer.
+- Skipping the reframe gate, `find-unknowns`, or checking `docs/<idea>/` before drafting a spec.
+- Guessing through an unclear ask instead of stopping and suggesting `/ideate` or `/breakdown`.
+- Asking the user facts that reading the codebase could answer, or asking decisions one at a time instead of one batched gate.
+- Conflating user-settled choices with standing defaults.
 - Writing vague success criteria ("faster", "cleaner") instead of testable conditions.
-- Omitting `Out of Scope (Deferred)` or `Boundaries`.
-- Overwriting a shipped spec instead of creating a delta spec.
+- Omitting `Out of Scope (Deferred)` or `Boundaries`, or folding out-of-slice work into the slice.
+- Saving a spec without the `Consumer:`/`Delete when:` first line.
 - Starting `write-plan`, `/plan`, or code edits in the same turn that saved the spec.
-- Bundling several independently testable capabilities without a Capability Map section in the spec.
 
 ## Verification
 
-- [ ] Phase 0 ran: scope checked, `find-unknowns` grounded facts with `file:line`, and `docs/seeds/` checked if present (or stopped and suggested Ideate if the ask was too unclear).
-- [ ] Assumptions were surfaced up front and new factual unknowns from user answers were verified live.
-- [ ] Spec saved to `docs/spec-<slug>.md` (or delta spec `docs/spec-<slug>-<change-slug>.md`) covering all six core areas, testable Success Criteria, Out of Scope (Deferred), Unknowns & Decisions, and Capability Map when multi-capability.
-- [ ] Stopped the turn immediately after saving and asked for explicit human approval before `/plan`.
+- [ ] Idea docs under `docs/<idea>/` were read if present, and the Phase 0 reframe gate confirmed one slice with the user (or routed to `/breakdown`).
+- [ ] `find-unknowns` grounded facts with `file:line` and stayed inside Spec.
+- [ ] One batched question gate covered genuine decisions with recommended defaults; user-settled choices and standing defaults are listed separately in the spec.
+- [ ] Out-of-slice work sits under Out of Scope (Deferred).
+- [ ] The spec starts with the `Consumer:`/`Delete when:` line and was saved to `docs/<idea>/tasks/<nn-slug>/spec.md` or the flat `docs/<idea>/spec.md`.
+- [ ] The turn stopped immediately after saving, with `/plan` and the exact plan path as the next command, pending explicit human approval.

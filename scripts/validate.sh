@@ -10,7 +10,7 @@ fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 warn() { printf 'WARN %s\n' "$*" >&2; }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
-PHASE_COMMANDS="ideate spec plan build tidy test review ship"
+PHASE_COMMANDS="ideate breakdown spec plan tidy"
 TOP_FILES=" AGENTS.md CONTRIBUTING.md LICENSE README.md package.json .gitignore .gitattributes "
 # Prints the front matter as tab-separated records: key<TAB>value, plus "meta<TAB>line" for
 # lines nested under metadata and "fm<TAB>end" when the closing --- is found.
@@ -91,8 +91,6 @@ EOF
 else
   printf 'note: ruby not found, so front matter was not parsed as strict YAML\n' >&2
 fi
-
-sync_refs_out=$(bash scripts/sync-references.sh --check 2>&1) || fail "shared references:"$'\n'"$sync_refs_out"
 
 while IFS= read -r msg; do
   [ -n "$msg" ] && fail "$msg"
@@ -189,4 +187,4 @@ if [ $ERRORS -gt 0 ]; then
   printf '%d problem(s).\n' "$ERRORS" >&2
   exit 1
 fi
-printf 'ok: %d skills, phase prompts, agents, shared references, README, package.json, top level\n' "$n_skills"
+printf 'ok: %d skills, phase prompts, agents, README, package.json, top level\n' "$n_skills"

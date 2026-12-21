@@ -45,14 +45,14 @@ Default to recently modified code (the diff against the default branch, plus unc
    - Is every changed block genuinely easier to read than before?
    - Did any change introduce a pattern inconsistent with the codebase?
    - If a simplification made the code harder to follow or review, revert it.
-6. **Verify when standalone.** When run standalone, run affected build/lint/test checks. Inside `/tidy`, skip redundant build runs here and defer full verification to `/test`.
+6. **Verify when standalone.** When run standalone, run affected build/lint/test checks. Inside `/tidy`, skip redundant build runs here and defer full verification to the caller or external builder.
 7. **Report concisely.** List the concrete simplifications made, accepted `MUST KILL` reshapes landed or left open, and any intentional non-changes (e.g., kept abstraction for a real reason).
 
 ## Common Rationalizations
 
 | Rationalization | Reality |
 |---|---|
-| "It works, no need to touch it." | Working code that is hard to read wastes time in `/test`, `/review`, and every future edit. |
+| "It works, no need to touch it." | Working code that is hard to read wastes time for the caller, reviewers, and every future edit. |
 | "Fewer lines is always simpler." | A one-line nested ternary is harder to parse than five clear lines with guard clauses. |
 | "I'll simplify this nearby untouched function too." | Drive-by refactors bloat the diff and risk unrelated regressions. Stay in scope. |
 | "This single-caller wrapper might be useful later." | Speculative layers increase reader load today for an imaginary tomorrow. Collapse it; extract when a second caller arrives. |
@@ -70,4 +70,4 @@ Default to recently modified code (the diff against the default branch, plus unc
 - [ ] Every accepted `MUST KILL` handoff item (if any) is either reshaped cleanly in scope or reported open with its reason.
 - [ ] All changes stay strictly within the diff's scope and match surrounding project conventions.
 - [ ] Nesting, reader-load layers, and introduced duplication are reduced without over-inlining meaningful helpers.
-- [ ] When run standalone, affected checks pass (or not-run reason is stated); inside `/tidy`, full verification defers to `/test`.
+- [ ] When run standalone, affected checks pass (or not-run reason is stated); inside `/tidy`, full verification defers to the caller or external builder.

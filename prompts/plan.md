@@ -1,18 +1,19 @@
 ---
-description: "Plan: write a vertically sliced implementation plan in docs/plan-<slug>.md for a fresh builder"
+description: "Plan: write a self-contained, builder-agnostic plan in docs/<idea>/plan.md or docs/<idea>/tasks/<nn-slug>/plan.md"
 argument-hint: "[spec or plan path]"
 ---
-Input: the approved `docs/spec-<slug>.md`, or the path given.
-Output: `docs/plan-<slug>.md`.
+Input: the approved `docs/<idea>/tasks/<nn-slug>/spec.md` or flat `docs/<idea>/spec.md`, or the path given.
+Output: `docs/<idea>/tasks/<nn-slug>/plan.md` or flat `docs/<idea>/plan.md`, matching the spec path.
 Stop: after the plan is saved, for explicit user approval.
-
-Invoke the `write-plan` skill.
 
 Read the code; do not change source unless the user asks.
 
-1. Read the approved spec (`docs/spec-<slug>.md`, or the path given) and check whether `docs/plan-<slug>.md` already exists with unchecked tasks before writing.
-2. Map the dependency graph, slice work vertically into S/M tasks (<=5 files each), and add verification checkpoints every 2-3 tasks.
-3. Write `docs/plan-<slug>.md` with Route, Decisions (each with a default), Unknowns, Tasks (files, read-first, acceptance criteria, verification command, commit rule), and Acceptance checks.
-4. Summarize the plan path and stop the turn for explicit user approval. Building starts when the user runs `/build`.
+Use threshold: skip the workflow for small work touching 1 or 2 files with no open decisions; it leaves no docs. Entry rule: start at the earliest unsettled phase — unclear intent starts `/ideate`; an idea that is not one independently shippable slice starts `/breakdown`; a clear slice starts `/spec`; a confirmed slice and acceptance start `/plan`.
+
+1. Invoke the `write-plan` skill and start with the landed-task cleanup check on `docs/<idea>/breakdown.md` and `docs/<idea>/tasks/`.
+2. Read the approved spec at `docs/<idea>/tasks/<nn-slug>/spec.md` or flat `docs/<idea>/spec.md` and confirm the Slice boundary naming files and areas in and out. Anything outside the boundary or in an unnamed file stops planning back to `/spec`, `/breakdown`, or the user.
+3. Ask one batched question gate for genuine decisions with recommended defaults, map dependencies, and slice work vertically into S/M tasks with acceptance criteria, exact verification commands, and checkpoints.
+4. Write the plan to `docs/<idea>/tasks/<nn-slug>/plan.md` or flat `docs/<idea>/plan.md` with cited sources, Slice boundary, Decisions, Unknowns, Tasks, and Acceptance checks.
+5. Summarize the plan and stop the turn for explicit user approval. Hand off the approved plan file to the chosen external builder and remind the user to delete the idea folder in one commit once the slice is merged and logged.
 
 The user's arguments: $@

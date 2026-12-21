@@ -1,18 +1,19 @@
 ---
-description: "Spec: assess scope, find unknowns, and write an approved spec in docs/spec-<slug>.md"
-argument-hint: "<task>"
+description: "Spec: reframe one slice, find unknowns, and write an approved spec in docs/<idea>/spec.md or docs/<idea>/tasks/<nn-slug>/spec.md"
+argument-hint: "<slice or task>"
 ---
-Input: the task below, and any matching seed in `docs/seeds/`.
-Output: `docs/spec-<slug>.md`.
+Input: the slice or task below, and any `docs/<idea>/seed.md`, `planted.md`, or `breakdown.md`.
+Output: `docs/<idea>/tasks/<nn-slug>/spec.md`, or flat `docs/<idea>/spec.md` when no breakdown task folder exists.
 Stop: after the spec is saved, for explicit user approval.
-
-Invoke the `write-spec` skill on the task below.
 
 Read the code; do not change source unless the user asks.
 
-1. Run Phase 0: assess scope, gather codebase facts with `file:line`, and check `docs/seeds/` if present. If objectives, scope, or requirements are too unclear to specify, stop and suggest the user ideate first.
-2. If a shipped spec already exists for this area in `docs/spec-<slug>.md`, write a delta spec instead of overwriting it.
-3. Surface assumptions up front, resolve open choices, and write `docs/spec-<slug>.md` (including a Capability Map section if multi-capability) covering all six core areas, testable success criteria, out-of-scope items, and unknowns/decisions.
-4. Summarize the spec and stop the turn for explicit user approval. Next: `/plan`.
+Use threshold: skip the workflow for small work touching 1 or 2 files with no open decisions; it leaves no docs. Entry rule: start at the earliest unsettled phase — unclear intent starts `/ideate`; an idea that is not one independently shippable slice starts `/breakdown`; a clear slice starts `/spec`; a confirmed slice and acceptance start `/plan`.
 
-The task: $@
+1. Invoke the `write-spec` skill on the slice below; it runs `find-unknowns` inside Spec.
+2. Run the Phase 0 reframe gate: confirm the slice is one independently shippable slice, propose a smaller V1 when it is too large, or route to `/breakdown` when scope is more than one slice. Get explicit user confirmation before drafting.
+3. Ask one batched question gate with genuine decisions only, separating user-settled choices from standing defaults, and turn vague goals into testable success criteria.
+4. Write the approved spec to `docs/<idea>/tasks/<nn-slug>/spec.md` (or flat `docs/<idea>/spec.md`) with out-of-slice work under Out of Scope (Deferred).
+5. Summarize the spec and stop the turn for explicit user approval. Next: `/plan`.
+
+The slice: $@

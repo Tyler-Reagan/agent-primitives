@@ -1,25 +1,25 @@
 ---
 name: plant-seed
-description: Stress-tests a seed through divergent and convergent thinking into docs/seeds/[idea-name].planted.md. Use when an idea needs exploring or stress-testing before specifying, or collect-seed hands off a seed.
+description: Stress-tests a seed through divergent and convergent thinking into docs/<idea>/planted.md. Use when an idea needs exploring or stress-testing before specifying, or collect-seed hands off a seed.
 ---
 
 # Plant seed
 
 ## Overview
 
-Takes a raw concept — or a confirmed seed in `docs/seeds/[idea-name].md` — expands it through divergent lenses, stress-tests its assumptions, and converges on a sharp proposal saved to `docs/seeds/[idea-name].planted.md`.
+Takes a raw concept — or a confirmed seed in `docs/<idea>/seed.md` — expands it through divergent lenses, stress-tests its assumptions, and converges on a sharp proposal saved to `docs/<idea>/planted.md`. This step is optional: clarity is the gate, not planting.
 
 ## When to Use
 
-- You have a rough concept or a seed in `docs/seeds/[idea-name].md` that needs exploration before it can become a spec.
+- You have a rough concept or a seed in `docs/<idea>/seed.md` that needs exploration before it can be trimmed or specified.
 - You want to expand options and stress-test assumptions before committing to one direction.
 - The user asks to "plant this seed", "ideate", "refine this idea", or "stress-test my idea".
-- `collect-seed` hands off a confirmed seed that still needs scoping and exploration.
+- `collect-seed` hands off a confirmed seed that still needs stress-testing.
 
 **When NOT to use:**
 
 - The user does not yet know what they actually want (hand off to `collect-seed` first to capture the seed).
-- The direction is already sharp and concrete and only needs a specification (hand off to `write-spec` / `/spec`).
+- The direction is already sharp and concrete and only needs trimming or a specification (hand off to `/breakdown` or `/spec`).
 
 ## Loading Constraints
 
@@ -31,7 +31,7 @@ Adapt the conversation to what the user brings rather than filling out a rigid f
 
 ### Phase 1: Understand & Expand (Divergent)
 
-1. **Check for an existing seed.** Look in `docs/seeds/` for a matching `[idea-name].md`. If one exists, ground yourself in its Outcome, User, Why now, Success, Constraint, and Out of scope instead of re-asking what is already settled.
+1. **Check for an existing seed.** Look for `docs/<idea>/seed.md` in the idea folder. If one exists, ground yourself in its Outcome, User, Why now, Success, Constraint, and Out of scope instead of re-asking what is already settled.
 2. **Check whether the seed is actually clear.** If the user cannot yet state who this is for or what outcome they want, stop and hand off to `collect-seed` to capture the seed first.
 3. **Restate as a crisp "How Might We" problem statement.** This sharpens what is really being solved.
 4. **Ask 3-5 sharpening questions** (no more) if gaps remain:
@@ -74,9 +74,11 @@ If stress-testing reveals that the core intent shifted or was never clear, hand 
 Once the user chooses a direction, draft a concise one-pager:
 
 ```markdown
+Consumer: /breakdown or /spec. Delete when: this idea ships and is logged, or the idea closes.
+
 # Planted Seed: [Idea Name]
 
-Seed: [docs/seeds/[idea-name].md](docs/seeds/[idea-name].md) (if present)
+Seed: [seed.md](seed.md) (if present)
 
 ## Problem Statement
 [Crisp "How Might We" statement and who feels the pain]
@@ -96,19 +98,24 @@ Seed: [docs/seeds/[idea-name].md](docs/seeds/[idea-name].md) (if present)
 ```
 
 1. Present the one-pager and ask the user to confirm or refine it.
-2. After explicit confirmation, save it to `docs/seeds/[idea-name].planted.md`. Create `docs/seeds/` if it does not exist.
-3. Offer the next step: hand off to `write-spec` (`/spec`) to write the specification, or return to `collect-seed` if a new underlying question surfaced.
+2. After explicit confirmation, save it to `docs/<idea>/planted.md`, in the same `docs/<idea>/` folder as `seed.md`. Create `docs/<idea>/` if it does not exist. Keep the `Consumer:`/`Delete when:` line as the first line, before the title.
+3. Offer the next step and name the next command with its exact artifact path:
+   - Idea is not yet one independently shippable slice -> `/breakdown`, next artifact `docs/<idea>/breakdown.md`.
+   - Slice and acceptance are clear -> `/spec`, next artifact `docs/<idea>/spec.md` (or `docs/<idea>/tasks/<nn-slug>/spec.md` when `breakdown.md` exists).
+   - Return to `collect-seed` if a new underlying question surfaced.
 4. **STOP YOUR TURN IMMEDIATELY.** Do not start writing a spec, plan, or code in this turn.
 
 ## Handoffs
 
 - **`collect-seed`** (sibling in Ideate): hand off here when the user's underlying intent is unclear or shifts during convergence.
-- **`write-spec`** (`/spec`): primary downstream consumer; `write-spec` reads `docs/seeds/[idea-name].planted.md` automatically in Phase 0.
+- **`/breakdown`** (`write-breakdown`): hand off when the idea needs trimming to one independently shippable slice; the confirmed proposal lives at `docs/<idea>/planted.md`, and the next artifact is `docs/<idea>/breakdown.md`.
+- **`/spec`** (`write-spec`): primary downstream consumer when the slice and acceptance are clear; it reads `docs/<idea>/planted.md` and `docs/<idea>/seed.md` automatically in Phase 0, and the next artifact is `docs/<idea>/spec.md` or `docs/<idea>/tasks/<nn-slug>/spec.md`.
 
 ## Common Rationalizations
 
 | Rationalization | Reality |
 | --- | --- |
+| "Every seed needs planting." | Planting is optional. Clarity is the gate; skip it when intent and slice are already clear. |
 | "The first idea is good enough; skip divergence." | Jumping to the first shape locks in convention and misses the 10x simpler or stronger version. |
 | "I will ask 10 questions to be thorough." | More than 5 questions exhausts attention. If core intent is that murky, hand off to `collect-seed`. |
 | "All variations look good; I will avoid pushing back." | A yes-machine wastes the user's build cycle. Name weak assumptions and downsides plainly. |
@@ -122,13 +129,13 @@ Seed: [docs/seeds/[idea-name].md](docs/seeds/[idea-name].md) (if present)
 - Offering 5 variations that are minor tweaks of the same concept instead of genuinely distinct lenses.
 - Skipping hidden assumptions ("what could kill this") during convergence.
 - Agreeing uncritically with an overbuilt or unfocused direction.
-- Saving `docs/seeds/[idea-name].planted.md` without explicit user confirmation.
-- Continuing straight into `write-spec`, `write-plan`, or code edits in the same turn.
+- Saving `docs/<idea>/planted.md` without explicit user confirmation or without the `Consumer:`/`Delete when:` first line.
+- Continuing straight into `/breakdown`, `/spec`, or code edits in the same turn.
 
 ## Verification
 
-- [ ] Checked `docs/seeds/` for an existing seed before asking questions (and handed off to `collect-seed` if core intent was missing).
+- [ ] Checked `docs/<idea>/seed.md` for an existing seed before asking questions (and handed off to `collect-seed` if core intent was missing).
 - [ ] Generated genuinely divergent variations and converged to 2-3 distinct directions with explicit stress-testing and hidden assumptions.
 - [ ] Presented the planted seed one-pager with Problem Statement, Recommended Direction, Key Assumptions, MVP Scope, and Not Doing.
-- [ ] Saved `docs/seeds/[idea-name].planted.md` only after explicit user confirmation.
-- [ ] Stopped the turn immediately after saving and offering the next handoff.
+- [ ] Saved `docs/<idea>/planted.md` only after explicit user confirmation, with `Consumer:`/`Delete when:` as the first line.
+- [ ] Stopped the turn immediately after saving and offering the next handoff with its exact artifact path.

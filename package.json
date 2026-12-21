@@ -1,7 +1,7 @@
 {
   "name": "agent-primitives",
-  "version": "0.7.0",
-  "description": "Tyler Reagan's development-workflow skills, phase prompts (/ideate /spec /plan /build /tidy /test /review /ship) and builder/plan-reviewer agents, as a pi package.",
+  "version": "0.8.0",
+  "description": "Tyler Reagan's pre-build workflow skills, prompts (/ideate /breakdown /spec /plan /tidy), and comment-hater agent, packaged for pi.",
   "keywords": ["pi-package", "skills", "agents", "workflow"],
   "files": ["skills", "prompts", "agents"],
   "pi": {

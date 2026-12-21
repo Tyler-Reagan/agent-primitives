@@ -1,65 +1,75 @@
 # Getting Started
 
-`agent-primitives` is a [pi](https://pi.dev) package of development-workflow skills, eight phase prompts, and `builder` and `plan-reviewer` agents. Every skill also works on its own. The earlier multi-harness version is the `v0.5.0-multi-harness` tag.
+`agent-primitives` is a [pi](https://pi.dev) package of pre-build workflow skills, five phase prompts, and the `comment-hater` agent. Every skill also works on its own. The earlier multi-harness version is the `v0.5.0-multi-harness` tag.
 
 ## Install
 
 ```sh
-pi install npm:pi-subagents                                # /build, /review, and /tidy use subagents
-pi install npm:@dietrichgebert/ponytail                    # /ponytail-review, the code-quality lens
-pi install git:github.com/nicobailon/visual-explainer      # optional visual HTML pages and explainers
 pi install git:github.com/Tyler-Reagan/agent-primitives
 ```
 
-Install with `pi install`, not `pi -e`: `-e` loads the prompts but not `agents/`, so `/build` and `/review` cannot find `builder` or `plan-reviewer`. To try a checkout, `pi install /path/to/agent-primitives`.
+Optional: `/tidy` skips only its generic `pi-subagents` parallel-cleanup pass when the package is missing:
 
-Run `/reload` in a pi session, then type `/` to see `/ideate /spec /plan /build /tidy /test /review /ship`.
+```sh
+pi install npm:pi-subagents
+```
+
+To try a checkout, use `pi install /path/to/agent-primitives`.
+
+Run `/reload` in a pi session, then type `/` to see `/ideate /breakdown /spec /plan /tidy` registered.
 
 Without pi (for example on a work machine), `npx skills add Tyler-Reagan/agent-primitives` installs the skills alone. Run them by name.
 
-## The lifecycle
+## The pre-build workflow
 
-Phases group into three meta-phases: **Create** (one-way), **Refine** (a loop whenever checks fail or code changes), and **Release** (one-way).
+Four commands run in order, ending at an approved plan file you hand to any external builder:
 
 ```text
-  CREATE (one-way, IDEATE optional)         REFINE (loop on failure/edit)      RELEASE
-  IDEATE  →  SPEC    →  PLAN    →  BUILD  →  TIDY   →  TEST   →  REVIEW   →   SHIP
-  /ideate    /spec      /plan      /build    /tidy     /test     /review      /ship
-                                               ▲         │          │
-                                               └─────────┴──────────┘
+  IDEATE   →   BREAKDOWN   →   SPEC    →   PLAN    ──▶  external builder
+  /ideate      /breakdown      /spec       /plan
 ```
+
+**Use threshold:** skip the workflow for small work touching 1 or 2 files with no open decisions; it leaves no docs. Make the change and run `/tidy` if you want a cleanup pass.
+
+**Entry rule and back-edges:** start at the earliest unsettled phase. If a phase finds the input is not ready, it sends you back:
+
+- unclear intent or a missing seed -> `/ideate`
+- an idea that is not one independently shippable slice -> `/breakdown`
+- a slice or its acceptance is unclear, or work falls outside the slice -> `/spec`
+- a confirmed slice and acceptance -> `/plan`
+- a genuine decision outside the slice -> the user
 
 Each phase prompt invokes the skills for that phase:
 
-1. **`/ideate [idea or ask]`** (optional): capture a seed in `docs/seeds/[idea-name].md` (`collect-seed`), then optionally plant it (`plant-seed`).
-2. **`/spec <task>`**: scope check, unknowns, and an approved spec in `docs/spec-<slug>.md` (`write-spec`).
-3. **`/plan [spec or plan path]`**: a vertically sliced plan in `docs/plan-<slug>.md` for a fresh builder (`write-plan`).
-4. **`/build [plan path]`**: launches the `builder` agent in a fresh context; it executes the plan slice by slice and records deviations in `<plan>-notes.md` (`build-from-plan`, plus `test-driven-development`, `source-driven-development`, `debugging-and-error-recovery` when they apply). Needs `pi-subagents`; without it the prompt stops and tells you to install it.
-5. **`/tidy [target]`**: eight cleanup skills in ascending inference order (`unslop-comments` via `comment-hater`, `unslop-human-docs`, `prune-dead-code`, `unslop-agent-docs`, `harden-boundaries`, `encode-guardrails`, `simplify-code`, `simplify-tests`), with a fresh-context `pi-subagents` parallel-cleanup review feeding `unslop-comments` and `simplify-code`.
-6. **`/test [plan path]`**: the plan's acceptance checks and the project's suite (`run-checks`). If a fix alters code, restart at `/tidy`.
-7. **`/review [target]`**: the read-only `plan-reviewer` agent checks plan adherence, deviations, and acceptance checks (`review-against-plan`), then points you to `/ponytail-review` for correctness, security, load, and tests.
-8. **`/ship [target]`**: readiness, rollout, and rollback (`shipping-and-launch`, plus `git-workflow-and-versioning` and `documentation-and-adrs`).
+1. **`/ideate [idea or ask]`**: capture a seed in `docs/<idea>/seed.md` (`collect-seed`), then optionally plant it in `docs/<idea>/planted.md` (`plant-seed`). Next: `/breakdown` or `/spec`.
+2. **`/breakdown [idea]`**: clean landed task folders, then write the one-page `docs/<idea>/breakdown.md` contract trimmed to one independently shippable slice (`write-breakdown`). Holds no future inventory and no open-row ledger. Next: `/spec`.
+3. **`/spec [slice]`**: Phase 0 reframe gate, one batched question gate, unknown finding (`write-spec`, plus `find-unknowns` when needed), and an approved one-slice spec at `docs/<idea>/tasks/<nn-slug>/spec.md` or flat `docs/<idea>/spec.md`. Next: `/plan`.
+4. **`/plan [spec or plan path]`**: clean landed task folders, then write a self-contained, builder-agnostic plan at `docs/<idea>/tasks/<nn-slug>/plan.md` or flat `docs/<idea>/plan.md` (`write-plan`): cited sources, a `Slice boundary`, vertical S/M tasks, acceptance criteria, verification commands, and acceptance checks. No builder notes, no builder agent, no per-task commit field. Stop for your approval, then hand the plan file to your chosen external builder.
 
-**Understand:** `quiz` and `buy-in-doc` sit outside the lifecycle and run on demand.
+## Idea-doc layout and lifecycle
 
-Seeds, specs, plans, and notes live in `docs/`. Generated pages live in `<workspace>/agent-pages/`.
+One folder per idea: `docs/<idea>/`.
 
-## One-time settings
+```text
+docs/<idea>/
+  seed.md                   optional
+  planted.md                optional
+  breakdown.md              when the idea splits into independently shippable slices
+  spec.md                   flat when no breakdown exists
+  plan.md                   flat when no breakdown exists
+  tasks/<nn-slug>/
+    spec.md                 one slice when breakdown.md exists
+    plan.md
+```
 
-1. Ignore `agent-pages/` in your global Git ignore file:
+Every live idea doc starts with `Consumer: ... Delete when: ...` before its `#` title; plans carry no YAML front matter. When a slice lands, log its merge sha and passing done-when checks in `breakdown.md` `Shipped log`, set `Status` to `shipped <sha>`, and remove the landed task folder. Once the idea ships, delete the idea folder in one commit. Git history keeps the record.
 
-   ```sh
-   echo 'agent-pages/' >> ~/.config/git/ignore
-   ```
+## Standalone `/tidy`
 
-2. Optional: clone the HTML reference gallery used by `quiz`:
-
-   ```sh
-   git clone https://github.com/ThariqS/html-effectiveness ~/Projects/reference-repos/html-effectiveness
-   ```
+`/tidy [target]` runs standalone on a target (by default the branch diff since merge-base plus uncommitted changes). It runs eight cleanup skills in ascending inference order: `unslop-comments` (via `comment-hater`), `unslop-human-docs`, `prune-dead-code`, `unslop-agent-docs`, `harden-boundaries`, `encode-guardrails`, `simplify-code`, and `simplify-tests`. If `pi-subagents` is installed, a fresh-context parallel-cleanup review runs first and feeds `unslop-comments` and `simplify-code`; if not, that pass is skipped and the prompt says so. It edits in place and reports; the caller or external builder verifies the full suite once.
 
 ## Choosing models
 
-The package sets no model or thinking level. Switch the session model with `/model` before `/spec` or `/plan`. For the agents, set `subagents.agentOverrides` in pi's `settings.json`; to pin a model to one phase, copy its prompt to `~/.pi/agent/prompts/` and edit it (a `model:` line there needs `pi-prompt-template-model`). See the README for examples.
+The package sets no model or thinking level. Switch the session model with `/model` before `/spec` or `/plan`. For the agent, set `subagents.agentOverrides` in pi's `settings.json`; to pin a model to one phase, copy its prompt to `~/.pi/agent/prompts/` and edit it (a `model:` line there needs `pi-prompt-template-model`). See the README for examples.
 
 Do not copy this repository's `AGENTS.md` into your own projects; it applies only to contributors.

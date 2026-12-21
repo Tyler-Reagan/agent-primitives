@@ -1,6 +1,6 @@
 ---
 name: collect-seed
-description: Interviews the user one question at a time until ~95% confident, then saves the seed in docs/seeds/[idea-name].md. Use when an ask is underspecified, a raw idea needs capturing, or the user says "grill me".
+description: Interviews the user one question at a time with guesses, then saves the seed in docs/<idea>/seed.md. Use when an ask is underspecified, a raw idea needs capturing, or the user says "grill me".
 ---
 
 # Collect seed
@@ -9,7 +9,7 @@ description: Interviews the user one question at a time until ~95% confident, th
 
 What people first ask for and what they actually want are often different things. They ask for "a dashboard" because that is the conventional shape, not because a dashboard solves the real problem.
 
-The cheapest moment to close that gap is before any spec, plan, or code exists. This skill runs a one-question-at-a-time interview, with your best guess attached to each question, until you reach ~95% confidence in the underlying intent. It writes the confirmed seed to `docs/seeds/[idea-name].md` for `plant-seed` or `write-spec`.
+The cheapest moment to close that gap is before any spec, plan, or code exists. This skill runs a one-question-at-a-time interview, with your best guess attached to each question, until you reach ~95% confidence in the underlying intent. It writes the confirmed seed to `docs/<idea>/seed.md` for `plant-seed`, `/breakdown`, or `/spec`.
 
 ## When to Use
 
@@ -22,6 +22,7 @@ The cheapest moment to close that gap is before any spec, plan, or code exists. 
 **When NOT to use:**
 
 - The ask is unambiguous and self-contained ("rename this variable", "fix this typo").
+- Work that touches 1 or 2 files with no open decisions — skip the workflow; it leaves no docs.
 - Pure information requests ("how does X work?").
 - The seed is already clear and the user wants divergent options to explore (hand off to `plant-seed`).
 - You already have >=95% confidence in the intent (verify against the stop test below).
@@ -43,7 +44,7 @@ CONFIDENCE: ~30% — missing: who it is for, what "early signal" means, and what
 
 When confidence is below ~70%, append a one-line reason naming what is still unresolved. That shows the user what the interview needs to uncover.
 
-### 2. Ask one question at a time, with a guess attached
+### 2. Ask one adaptive question at a time, with a guess attached
 
 Ask the user one focused question per turn:
 
@@ -52,7 +53,7 @@ Q: <one focused question>
 GUESS: <your hypothesis for the answer, with the reasoning behind it>
 ```
 
-Wait for the user to respond before asking the next question.
+Wait for the user to respond before asking the next question, and let each answer shape the next question.
 
 - **One question at a time:** batches encourage skimming and lock in framing before earlier answers reshape the next question.
 - **Attach a guess:** people react faster to a wrong guess than they generate an answer from scratch, and your guess exposes your hidden assumptions. Stay visibly willing to be wrong so a polite user does not just agree.
@@ -104,16 +105,19 @@ Fold any correction in and restate until you get an explicit yes.
 
 Once the user confirms with an explicit "yes":
 
-1. Save the confirmed seed to `docs/seeds/[idea-name].md` (using a short kebab-case `[idea-name]`). Create `docs/seeds/` if it does not exist.
-2. Offer the next step based on how defined the seed is:
-   - Still a raw concept that needs divergent exploration or stress-testing -> hand off to `plant-seed`.
-   - Concrete enough to specify directly -> hand off to `write-spec` (`/spec`).
-3. **STOP YOUR TURN IMMEDIATELY.** Do not invoke downstream skills, draft a spec, or start coding in this turn. Hand control back to the user.
+1. Save the confirmed seed to `docs/<idea>/seed.md`, using a short kebab-case `<idea>` folder name. Create `docs/<idea>/` if it does not exist.
+2. Start the file with the idea-doc lifecycle line before its title: `Consumer: /breakdown or /spec. Delete when: this idea ships and is logged, or the idea closes.`, then `# Seed: <idea name>`, then the confirmed fields.
+3. Offer the next step based on how defined the seed is:
+   - Not yet one independently shippable slice -> `/breakdown` (with optional `plant-seed` if the user wants to stress-test first).
+   - Slice and acceptance clear -> `/spec`.
+   - Both handoffs name the next command and the exact artifact path.
+4. **STOP YOUR TURN IMMEDIATELY.** Do not invoke downstream skills, draft a spec, or start coding in this turn. Hand control back to the user.
 
 ## Handoffs
 
-- **`plant-seed`** (sibling in Ideate): hand off here when the seed is confirmed in `docs/seeds/[idea-name].md` but needs divergent options, stress-testing, and MVP shaping before specifying. `plant-seed` also hands back here if ideation reveals that core intent is still unclear.
-- **`write-spec`** (`/spec`): hand off here when the confirmed seed is already concrete enough to move straight into specification.
+- **`plant-seed`** (optional, sibling in Ideate): hand off here when the seed is confirmed in `docs/<idea>/seed.md` but the user wants divergent options, stress-testing, and MVP shaping before trimming. `plant-seed` also hands back here if ideation reveals that core intent is still unclear.
+- **`/breakdown`** (`write-breakdown`): hand off here when the idea is not yet one independently shippable slice; the next artifact is `docs/<idea>/breakdown.md`.
+- **`/spec`** (`write-spec`): hand off here when the confirmed slice and acceptance are clear; the next artifact is `docs/<idea>/spec.md`, or `docs/<idea>/tasks/<nn-slug>/spec.md` when `breakdown.md` exists.
 
 ## Common Rationalizations
 
@@ -136,14 +140,15 @@ Once the user confirms with an explicit "yes":
 - Accepting "whatever you think" or "sounds good" as confirmation.
 - Accepting buzzwords ("scalable", "clean", "modern") without probing what the user actually wants.
 - Skipping the `Out of scope` line in the restate.
-- Saving `docs/seeds/[idea-name].md` before the user gives an explicit yes.
-- Starting `plant-seed`, `write-spec`, or code changes in the same turn as confirmation.
+- Saving `docs/<idea>/seed.md` before the user gives an explicit yes or without the `Consumer:`/`Delete when:` first line.
+- Starting `plant-seed`, `/breakdown`, `/spec`, or code changes in the same turn as confirmation.
 
 ## Verification
 
 - [ ] Stated an explicit hypothesis and confidence number in the first turn (with a missing-info reason whenever below ~70%).
-- [ ] Asked questions one at a time, each with a guess attached.
+- [ ] Asked one adaptive question at a time, each with a guess attached.
 - [ ] Probed "want vs. should want" whenever the user gave a convention-driven or buzzword answer.
 - [ ] Restated the seed with Outcome, User, Why now, Success, Constraint, and Out of scope.
-- [ ] Received an explicit "yes" before saving `docs/seeds/[idea-name].md`.
-- [ ] Stopped the turn immediately after saving the seed and offering the handoff to `plant-seed` or `write-spec`.
+- [ ] Received an explicit "yes" before saving `docs/<idea>/seed.md`.
+- [ ] Saved `docs/<idea>/seed.md` with the `Consumer:`/`Delete when:` line before its title.
+- [ ] Stopped the turn immediately after saving the seed and offering the handoff to `/breakdown` or `/spec` (or optional `plant-seed`).
