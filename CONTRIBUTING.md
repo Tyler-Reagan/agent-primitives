@@ -24,8 +24,7 @@ references/*.md                          canonical shared checklists synced into
 
 Skills sit flat under `skills/`. The lifecycle phases (grouped into Create: Ideate · Spec · Plan ·
 Build; Refine loop: Tidy · Test · Review; Release: Ship) and the Understand group (`quiz`,
-`buy-in-doc`, `eli5`) plus out-of-band `make-pages` live in the phase prompts and the README index,
-not in the folders. Don't add an empty `scripts/` or `references/` folder. Keep `SKILL.md` under
+`buy-in-doc`) live in the phase prompts and the README index, not in the folders. Don't add an empty `scripts/` or `references/` folder. Keep `SKILL.md` under
 500 lines, and edit shared checklists only in root `references/` (then run
 `scripts/sync-references.sh`).
 
