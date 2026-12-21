@@ -5,8 +5,9 @@
 ## Install
 
 ```sh
-pi install npm:pi-subagents                                # /build and /review launch agents through it
+pi install npm:pi-subagents                                # /build, /review, and /tidy use subagents
 pi install npm:@dietrichgebert/ponytail                    # /ponytail-review, the code-quality lens
+pi install git:github.com/nicobailon/visual-explainer      # optional visual HTML pages and explainers
 pi install git:github.com/Tyler-Reagan/agent-primitives
 ```
 
@@ -34,12 +35,12 @@ Each phase prompt invokes the skills for that phase:
 2. **`/spec <task>`**: scope check, unknowns, and an approved spec in `docs/spec-<slug>.md` (`write-spec`).
 3. **`/plan [spec or plan path]`**: a vertically sliced plan in `docs/plan-<slug>.md` for a fresh builder (`write-plan`).
 4. **`/build [plan path]`**: launches the `builder` agent in a fresh context; it executes the plan slice by slice and records deviations in `<plan>-notes.md` (`build-from-plan`, plus `test-driven-development`, `source-driven-development`, `debugging-and-error-recovery` when they apply). Needs `pi-subagents`; without it the prompt stops and tells you to install it.
-5. **`/tidy [target]`**: eight cleanup skills in ascending inference order (`unslop-comments` via `comment-hater`, `unslop-human-docs`, `prune-dead-code`, `unslop-agent-docs`, `harden-boundaries`, `encode-guardrails`, `simplify-code`, `simplify-tests`).
+5. **`/tidy [target]`**: eight cleanup skills in ascending inference order (`unslop-comments` via `comment-hater`, `unslop-human-docs`, `prune-dead-code`, `unslop-agent-docs`, `harden-boundaries`, `encode-guardrails`, `simplify-code`, `simplify-tests`), with a fresh-context `pi-subagents` parallel-cleanup review feeding `unslop-comments` and `simplify-code`.
 6. **`/test [plan path]`**: the plan's acceptance checks and the project's suite (`run-checks`). If a fix alters code, restart at `/tidy`.
 7. **`/review [target]`**: the read-only `plan-reviewer` agent checks plan adherence, deviations, and acceptance checks (`review-against-plan`), then points you to `/ponytail-review` for correctness, security, load, and tests.
 8. **`/ship [target]`**: readiness, rollout, and rollback (`shipping-and-launch`, plus `git-workflow-and-versioning` and `documentation-and-adrs`).
 
-**Understand:** `quiz`, `buy-in-doc`, and `eli5` sit outside the lifecycle and run on demand.
+**Understand:** `quiz` and `buy-in-doc` sit outside the lifecycle and run on demand.
 
 Seeds, specs, plans, and notes live in `docs/`. Generated pages live in `<workspace>/agent-pages/`.
 
@@ -51,7 +52,7 @@ Seeds, specs, plans, and notes live in `docs/`. Generated pages live in `<worksp
    echo 'agent-pages/' >> ~/.config/git/ignore
    ```
 
-2. Optional: clone the HTML reference gallery used by `make-pages` and `quiz`:
+2. Optional: clone the HTML reference gallery used by `quiz`:
 
    ```sh
    git clone https://github.com/ThariqS/html-effectiveness ~/Projects/reference-repos/html-effectiveness

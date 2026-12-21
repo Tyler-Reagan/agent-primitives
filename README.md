@@ -51,19 +51,20 @@ Each prompt in [`prompts/`](prompts/) declares an `Input`, `Output`, and `Stop` 
 - Seeds live in `docs/seeds/` as `[idea-name].md` and `[idea-name].planted.md`.
 - Specs live in `docs/spec-<slug>.md` and pass from `/spec` to `/plan`.
 - Plans live in `docs/plan-<slug>.md` and pass from `/plan` to `/build`, which tracks task state in `<plan>-notes.md`.
-- Generated HTML pages from `make-pages`, `quiz`, `buy-in-doc`, and `eli5` live in `<workspace>/agent-pages/`.
+- Generated HTML pages from `quiz` and `buy-in-doc` live in `<workspace>/agent-pages/`.
 
 ## Quick start
 
 Install the prerequisites, then this package:
 
 ```sh
-pi install npm:pi-subagents                                # /build and /review launch agents through it
+pi install npm:pi-subagents                                # /build, /review, and /tidy use subagents
 pi install npm:@dietrichgebert/ponytail                    # /ponytail-review, the code-quality lens
+pi install git:github.com/nicobailon/visual-explainer      # optional visual HTML pages and explainers
 pi install git:github.com/Tyler-Reagan/agent-primitives
 ```
 
-`/build` and `/review` stop and ask you to install `pi-subagents` when it is missing; they never do the work in your current session. Ponytail is optional for `/review`.
+`/build` and `/review` stop and ask you to install `pi-subagents` when it is missing; they never do the work in your current session. `/tidy` skips only its generic parallel-cleanup pass when `pi-subagents` is missing. Ponytail is optional for `/review`; `visual-explainer` is optional for visual pages and explainers.
 
 Install the package with `pi install`, not `pi -e`: `-e` loads the prompts but not `agents/`, so `/build` and `/review` cannot find `builder` or `plan-reviewer`. To try a checkout, `pi install /path/to/agent-primitives`.
 
@@ -134,7 +135,7 @@ Under each lifecycle phase, **Run** shows whether the phase command invokes the 
 
 ### Tidy (`/tidy`)
 
-Skills run in ascending inference order: Low (factual and pattern checks), Medium (repo-grounded triage, boundaries, and enforcement), then High (design and behavioral contract judgment).
+Skills run in ascending inference order: Low (factual and pattern checks), Medium (repo-grounded triage, boundaries, and enforcement), then High (design and behavioral contract judgment). A fresh-context `pi-subagents` parallel-cleanup review feeds generic deslop and verbosity findings into `unslop-comments` and `simplify-code`.
 
 | Skill | Run | What it does | Use when |
 | --- | --- | --- | --- |
@@ -142,9 +143,9 @@ Skills run in ascending inference order: Low (factual and pattern checks), Mediu
 | [`unslop-human-docs`](skills/unslop-human-docs/SKILL.md) | Conditional | Cuts AI writing tells from human-facing docs, READMEs, markdown, and user-facing copy while preserving meaning and tone | Human-facing docs, markdown, or copy changed in the diff |
 | [`prune-dead-code`](skills/prune-dead-code/SKILL.md) | Always | Deletes unused symbols, unreachable branches, superseded internal shims, dead test fixtures, and orphaned, skipped, or exact-duplicate tests across production and test files | Subtracting factual dead code or transitional shims after a build |
 | [`unslop-agent-docs`](skills/unslop-agent-docs/SKILL.md) | Conditional | Audits `AGENTS.md`, `CLAUDE.md`, rules, and skills for context bloat, deletes claims restating code or checks, and hands off mechanically enforceable rules | Agent instructions, rules, or skills changed in the diff |
-| [`harden-boundaries`](skills/harden-boundaries/SKILL.md) | Always | Moves validation and `try/catch` to real system boundaries, drops redundant internal guards, and removes `any` casts and blind assertions | Cleaning up redundant defensive code or type escapes |
+| [`harden-boundaries`](skills/harden-boundaries/SKILL.md) | Always | Moves validation and `try/catch` to real system boundaries, drops redundant internal guards, and parses boundary data into explicit domain types | Cleaning up redundant defensive code or loose boundary types |
 | [`encode-guardrails`](skills/encode-guardrails/SKILL.md) | Conditional | Turns recurring mistakes and batched handoff constraints into structural checks (architecture, types, lint, behavioral test, docs last) and proves each check fails on a violation | A recurring mistake, workaround, or handed-off rule should be enforced structurally |
-| [`simplify-code`](skills/simplify-code/SKILL.md) | Always | Flattens nesting, collapses live pass-through wrappers, shrinks mutable state, removes duplication, and executes accepted `MUST KILL` reshapes without changing behavior | Lowering complexity and reader load after a build |
+| [`simplify-code`](skills/simplify-code/SKILL.md) | Always | Lowers reader load, tightens mutable state and naming, removes speculative patterns, and executes accepted `MUST KILL` reshapes without changing behavior | Lowering complexity and reader load after a build |
 | [`simplify-tests`](skills/simplify-tests/SKILL.md) | Conditional | Runs a fresh read-only behavioral audit of live tests using the two-edit check, collapsing equivalence classes and removing mock-wiring tautologies without editing production code | Live tests changed in the diff (runs last after production code settles) |
 
 ### Test (`/test`)
@@ -173,13 +174,6 @@ Skills run in ascending inference order: Low (factual and pattern checks), Mediu
 | --- | --- | --- |
 | [`quiz`](skills/quiz/SKILL.md) | Generates an HTML diff report (context, intuition, and changes) with a quiz you pass before merging | Checking that you understand a diff, branch, or PR before merging |
 | [`buy-in-doc`](skills/buy-in-doc/SKILL.md) | Packages the demo or prototype, plan, and notes into one shareable HTML page that leads with the demo | Sharing a write-up to get buy-in on shipping a change |
-| [`eli5`](skills/eli5/SKILL.md) | Explains a change or topic as one HTML page with big pictures and few words | Explaining a change or topic to someone with no prior context |
-
-### Out of band
-
-| Skill | What it does | Use when |
-| --- | --- | --- |
-| [`make-pages`](skills/make-pages/SKILL.md) | Creates a standalone HTML page in `<workspace>/agent-pages/` for options, mocks, diagrams, or explainers | Seeing beats reading in Ideate, Spec, Plan, or on demand |
 
 ## Repo layout
 
