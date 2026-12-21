@@ -10,7 +10,7 @@ metadata:
 
 ## Overview
 
-A test is a claim about what users of the code can observe through its public interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation. Audit live test files against the public contract after production code settles so `/test` verifies real behavior rather than rubber-stamping brittle plumbing.
+A test is a claim about what users of the code can observe through its public interface: return values, errors, state they can read back, and effects on outside systems. Private helpers, internal call order, and intermediate data are implementation. Audit live test files against the public contract after production code settles so the caller or external builder verifies real behavior rather than rubber-stamping brittle plumbing.
 
 ## When to Use
 
@@ -36,7 +36,7 @@ Audit every live test file added or modified in the current diff against the def
 4. **Enforce non-vacuity and respect the production-code boundary.**
    - Where a test checks "this never happens", verify it is paired with a case where it does happen so the assertion is non-vacuous.
    - **Never edit production code here.** If rewriting a test reveals an orphaned `@internal` test-only export or a missing production boundary seam needed for clean behavioral testing, leave production code untouched and flag the seam open in your report.
-5. **Verify when standalone.** When run standalone, run the affected test files (when fast and local) to confirm the simplified suite runs cleanly and fails no legitimate cases. Inside `/tidy`, skip redundant full-suite runs here and hand straight to `/test`.
+5. **Verify when standalone.** When run standalone, run the affected test files (when fast and local) to confirm the simplified suite runs cleanly and fails no legitimate cases. Inside `/tidy`, skip redundant full-suite runs here and hand straight to the caller or external builder.
 6. **Report concisely.** List tests deleted, tests rewritten from implementation-pinned to behavior-based, equivalence classes collapsed, any orphaned `@internal` or missing production boundary seams flagged open, and the surviving test count.
 
 ## Common Rationalizations
@@ -62,4 +62,4 @@ Audit every live test file added or modified in the current diff against the def
 - [ ] Every live test in scope was checked against both imagined edits (break behavior vs. change internals) and non-vacuity.
 - [ ] Tautological, mock-wiring, and redundant equivalence-class tests were collapsed, rewritten, or deleted; zero production files were edited.
 - [ ] Any orphaned `@internal` test seams or missing production boundary seams are reported open.
-- [ ] When run standalone, surviving touched tests run and pass; inside `/tidy`, full verification defers to `/test`.
+- [ ] When run standalone, surviving touched tests run and pass; inside `/tidy`, full verification defers to the caller or external builder.

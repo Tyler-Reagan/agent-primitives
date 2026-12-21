@@ -35,7 +35,7 @@ Default to the current diff against the default branch, plus uncommitted changes
    - Delete the old API, compatibility shim, and re-export immediately instead of preserving a fallback layer.
    - Delete orphaned tests that only protected the removed internal API.
 4. **Delete factual dead code cleanly.** Remove unused symbols, unreachable branches, dead test fixtures, skipped/unreachable tests, exact duplicate cases, and stub references without altering observable behavior of live paths.
-5. **Verify when standalone.** When run standalone, run the project's typecheck or build command (when available) to confirm no broken references remain. Inside `/tidy`, skip redundant build/test runs here and let `/test` run the full suite once all tidy passes settle.
+5. **Verify when standalone.** When run standalone, run the project's typecheck or build command (when available) to confirm no broken references remain. Inside `/tidy`, skip redundant build/test runs here; the caller or external builder runs the full suite once all tidy passes settle.
 6. **Report concisely.** List deleted production and test items, any internal callers migrated, and any suspected dead code left untouched because its usage was out of scope or ambiguous.
 
 ## Common Rationalizations
@@ -59,4 +59,4 @@ Default to the current diff against the default branch, plus uncommitted changes
 - [ ] Every deleted symbol, fixture, or test was checked for references across the repository first.
 - [ ] No unused imports, dead local helpers, unreachable branches, unused test fixtures, skipped/unreachable tests, or exact duplicate test cases remain in the diff.
 - [ ] Any internal compatibility shim introduced or orphaned by the change is removed (or explicitly reported if callers are out of scope).
-- [ ] When run standalone, typecheck/build passes after deletions (or not-run reason is stated); inside `/tidy`, verification defers to `/test`.
+- [ ] When run standalone, typecheck/build passes after deletions (or not-run reason is stated); inside `/tidy`, verification defers to the caller or external builder.
