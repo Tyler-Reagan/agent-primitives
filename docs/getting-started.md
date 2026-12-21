@@ -62,7 +62,7 @@ docs/<idea>/
     plan.md
 ```
 
-Every live idea doc starts with `Consumer: ... Delete when: ...` before its `#` title; plans carry no YAML front matter. When a slice lands, log its merge sha and passing done-when checks in `breakdown.md` `Shipped log`, set `Status` to `shipped <sha>`, and remove the landed task folder. Once the idea ships, delete the idea folder in one commit. Git history keeps the record.
+Every live idea doc starts with `Consumer: ... Delete when: ...` before its `#` title; plans carry no YAML front matter. When a slice lands, log its merge sha and passing done-when checks in `breakdown.md` `Shipped log`, set `Status` to `shipped <sha>`, and remove the landed task folder. Once the idea ships, delete the idea folder in one commit, except the kept worked example under `docs/pre-build-workflow/`. Git history keeps the record.
 
 ## Standalone `/tidy`
 

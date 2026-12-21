@@ -138,7 +138,7 @@ Once the plan is saved:
 - A Decisions row with no default, or a decision buried inside a task.
 - Tasks without cited sources, acceptance criteria, exact files, or verification commands.
 - A builder note, a named builder agent, or a per-task commit field in the plan.
-- Horizontal slicing or XL tasks touching 5+ files with no checkpoints.
+- Horizontal slicing or XL tasks touching more than ~5 files with no checkpoints.
 - Overwriting an existing plan with unchecked tasks for different work without asking.
 - Editing source code or starting a builder in the same turn that saved the plan.
 

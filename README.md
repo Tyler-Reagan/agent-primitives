@@ -59,7 +59,7 @@ docs/<idea>/
 - Every live idea doc starts with `Consumer: ... Delete when: ...` before its `#` title, and plans carry no YAML front matter.
 - `breakdown.md` is a one-page contract: Big idea, Current slice, Why it stands alone, Not in this slice, Done when, Status (`active <task-slug>` or `shipped <sha>`), and a Shipped log. It holds no future inventory and no open-row ledger.
 - When a slice lands, its merge sha and passing done-when checks are logged in `Shipped log`, `Status` becomes `shipped <sha>`, and the landed `docs/<idea>/tasks/<nn-slug>/` folder is removed.
-- Once the idea ships, delete the idea folder in one commit. Git history keeps the record.
+- Once the idea ships, delete the idea folder in one commit, except the kept worked example under `docs/pre-build-workflow/`. Git history keeps the record.
 - Plans are builder-agnostic and self-contained: cited sources, vertical S/M tasks, acceptance criteria, verification commands, and a `Slice boundary`. No builder notes, no builder agent, and no per-task commit field.
 
 ## Quick start

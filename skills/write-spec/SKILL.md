@@ -97,6 +97,8 @@ Run these checks before writing any spec content:
    [Anything unresolved that still needs human input; empty if none]
    ```
 
+   When the spec lives under `tasks/<nn-slug>/`, point the Seeds links at `../../seed.md` and `../../planted.md`.
+
    Out-of-slice discoveries always land under **Out of Scope (Deferred)**, never in the current slice.
 
 5. **Human approval gate and hard turn-stop (CRITICAL).**

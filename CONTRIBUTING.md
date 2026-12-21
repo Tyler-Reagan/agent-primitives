@@ -64,8 +64,8 @@ context", "show the page or share its path"). Skills are standard Agent Skills a
 features (`/model`, `/tree`, `/fork`, `/new`) where they help; avoid tool names that only one
 other harness has. Idea docs live in one folder per idea, `docs/<idea>/`:
 optional `seed.md` and `planted.md`, `breakdown.md` when an idea splits into independently shippable
-slices, and an approved `spec.md` plus `plan.md` either flat or under
-`docs/<idea>/tasks/<nn-slug>/` once a breakdown exists. Plans carry no builder notes and no per-task
+slices, and an approved `spec.md` plus `plan.md` flat until a breakdown exists, then under
+`docs/<idea>/tasks/<nn-slug>/`. Plans carry no builder notes and no per-task
 commit field; the user may give another path.
 
 ## Phase prompts

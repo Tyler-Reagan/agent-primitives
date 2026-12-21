@@ -43,7 +43,7 @@ Before trimming, check `docs/<idea>/breakdown.md` and `docs/<idea>/tasks/`:
 
 1. **Read the idea docs.** Read `docs/<idea>/seed.md`, `docs/<idea>/planted.md`, `docs/<idea>/breakdown.md` (if present), and any active task docs that exist. Seed and planted files are optional; clarity is the gate.
 2. **Check the use threshold and entry rule.** Skip the workflow for 1 or 2 files with no open decisions. If the intent is not clear enough to name one outcome, hand back to `/ideate`.
-3. **Ground facts with `find-unknowns`.** Invoke `find-unknowns` for code facts (`file:line`) relevant to the slice. Facts are yours to find; decisions are the user's.
+3. **Ground facts.** Read the relevant code and cite facts with `file:line`; facts are yours to find, and decisions are the user's.
 4. **Map capabilities when the idea spans several.** If the idea bundles several independently testable capabilities, map them internally — stable kebab-case module ids, responsibility, dependencies, and build order — to find the first one that stands alone. Use the map as reasoning only: do not write a future-slice inventory or an open-row ledger.
 5. **Propose the smallest slice that ships without deferred work.** It must be independently implementable, verifiable, and mergeable, with no placeholder or half-finished work outside it. Name what is explicitly not in the slice, and why it is deferred.
 6. **Ask one batched question gate.** Present the proposed slice and ask only genuine decisions in a single batch, each with a recommended default and a one-clause reason. Offer narrowing if the user wants a smaller slice and confirm the slice, its `Done when` checks, and `Not in this slice` list.
@@ -80,19 +80,19 @@ active <task-slug>
 ```
 
 1. Keep it to one page. No future-slice inventory, no open-row ledger, no speculative sequence.
-2. Name the active task-slug as `nn-slug` (for example `01-first-slice`) when `/breakdown` selects a task folder. Keep `Status` as `active <task-slug>` until the slice merges; only then set it to `shipped <sha>`.
+2. Name the active task-slug as `nn-slug` (for example `01-first-slice`) and put the slice under `docs/<idea>/tasks/<nn-slug>/`. Keep `Status` as `active <task-slug>` until the slice merges; only then set it to `shipped <sha>`.
 3. Present the draft and require explicit user confirmation or edits. Fold in corrections and re-present until the user confirms.
 
 ### Phase 3: Confirm, stop, and hand off
 
 1. Save the confirmed contract to `docs/<idea>/breakdown.md`.
-2. Name the next command and exact artifact path: `/spec` with `docs/<idea>/tasks/<nn-slug>/spec.md` (or `docs/<idea>/spec.md` when the user keeps the slice flat without a task folder).
+2. Name the next command and exact artifact path: `/spec` with `docs/<idea>/tasks/<nn-slug>/spec.md`.
 3. **STOP YOUR TURN IMMEDIATELY.** Do not invoke `write-spec`, write a spec, or edit source code in this turn.
 
 ## Handoffs
 
 - **`/ideate`** (`collect-seed` / `plant-seed`): back-edge when intent is too unclear to trim.
-- **`/spec`** (`write-spec`): forward handoff with `docs/<idea>/tasks/<nn-slug>/spec.md`, or the flat `docs/<idea>/spec.md` when no task folder is used.
+- **`/spec`** (`write-spec`): forward handoff with `docs/<idea>/tasks/<nn-slug>/spec.md`.
 - **`/plan`** (`write-plan`): back-edge from `/spec` or `/plan` when scope stops being one slice.
 
 ## Common Rationalizations
@@ -123,4 +123,4 @@ active <task-slug>
 - [ ] `docs/<idea>/breakdown.md` starts with `Consumer:`/`Delete when:` and has all seven fields: Big idea, Current slice, Why it stands alone, Not in this slice, Done when, Status, and Shipped log.
 - [ ] The user explicitly confirmed the contract before saving.
 - [ ] `Status` is `active <task-slug>` or `shipped <sha>`, with a merge sha only after merge and passing done-when checks.
-- [ ] The handoff names `/spec` and `docs/<idea>/tasks/<nn-slug>/spec.md` (or the flat `docs/<idea>/spec.md`), and the turn stopped immediately.
+- [ ] The handoff names `/spec` and `docs/<idea>/tasks/<nn-slug>/spec.md`, and the turn stopped immediately.

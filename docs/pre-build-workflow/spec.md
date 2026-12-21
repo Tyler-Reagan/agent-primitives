@@ -1,4 +1,4 @@
-Consumer: /plan. Delete when: this refactor ships and is logged, or the idea closes.
+Consumer: readers of the worked example. Delete when: the example is retired or no longer matches the pre-build workflow.
 
 # Spec: Pre-build workflow — V1
 

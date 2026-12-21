@@ -1,4 +1,4 @@
-Consumer: /breakdown or /spec. Delete when: this idea ships and is logged, or the idea closes.
+Consumer: readers of the worked example. Delete when: the example is retired or no longer matches the pre-build workflow.
 
 # Seed: pre-build river
 
