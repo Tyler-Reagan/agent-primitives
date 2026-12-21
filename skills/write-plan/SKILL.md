@@ -93,7 +93,7 @@ Found (fact, file:line) and still to verify (what, and the default if it cannot 
 Numbered commands anyone can run, with the expected output that passes.
 ```
 
-If the plan has three or more decisions that benefit from visual review, offer to generate a decisions-first page using `make-pages`. The Markdown file stays the contract.
+If the plan has three or more decisions that benefit from visual review, offer to generate a decisions-first visual HTML page. The Markdown file stays the contract.
 
 ### 6. Human Approval Gate & Hard Turn-Stop (CRITICAL)
 

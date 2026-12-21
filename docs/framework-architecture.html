@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>agent-primitives v0.6.0 — Framework Architecture</title>
+<title>agent-primitives v0.7.0 — Framework Architecture</title>
 <style>
   :root {
     --bg: #0b0e14;
@@ -424,11 +424,11 @@
     <div class="title-block">
       <h1>
         agent-primitives
-        <span class="badge create">v0.6.0</span>
+        <span class="badge create">v0.7.0</span>
         <span class="badge ok">pi package</span>
       </h1>
       <p class="subtitle">
-        Visual architecture of the development-workflow framework. Eight phase prompts, 26 portable skills,
+        Visual architecture of the development-workflow framework. Eight phase prompts, 24 portable skills,
         and three agents, packaged for pi.
       </p>
     </div>
@@ -443,8 +443,8 @@
       <div class="lbl">Create (4) · Refine (3) · Release (1)</div>
     </div>
     <div class="stat">
-      <div class="num" style="color:var(--meta)">26 Skills + 3 Agents</div>
-      <div class="lbl">22 lifecycle · 4 non-lifecycle · <code>builder</code> · <code>plan-reviewer</code> · <code>comment-hater</code></div>
+      <div class="num" style="color:var(--meta)">24 Skills + 3 Agents</div>
+      <div class="lbl">22 lifecycle · 2 non-lifecycle · <code>builder</code> · <code>plan-reviewer</code> · <code>comment-hater</code></div>
     </div>
     <div class="stat">
       <div class="num" style="color:var(--oob)">2 Output Zones</div>
@@ -603,11 +603,11 @@
     </div>
 
     <div class="filters" id="skillFilters">
-      <button class="filter-btn active" data-filter="all" type="button">All Skills (26)</button>
+      <button class="filter-btn active" data-filter="all" type="button">All Skills (24)</button>
       <button class="filter-btn" data-filter="create" type="button">Create (9)</button>
       <button class="filter-btn" data-filter="refine" type="button">Refine (10)</button>
       <button class="filter-btn" data-filter="release" type="button">Release (3)</button>
-      <button class="filter-btn" data-filter="nonlifecycle" type="button">Understand and Out of Band (4)</button>
+      <button class="filter-btn" data-filter="nonlifecycle" type="button">Understand (2)</button>
     </div>
 
     <div class="grid-cards" id="skillGrid"></div>
@@ -730,9 +730,9 @@ const SKILLS = [
   { name: "unslop-human-docs", group: "refine", phase: "/tidy", run: "Conditional", desc: "Low inference: cuts AI writing tells from human-facing docs, READMEs, markdown, and copy." },
   { name: "prune-dead-code", group: "refine", phase: "/tidy", run: "Always", desc: "Low inference: deletes unused symbols, unreachable branches, superseded shims, dead test fixtures, and orphaned/duplicate tests." },
   { name: "unslop-agent-docs", group: "refine", phase: "/tidy", run: "Conditional", desc: "Medium inference: trims agent-doc context bloat, deletes claims restating code/checks, and hands off enforceable rules." },
-  { name: "harden-boundaries", group: "refine", phase: "/tidy", run: "Always", desc: "Medium inference: concentrates validation at real boundaries, drops redundant internal guards, and eliminates type escapes." },
+  { name: "harden-boundaries", group: "refine", phase: "/tidy", run: "Always", desc: "Medium inference: concentrates validation at real boundaries, drops redundant internal guards, and parses boundary data into explicit domain types." },
   { name: "encode-guardrails", group: "refine", phase: "/tidy", run: "Conditional", desc: "Medium inference: encodes recurring mistakes and batched handoff constraints structurally and proves failure on violation." },
-  { name: "simplify-code", group: "refine", phase: "/tidy", run: "Always", desc: "High inference: lowers reader load, removes incidental complexity, and executes accepted MUST KILL reshapes without changing behavior." },
+  { name: "simplify-code", group: "refine", phase: "/tidy", run: "Always", desc: "High inference: lowers reader load, tightens mutable state and naming, removes speculative patterns, and executes accepted MUST KILL reshapes without changing behavior." },
   { name: "simplify-tests", group: "refine", phase: "/tidy", run: "Conditional", desc: "High inference: fresh read-only behavioral audit of live tests using the two-edit check without editing production code." },
   { name: "run-checks", group: "refine", phase: "/test", run: "Always", desc: "Runs lint, build, test suite, and plan acceptance checks directly, recording real output." },
   { name: "review-against-plan", group: "refine", phase: "/review", run: "Always", desc: "Independent read-only review against settled decisions, deviations, and acceptance checks; points to /ponytail-review for code quality." },
@@ -740,9 +740,7 @@ const SKILLS = [
   { name: "git-workflow-and-versioning", group: "release", phase: "/ship", run: "Conditional", desc: "Atomic commits, diff splitting, PR summaries, semver tags, and changelogs." },
   { name: "documentation-and-adrs", group: "release", phase: "/ship", run: "Conditional", desc: "ADRs, public and README docs, changelogs, and git-based doc drift checks." },
   { name: "quiz", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Generates an HTML diff report and comprehension quiz in agent-pages/ before merging." },
-  { name: "buy-in-doc", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Packages the demo, plan, and notes into a shareable buy-in page in agent-pages/." },
-  { name: "eli5", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Plain visual HTML explainer with big pictures and few words in agent-pages/." },
-  { name: "make-pages", group: "nonlifecycle", phase: "Out of band", run: "Model-invocable", desc: "Phase-agnostic standalone HTML page generator in agent-pages/ for diagrams, mocks, and options." }
+  { name: "buy-in-doc", group: "nonlifecycle", phase: "Understand", run: "On demand", desc: "Packages the demo, plan, and notes into a shareable buy-in page in agent-pages/." }
 ];
 
 function renderInspector(key) {
