@@ -15,7 +15,7 @@ Simplify recently changed code so a new reader understands it faster while prese
 ## When to Use
 
 - In the Tidy phase (`/tidy`) after `unslop-comments`, `prune-dead-code`, and `harden-boundaries` have run, as a single pass that also executes any accepted `MUST KILL` reshape targets handed off from `unslop-comments`.
-- Standalone when working code feels heavier than necessary: deep nesting, long functions, unclear names, live pass-through wrappers, wide mutable state, or duplicated logic introduced by the change.
+- Standalone when working code has high reader load: wide mutable state, layers of indirection, unclear names, or speculative patterns introduced by the change.
 - Not when code is already clean and readable, not before you understand what it does, and not when a "simpler" version would regress a performance-critical path.
 
 ## Scope
@@ -36,11 +36,10 @@ Default to recently modified code (the diff against the default branch, plus unc
 2. **Execute accepted `MUST KILL` reshapes (when handed off from `unslop-comments`).** For each flagged internal surprise, workaround, or deleted correctness/safety suppression:
    - Land the smallest root-cause fix in scope (rename to make behavior obvious, extract a focused helper, use the real API, or fix the underlying bug that triggered the suppression).
    - For multi-file or structural reshapes, sketch the target shape before editing. If the root cause lies outside the current scope, land the smallest clean in-scope fix and report the rest open without bolting on symptom guards or widening the diff fence.
-3. **Scan the diff for concrete simplification signals:**
-   - **Control flow & structure:** Deep nesting (3+ levels -> guard clauses / early returns), long multi-responsibility functions (split into focused helpers), nested ternaries (replace with `if`/`switch`/lookup map), boolean parameter flags (options object or separate functions), repeated conditionals (extract a named predicate).
-   - **Reader load & indirection:** Live wrappers with one caller, adapters with no second implementation, pass-through methods (collapse/inline them); mutable state held wider than needed (prefer return values over mutation, locals over fields, derived values over synchronized state).
-   - **Consolidation & laziness:** Same decision repeated in several places (compute once behind one source of truth and pass the result); duplicated logic introduced in the diff (extract a shared helper); over-engineered speculative patterns (factory-for-a-factory, strategy-with-one-strategy -> direct code).
-   - **Naming & conventions:** Generic names (`data`, `result`, `temp`, `item`) -> domain names; misleading names (`get*` that mutates) -> accurate names; style inconsistent with the surrounding file -> align with the file.
+3. **Scan the diff for reader-load and design signals:**
+   - **Reader load & state:** mutable state held wider than needed (prefer return values over mutation, locals over fields, derived values over synchronized state); the same decision computed in several places (compute once behind one source of truth and pass the result).
+   - **Speculative patterns:** factory-for-a-factory, strategy-with-one-strategy, or an abstraction that enforces no invariant -> direct code.
+   - **Naming & conventions:** generic names (`data`, `result`, `temp`, `item`) -> domain names; misleading names (`get*` that mutates) -> accurate names; style inconsistent with the surrounding file -> align with the file.
 4. **Apply changes incrementally.** Make one focused simplification at a time. Keep diffs reviewable. If a refactoring would touch 500+ lines mechanically, pause and prefer a scripted transform or ask the user rather than hand-editing.
 5. **Compare before and after.** Step back and check the whole diff:
    - Is every changed block genuinely easier to read than before?

@@ -10,12 +10,12 @@ metadata:
 
 ## Overview
 
-Comments that narrate code, defend workarounds, or duplicate what types and names already say rot faster than the code around them. Delegate the first pass to the `comment-hater` agent so a fresh, skeptical reader deletes noise, kills commented-out code and bad suppressions, and flags internal surprises without touching application code.
+Comment and suppression cleanup needs a fresh, skeptical reader: the author defends their own comments. This skill runs the `comment-hater` pass, owns lint/type suppressions and keep-list verification, and turns accepted findings into `MUST KILL` and constraint handoffs.
 
 ## When to Use
 
 - Cleaning up comments, commented-out code, and lint/type suppressions in the Tidy phase (`/tidy`) before higher-inference passes.
-- Auditing a diff, branch, or path that has accumulated narration comments, commented-out corpses, workaround justifications, or `@ts-ignore` / `eslint-disable` / `# noqa` suppressions.
+- Auditing a diff, branch, or path that contains lint/type suppressions, commented-out code, or `IMPORTANT` / do-not-remove claims to verify.
 - Not for deleting public API doc comments, legal headers, or proven external/vendor constraints, and not for reshaping application code or writing guardrails directly (hand those off to `simplify-code` and `encode-guardrails`).
 
 ## Scope
@@ -46,7 +46,6 @@ Use the files or diff the user gave. Otherwise use the current diff against the 
 | Rationalization | Reality |
 |---|---|
 | "I'll audit the comments myself instead of spawning Comment Hater." | The author of the change defends their own comments. A fresh, hostile pass catches alibis you overlook. |
-| "I'll shorten the workaround comment instead of deleting it." | A shorter alibi is still an alibi. Delete the comment and hand off the underlying surprise. |
 | "I'll just reshape the flagged code or add a lint rule right here." | Keep this pass strictly on comment and suppression deletion so `simplify-code` and `encode-guardrails` handle code design and enforcement once without overlap. |
 | "Let's keep the `IMPORTANT` comment just in case." | Verify the claim in code or git history. Unproven warnings mislead future readers; proven internal constraints go to `encode-guardrails`. |
 
@@ -54,7 +53,6 @@ Use the files or diff the user gave. Otherwise use the current diff against the 
 
 - Editing application code inside the `comment-hater` pass or inside `unslop-comments` itself.
 - Restoring deleted comments without naming the exact keep-list exception and proving it applies.
-- Polishing a narration or workaround comment into a shorter comment instead of deleting it.
 - Leaving correctness or type-safety suppressions intact without killing and flagging them.
 - Writing lint rules, tests, or types directly inside `unslop-comments` instead of handing them off to `encode-guardrails`.
 
