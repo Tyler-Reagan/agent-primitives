@@ -26,8 +26,7 @@ Plans and their notes live in `docs/` (`docs/plan-<slug>.md`); pages live in
 1. **Gather:** the plan in `docs/plan-*.md` (or at the path given) and its
    `<plan>-notes.md`, the diff, and anything demoable: a prototype or mock page, screenshots, a
    command that shows it working.
-2. **Pick the format** as `make-pages` says: one HTML page when the demo is visual, else
-   Markdown.
+2. **Pick the format:** one self-contained HTML page when the demo is visual, else Markdown.
 3. **Write** `<workspace>/agent-pages/YYYY-MM-DD_HHMMSS-buy-in-<slug>.html` (or `.md`), in this
    order:
    1. **The demo:** the thing working, embedded or linked, with a one-line caption.
