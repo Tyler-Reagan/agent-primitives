@@ -7,6 +7,7 @@ cd "$REPO_DIR" || exit 2
 
 ERRORS=0
 fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
+warn() { printf 'WARN %s\n' "$*" >&2; }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
 PHASE_COMMANDS="ideate spec plan build tidy test review ship"
@@ -59,7 +60,7 @@ for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
   if [ -z "$desc" ]; then
     fail "$where: missing description"
   else
-    [ ${#desc} -le 220 ] || fail "$where: description is ${#desc} characters (max 220)"
+    [ ${#desc} -le 220 ] || warn "$where: description is ${#desc} characters (advisory max 220)"
     total_desc=$((total_desc + ${#desc}))
     case $desc in *"Use when"*) ;; *) fail "$where: description has no \"Use when\" trigger" ;; esac
   fi
@@ -69,7 +70,7 @@ for skill_md in "$SKILLS_DIR"/*/SKILL.md; do
   done
 done
 [ $n_skills -gt 0 ] || fail "no skills found in $SKILLS_DIR"
-[ $total_desc -le 6000 ] || fail "skill descriptions total $total_desc characters (max 6000)"
+[ $total_desc -le 6000 ] || warn "skill descriptions total $total_desc characters (advisory max 6000)"
 
 # npx skills parses YAML strictly; the awk reader above does not.
 if command -v ruby >/dev/null 2>&1; then

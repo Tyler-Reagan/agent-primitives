@@ -35,8 +35,8 @@ Top-level keys are the [Agent Skills spec](https://agentskills.io) keys only: `n
 settings under `metadata`.
 
 - `name`: lowercase-hyphen (`^[a-z0-9]+(-[a-z0-9]+)*$`), at most 64 characters, equal to the folder.
-- `description`: at most 220 characters each and 6,000 in total across all skills (`validate.sh`
-  enforces both); quote the value if it contains `: `. Say what the skill does (third person), then one or
+- `description`: advisory max 220 characters each and 6,000 in total across all skills (`validate.sh`
+  warns when either is exceeded but does not fail); quote the value if it contains `: `. Say what the skill does (third person), then one or
   more "Use when …" triggers. **Never summarize the workflow**: the description is in the
   agent's context at startup, and an agent that sees process steps there may follow the summary
   instead of reading the skill.
@@ -116,7 +116,7 @@ One version for the whole repo, in `package.json`. Bump it there.
 scripts/validate.sh        # needs Python 3.11+; set AGENT_PRIMITIVES_PYTHON if python3 is older
 ```
 
-It checks the front matter and description caps, shared references, the phase prompts and the skills
-they name, agent front matter and fallback sync, no `model`/`thinking` in shipped prompts and agents,
-the README index, `package.json`, and the top-level file set. Update the README index when a skill
-is added, renamed or removed.
+It checks front matter, shared references, the phase prompts and the skills they name, agent front
+matter and fallback sync, no `model`/`thinking` in shipped prompts and agents, the README index,
+`package.json`, and the top-level file set. It warns when skill descriptions exceed the advisory
+220/6,000-character budget. Update the README index when a skill is added, renamed or removed.
