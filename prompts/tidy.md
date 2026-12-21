@@ -6,22 +6,12 @@ Input: the target given, else the branch since its merge-base plus uncommitted c
 Output: edits in place, and a report. With a plan, add the report under "Tidy" in `<plan>-notes.md`.
 Stop: after the report. Skip redundant per-skill full builds/tests; `/test` runs the full suite once.
 
-Run applicable skills in ascending inference order (parallelize disjoint prose surfaces where safe, and batch handoffs so no specialist runs twice):
+Run the repo cleanup skills in ascending inference order, using a fresh-context `pi-subagents` parallel-cleanup review for the overlapping generic deslop and verbosity checks:
 
-Low inference (factual & pattern):
-- `unslop-comments` (code changes): spawn `comment-hater`, audit deletions, and return `MUST KILL` and constraint handoffs.
-- `unslop-human-docs` (human docs/READMEs/copy changed): strip AI writing tells without altering meaning.
-- `prune-dead-code` (code/tests changed): delete unused symbols, unreachable branches, superseded shims, dead fixtures, orphaned/skipped/duplicate tests.
-
-Medium inference (repo-grounded triage, boundaries & enforcement):
-- `unslop-agent-docs` (agent instructions/rules/skills changed): trim context bloat and return enforceable-rule handoffs.
-- `harden-boundaries` (prod code changed): move validation to real boundaries, drop redundant internal guards, eliminate type escapes.
-- `encode-guardrails` (recurring mistakes or batched handoffs from `unslop-comments` / `unslop-agent-docs`): encode structural checks once and prove each fails on a violation.
-
-High inference (design & behavioral contract):
-- `simplify-code` (prod code changed or batched `MUST KILL` handoffs): lower reader load and execute accepted reshapes once without changing behavior.
-- `simplify-tests` (live tests changed, last after prod settles): fresh read-only behavioral audit of live tests; never edit prod code.
-
-Report a concise summary of what changed. Next: `/test` (if `/test` or `/review` later alters code, restart Refine at `/tidy`).
+1. **Low inference (factual & pattern):** run `unslop-comments` on code changes (spawn `comment-hater`; keep suppressions, keep-list verification, `MUST KILL` handling, and handoffs), `unslop-human-docs` on changed human docs/READMEs/copy, and `prune-dead-code` on changed code/tests.
+2. **Generic cleanup review:** launch fresh-context reviewers with the `parallel-cleanup` prompt from `pi-subagents` over the scope. Feed their concrete findings to `unslop-comments` and `simplify-code` as leads, not verdicts. If the subagent tool is missing, skip this review pass and tell the user to install `pi-subagents`; the repo skills still run.
+3. **Medium inference (repo-grounded triage, boundaries & enforcement):** run `unslop-agent-docs` on changed agent instructions/rules/skills, `harden-boundaries` on changed prod code (boundary parsing and pure-core types), and `encode-guardrails` for recurring mistakes or batched handoffs from `unslop-comments` / `unslop-agent-docs`.
+4. **High inference (design & behavioral contract):** run `simplify-code` on changed prod code or batched `MUST KILL` handoffs (diff-scoped cleanup and execution), then `simplify-tests` last on changed live tests (fresh read-only behavioral audit; never edit prod code).
+5. Report a concise summary of what changed. Next: `/test` (if `/test` or `/review` later alters code, restart Refine at `/tidy`).
 
 The user's arguments: $@
