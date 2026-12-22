@@ -11,7 +11,7 @@ warn() { printf 'WARN %s\n' "$*" >&2; }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
 PHASE_COMMANDS="ideate breakdown spec plan tidy"
-TOP_FILES=" AGENTS.md CONTRIBUTING.md LICENSE README.md package.json .gitignore .gitattributes "
+TOP_FILES=" CONTRIBUTING.md README.md "
 # Prints the front matter as tab-separated records: key<TAB>value, plus "meta<TAB>line" for
 # lines nested under metadata and "fm<TAB>end" when the closing --- is found.
 front_matter() {
@@ -117,7 +117,7 @@ for n in phases:
         if not os.path.isfile(os.path.join(skills_dir, s, "SKILL.md")):
             print(f"{rel}: names skill '{s}', which isn't in skills/")
 
-pkg_path = os.path.join(repo, "package.json")
+pkg_path = os.path.join(os.path.dirname(repo), "package.json")
 try:
     pkg = json.load(open(pkg_path, encoding="utf-8"))
 except (OSError, json.JSONDecodeError):

@@ -1,0 +1,18 @@
+# config/west.yml template (ZMK main). Fill <ZMK_SHA> and the date; keep the same
+# SHA in .github/workflows/build.yml. For v0.3 use `revision: v0.3` instead.
+manifest:
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    # - name: <module-owner>            # one remote per module owner
+    #   url-base: https://github.com/<Module-Owner>
+  projects:
+    - name: zmk
+      remote: zmkfirmware
+      revision: <ZMK_SHA>  # main @ <YYYY-MM-DD>
+      import: app/west.yml
+    # - name: <module-repo>
+    #   remote: <module-owner>
+    #   revision: <MODULE_SHA>  # <branch> @ <YYYY-MM-DD>
+  self:
+    path: config
