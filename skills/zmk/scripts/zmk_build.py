@@ -30,45 +30,22 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zmkconfig  # noqa: E402
 
 DEFAULT_IMAGE = "zmkfirmware/zmk-build-arm:stable"
-CACHE_ROOT = os.path.expanduser("~/.cache/keyboard-doctor/zmk")
-
-ERROR_PATTERNS = [
-    re.compile(r"^No board named '"),
-    re.compile(r"devicetree error", re.I),
-    re.compile(r"^CMake Error"),
-    re.compile(r"\berror: "),
-    re.compile(r"^FATAL ERROR"),
-    re.compile(r"^ERROR: "),
-    re.compile(r"undefined reference to"),
-    re.compile(r"region `?\w+'? overflowed"),
-    re.compile(r"^Error: "),
-    re.compile(r"^warning: .*(was assigned the value|undefined symbol)"),  # Kconfig misconfig
-]
+ERROR_RE = re.compile(
+    r"^No board named '|devicetree error|^CMake Error|\berror: |^FATAL ERROR|"
+    r"^ERROR: |undefined reference to|region `?\w+'? overflowed|^Error: |"
+    r"^warning: .*(was assigned the value|undefined symbol)",
+    re.I,
+)
 NOISE = re.compile(r"(ninja: build stopped|^FAILED: |make\[\d+\]|west build: error: argument)")
-
-
-def read_text(path):
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        return fh.read()
 
 
 def first_error(lines, before=3, after=10):
     """Return (line_no, excerpt) of the first real error, or (None, tail)."""
     for idx, line in enumerate(lines):
-        if NOISE.search(line):
-            continue
-        if any(p.search(line) for p in ERROR_PATTERNS):
+        if not NOISE.search(line) and ERROR_RE.search(line):
             lo, hi = max(0, idx - before), min(len(lines), idx + after + 1)
             return idx + 1, "\n".join(lines[lo:hi])
     return None, "\n".join(lines[-25:])
-
-
-def workspace_for(west_path, cache_root):
-    # Normalise whitespace so repos with the same manifest share one workspace.
-    with open(west_path, encoding="utf-8") as fh:
-        text = "\n".join(line.rstrip() for line in fh.read().strip().splitlines())
-    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    return os.path.join(cache_root, digest[:16]), digest
 
 
 def sync_config(west_path, dst):
@@ -106,7 +83,7 @@ def docker(image, ws, repo, script, log_path=None, stream=False):
 
 def setup_workspace(image, ws, repo, digest, verbose):
     marker = os.path.join(ws, ".kd-west-updated")
-    if os.path.isfile(marker) and read_text(marker).strip() == digest:
+    if os.path.isfile(marker) and zmkconfig.read_text(marker).strip() == digest:
         return 0
     print("west: initialising/updating workspace %s (first run downloads Zephyr; this takes a while)" % ws,
           flush=True)
@@ -118,7 +95,7 @@ def setup_workspace(image, ws, repo, digest, verbose):
         with open(marker, "w") as fh:
             fh.write(digest)
     else:
-        lines = read_text(log_path).splitlines()
+        lines = zmkconfig.read_text(log_path).splitlines()
         print("west update FAILED (log: %s)\n%s" % (log_path, "\n".join(lines[-20:])))
     return rc
 
@@ -156,7 +133,7 @@ def zmk_compat(out, target):
     cfg = os.path.join(out, "build", target["artifact"], "zephyr", ".config")
     if not os.path.isfile(cfg):
         return None
-    return "CONFIG_ZMK_BOARD_COMPAT=y" in read_text(cfg)
+    return "CONFIG_ZMK_BOARD_COMPAT=y" in zmkconfig.read_text(cfg)
 
 
 def select(targets, wanted):
@@ -182,7 +159,7 @@ def main(argv=None):
     ap.add_argument("--target", action="append", metavar="N|NAME",
                     help="build only this target: 1-based index, artifact name or shield (repeatable)")
     ap.add_argument("--image", help="override the Docker image (default: the pinned workflow's, else %s)" % DEFAULT_IMAGE)
-    ap.add_argument("--cache", default=CACHE_ROOT, help="workspace cache root (default %(default)s)")
+    ap.add_argument("--cache", default=zmkconfig.CACHE_ROOT, help="workspace cache root (default %(default)s)")
     ap.add_argument("--matrix", default="build.yaml", help="build matrix file (default %(default)s)")
     ap.add_argument("-v", "--verbose", action="store_true", help="stream west/compiler output")
     args = ap.parse_args(argv)
@@ -206,7 +183,7 @@ def main(argv=None):
         print("docker not found on PATH")
         return 2
 
-    ws, digest = workspace_for(west_path, args.cache)
+    ws, digest = zmkconfig.workspace_for(west_path, args.cache)
     # Per-repo output dir, so repos sharing a manifest (and a workspace) keep their own builds.
     out_rel = "out/%s-%s" % (os.path.basename(repo), hashlib.sha256(repo.encode()).hexdigest()[:6])
     out = os.path.join(ws, out_rel)
@@ -245,7 +222,7 @@ def main(argv=None):
                       "CI fails this when a //zmk variant exists")
         else:
             failures += 1
-            lines = read_text(log_path).splitlines()
+            lines = zmkconfig.read_text(log_path).splitlines()
             line_no, excerpt = first_error(lines)
             where = "first error at log line %d" % line_no if line_no else "no error line matched; log tail"
             print("  FAIL  %.0fs  %s (log: %s)" % (took, where, log_path))

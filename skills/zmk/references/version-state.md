@@ -1,6 +1,6 @@
 # ZMK version state (as of 2026-12)
 
-This file owns version facts for every keyboard-doctor skill. Other files link here instead of restating them.
+This file owns ZMK version facts for this skill. Other files link here instead of restating them.
 
 | | ZMK main | v0.3 |
 |---|---|---|

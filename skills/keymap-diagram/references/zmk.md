@@ -1,59 +1,43 @@
 # ZMK diagram style
 
-Heavy box drawn in `//` lines directly above `bindings = <`, at the same indentation as `bindings`. Cell width 15 in the user's keymaps; derive it from the widest token in your file. The 3-space gap between halves stays constant on every row. Rendered examples: `layout-34key-5col.md`, `layout-38key-6col.md`.
+Heavy box (`┏━┳┓┃┣╋┫┗┻┛`) in `//` lines directly above `bindings = <`, at the same indentation as `bindings`. Cell width 15 in the user's keymaps (derive from the widest token in the file). Keep the 3-space gap between halves constant on every row, including thumbs.
 
-## Box-Drawing Character Set
+## 34-key, 5×3 + 2 thumbs (Urchin, Sweep, Cradio, Hypergolic)
 
-```
-━  U+2501  BOX DRAWINGS HEAVY HORIZONTAL
-┃  U+2503  BOX DRAWINGS HEAVY VERTICAL
-┏  U+250F  BOX DRAWINGS HEAVY DOWN AND RIGHT
-┓  U+2513  BOX DRAWINGS HEAVY DOWN AND LEFT
-┗  U+2517  BOX DRAWINGS HEAVY UP AND RIGHT
-┛  U+251B  BOX DRAWINGS HEAVY UP AND LEFT
-┣  U+2523  BOX DRAWINGS HEAVY VERTICAL AND RIGHT
-┫  U+252B  BOX DRAWINGS HEAVY VERTICAL AND LEFT
-┳  U+2533  BOX DRAWINGS HEAVY DOWN AND HORIZONTAL
-┻  U+253B  BOX DRAWINGS HEAVY UP AND HORIZONTAL
-╋  U+254B  BOX DRAWINGS HEAVY VERTICAL AND HORIZONTAL
-╷  U+2577  BOX DRAWINGS LIGHT DOWN (column separator in binding alignment rows)
-╵  U+2575  BOX DRAWINGS LIGHT UP
-```
+Lead spacing `//  ` (bindings start at col 14). Thumbs attach under columns 3–4 of each half.
 
----
-
-## Template: 34-key, 5 columns + 2 thumbs
-
-```
+```c
 //  ┏━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓   ┏━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
-//  ┃ [R0C0]        ┃ [R0C1]        ┃ [R0C2]        ┃ [R0C3]        ┃ [R0C4]        ┃   ┃ [R0C5]        ┃ [R0C6]        ┃ [R0C7]        ┃ [R0C8]        ┃ [R0C9]        ┃
+//  ┃ Q             ┃ W             ┃ E             ┃ R             ┃ T             ┃   ┃ Y             ┃ U             ┃ I             ┃ O             ┃ P             ┃
 //  ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫   ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫
-//  ┃ [R1C0]        ┃ [R1C1]        ┃ [R1C2]        ┃ [R1C3]        ┃ [R1C4]        ┃   ┃ [R1C5]        ┃ [R1C6]        ┃ [R1C7]        ┃ [R1C8]        ┃ [R1C9]        ┃
+//  ┃ A             ┃ S             ┃ D             ┃ F             ┃ G             ┃   ┃ H             ┃ J             ┃ K             ┃ L             ┃ ;             ┃
 //  ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫   ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫
-//  ┃ [R2C0]        ┃ [R2C1]        ┃ [R2C2]        ┃ [R2C3]        ┃ [R2C4]        ┃   ┃ [R2C5]        ┃ [R2C6]        ┃ [R2C7]        ┃ [R2C8]        ┃ [R2C9]        ┃
+//  ┃ Z             ┃ X             ┃ C             ┃ V             ┃ B             ┃   ┃ N             ┃ M             ┃ ,             ┃ .             ┃ /             ┃
 //  ┗━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫   ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┛
-//                                                  ┃ [THL]         ┃ [THR-inner]   ┃   ┃ [THL-inner]   ┃ [THR]         ┃
+//                                                  ┃ SYS+TAB       ┃ DEV+SPACE     ┃   ┃ BSPC          ┃ NUM+RET       ┃
 //                                                  ┗━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┛   ┗━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┛
 ```
 
-## Template: 38-key, 6 columns + 3 thumbs
+## 38-key, 6×3 + 3 thumbs with row-2 pinky (TOTEM)
 
-```
+Lead spacing `// ` (bindings start at col 13). Outer pinky column stays closed on rows 0–1 (blank cells); thumbs attach under columns 3–5. For 36-key near-matches (Zenith, Totemist), leave the row-2 outer pinky cells blank too.
+
+```c
 // ┏━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓   ┏━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
-// ┃               ┃ [R0C1]        ┃ [R0C2]        ┃ [R0C3]        ┃ [R0C4]        ┃ [R0C5]        ┃   ┃ [R0C6]        ┃ [R0C7]        ┃ [R0C8]        ┃ [R0C9]        ┃ [R0C10]       ┃               ┃
+// ┃               ┃ Q             ┃ W             ┃ E             ┃ R             ┃ T             ┃   ┃ Y             ┃ U             ┃ I             ┃ O             ┃ P             ┃               ┃
 // ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫   ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫
-// ┃               ┃ [R1C1]        ┃ [R1C2]        ┃ [R1C3]        ┃ [R1C4]        ┃ [R1C5]        ┃   ┃ [R1C6]        ┃ [R1C7]        ┃ [R1C8]        ┃ [R1C9]        ┃ [R1C10]       ┃               ┃
+// ┃               ┃ A             ┃ S             ┃ D             ┃ F             ┃ G             ┃   ┃ H             ┃ J             ┃ K             ┃ L             ┃ ;             ┃               ┃
 // ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫   ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫
-// ┃ [R2C0]        ┃ [R2C1]        ┃ [R2C2]        ┃ [R2C3]        ┃ [R2C4]        ┃ [R2C5]        ┃   ┃ [R2C6]        ┃ [R2C7]        ┃ [R2C8]        ┃ [R2C9]        ┃ [R2C10]       ┃ [R2C11]       ┃
+// ┃ HYPER         ┃ Z             ┃ X             ┃ C             ┃ V             ┃ B             ┃   ┃ N             ┃ M             ┃ ,             ┃ .             ┃ /             ┃ '             ┃
 // ┗━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┫   ┣━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┛
-//                                                 ┃ [TH0]         ┃ [TH1]         ┃ [TH2]         ┃   ┃ [TH3]         ┃ [TH4]         ┃ [TH5]         ┃
+//                                                 ┃ ESC           ┃ SYS+TAB       ┃ DEV+SPACE     ┃   ┃ BSPC          ┃ NUM+RET       ┃ FUN+DEL       ┃
 //                                                 ┗━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┛   ┗━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━┛
 ```
 
-## Column ruler inside bindings (optional)
+## Optional column ruler inside `bindings = <`
 
-Some layers include a column-separator comment using `╷` above the bindings:
-```
+Use `╷` aligned over each binding column when the binding block is visually ambiguous:
+
+```c
         // ╷               ╷               ╷               ╷               ╷               ╷               ╷   ╷               ╷               ╷               ╷               ╷               ╷               ╷
 ```
-Each `╷` aligns with a key column. Use when the binding block is visually ambiguous.

@@ -1,6 +1,6 @@
 # QMK keymap reference
 
-Keycode names: `keycodes.md`. Templates: `../assets/`. Checked against qmk_firmware docs and vial-qmk source, 2026-12.
+Templates: `../assets/`. Checked against qmk_firmware docs and vial-qmk source, 2026-12.
 
 ## keymap.c shape
 
@@ -67,9 +67,12 @@ combo_t key_combos[] = { COMBO(jk_combo, KC_ESC) };
 
 QMK sizes `key_combos` itself; delete any old `COMBO_COUNT`. `COMBO_TERM` (50), `COMBO_TERM_PER_COMBO`, `combo_should_trigger()` for layer filters. A combo over mod-tap, layer-tap or tap-dance keys lists the full keycode from the keymap (`LGUI_T(KC_S)`, not `KC_S`); `COMBO_MUST_TAP_PER_COMBO` keeps such combos from eating holds.
 
-## Other
+## Other & keycode gotchas
 
+- Authoritative keycode list: `docs/keycodes.md` in the tree you build (Vial may lack newer ones; `changes.md`).
+- Short punctuation aliases: `KC_MINS`, `KC_EQL`, `KC_LBRC`, `KC_RBRC`, `KC_BSLS`, `KC_SCLN`, `KC_QUOT`, `KC_GRV`, `KC_COMM`, `KC_SLSH`; nav/edit: `KC_ENT`, `KC_BSPC`, `KC_SPC`, `KC_PGUP`, `KC_PGDN`, `KC_PSCR`, `KC_SCRL`, `KC_APP`; media: `KC_MUTE`, `KC_VOLU`, `KC_VOLD`, `KC_MPLY`, `KC_MNXT`, `KC_MPRV`, `KC_BRIU`, `KC_BRID`.
+- Shifted aliases (`KC_EXLM`, `KC_LPRN`, `KC_UNDS`, `KC_LCBR`, `KC_COLN`, `KC_DQUO`, `KC_QUES`, `KC_TILD`, etc.) work in `LAYOUT()` but silently drop shift inside `MT()`/`LT()`.
+- Special/quantum: `XXXXXXX` (`KC_NO`), `_______` (`KC_TRNS`), `QK_BOOT` (bootloader), `QK_RBT` (reboot), `EE_CLR` (formats EEPROM: Vial edits, QMK Settings, possibly `EE_HANDS`), `DB_TOGG` (debug output), `CW_TOGG` (Caps Word).
 - Media/consumer keys need EXTRAKEY (`features.extrakey` or `EXTRAKEY_ENABLE = yes`); without it they send nothing.
-- `QK_BOOT` (bootloader), `QK_RBT` (reboot), `EE_CLR` (formats EEPROM: Vial edits, QMK Settings, possibly `EE_HANDS` handedness), `DB_TOGG` (debug output).
 - `SEND_STRING("text")`, `SS_LCTL("c")`, `SS_TAP(X_ENTER)`, `SS_DELAY(100)`; `tap_code16(LSFT(KC_9))` sends shifted codes.
 - Userspace: shared code in `users/<name>/` with `<name>.c` + `rules.mk`, or an External Userspace repo (`config.md`).

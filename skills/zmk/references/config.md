@@ -35,7 +35,7 @@ Read by CI as a GitHub Actions matrix: top-level `board:`/`shield:` lists are cr
 
 | Field | Notes |
 |---|---|
-| `board` | Era-specific ID, see `boards.md` |
+| `board` | Era-specific ID, see `boards-shields.md` |
 | `shield` | Space-separated stack: keyboard → adapter → display module |
 | `snippet` | `studio-rpc-usb-uart` (Studio over USB), `zmk-usb-logging` (logs), one per target |
 | `cmake-args` | `-DCONFIG_...=y`; applies to that target only |
@@ -81,4 +81,4 @@ CONFIG_ZMK_STUDIO_TRANSPORT_BLE=y        # set explicitly on the central when St
 
 ## Module repo vs config repo
 
-A **module** has `zephyr/module.yml` at its root and provides `boards/shields/<name>/` or `boards/<vendor>/<board>/` plus optional `src/`, `Kconfig`, `CMakeLists.txt`. A **config repo** has `config/west.yml` and `build.yaml`; it may also be a module (all three of the user's ZMK repos are). Shield names are the `boards/shields/` folder names; see `shields.md`.
+A **module** has `zephyr/module.yml` at its root and provides `boards/shields/<name>/` or `boards/<vendor>/<board>/` plus optional `src/`, `Kconfig`, `CMakeLists.txt`. A **config repo** has `config/west.yml` and `build.yaml`; it may also be a module (all three of the user's ZMK repos are). Shield names are the `boards/shields/` folder names; see `boards-shields.md`.

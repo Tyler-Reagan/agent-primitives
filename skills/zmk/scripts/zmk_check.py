@@ -13,15 +13,12 @@ Exit status: 0 no errors, 1 at least one ERROR, 2 not a ZMK config repo.
 
 import argparse
 import glob
-import hashlib
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zmkconfig  # noqa: E402
-
-CACHE_ROOT = os.path.expanduser("~/.cache/keyboard-doctor/zmk")
 
 # v0.3 flat board ID -> ZMK main ID (zmk.dev/blog/2025/12/09/zephyr-4-1, as of 2026-12)
 LEGACY_BOARDS = {
@@ -103,15 +100,9 @@ def _block_after(text, start):
     return text[i + 1:]
 
 
-def read_text(path):
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        return fh.read()
-
-
 def keymap_layers(path):
     """[(layer_name, binding_count or None)] for the zmk,keymap node."""
-    raw = read_text(path)
-    text = strip_c_comments(raw)
+    text = strip_c_comments(zmkconfig.read_text(path))
     defines = object_defines(text)
     # function-like macros defined in the file (or ZMK_* helpers) may expand to several bindings
     fn_macros = set(re.findall(r"^[ \t]*#define[ \t]+([A-Za-z_]\w*)\(", text, flags=re.M))
@@ -119,18 +110,7 @@ def keymap_layers(path):
     m = re.search(r'compatible\s*=\s*"zmk,keymap"\s*;', text)
     if not m:
         return []
-    # the keymap node body is the innermost block containing the compatible line
-    start = text.rfind("{", 0, m.start())
-    depth, end = 0, len(text)
-    for j in range(start, len(text)):
-        if text[j] == "{":
-            depth += 1
-        elif text[j] == "}":
-            depth -= 1
-            if depth == 0:
-                end = j
-                break
-    body = text[start + 1:end]
+    body = _block_after(text, text.rfind("{", 0, m.start()))
     layers = []
     for lm in re.finditer(r"([A-Za-z_][\w-]*)\s*\{", body):
         if body[:lm.start()].count("{") != body[:lm.start()].count("}"):
@@ -141,8 +121,7 @@ def keymap_layers(path):
             layers.append((lm.group(1), None))
             continue
         tokens = expand(bm.group(1).split(), defines)
-        if any(re.match(r"([A-Za-z_]\w*)\(", t) and re.match(r"([A-Za-z_]\w*)\(", t).group(1) in fn_macros
-               for t in tokens):
+        if any(t.split("(", 1)[0] in fn_macros for t in tokens if "(" in t):
             layers.append((lm.group(1), None))  # function-like macro: can't count
             continue
         layers.append((lm.group(1), sum(1 for t in tokens if t.startswith("&"))))
@@ -153,17 +132,15 @@ def layout_key_counts(paths):
     """{count: [source]} from zmk,matrix-transform maps and zmk,physical-layout keys."""
     counts = {}
     for path in paths:
-        text = strip_c_comments(read_text(path))
+        text = strip_c_comments(zmkconfig.read_text(path))
         for m in re.finditer(r'compatible\s*=\s*"zmk,matrix-transform"', text):
-            block_start = text.rfind("{", 0, m.start())
-            block = _block_after(text, block_start)
+            block = _block_after(text, text.rfind("{", 0, m.start()))
             mm = re.search(r"\bmap\s*=\s*<(.*?)>", block, flags=re.S)
             if mm:
-                n = len(re.findall(r"\bRC\s*\(", mm.group(1)))
-                counts.setdefault(n, []).append("matrix-transform in %s" % path)
+                counts.setdefault(len(re.findall(r"\bRC\s*\(", mm.group(1))), []).append(
+                    "matrix-transform in %s" % path)
         for m in re.finditer(r'compatible\s*=\s*"zmk,physical-layout"', text):
-            block_start = text.rfind("{", 0, m.start())
-            block = _block_after(text, block_start)
+            block = _block_after(text, text.rfind("{", 0, m.start()))
             n = len(re.findall(r"&key_physical_attrs\b", block))
             if n:
                 counts.setdefault(n, []).append("physical-layout in %s" % path)
@@ -180,9 +157,7 @@ def shield_dirs(name, roots):
 
 
 def cached_workspace(west_path):
-    with open(west_path, encoding="utf-8") as fh:
-        text = "\n".join(line.rstrip() for line in fh.read().strip().splitlines())
-    ws = os.path.join(CACHE_ROOT, hashlib.sha256(text.encode("utf-8")).hexdigest()[:16])
+    ws, _ = zmkconfig.workspace_for(west_path)
     return ws if os.path.isdir(os.path.join(ws, ".west")) else None
 
 
@@ -194,7 +169,7 @@ def check_version(repo, rep):
         rep.add("INFO", r)
     if info["conflict"]:
         if len({era for _, era in info["signals"]}) > 1:
-            rep.add("ERROR", "version signals disagree (%s); see the zmk skill's references/version-state.md"
+            rep.add("ERROR", "version signals disagree (%s); see references/version-state.md"
                     % ", ".join("%s says %s" % s for s in info["signals"]))
         if len({zmkconfig.board_era(str(t["board"])) for t in info["targets"]}) > 1:
             rep.add("ERROR", "build.yaml mixes flat (v0.3) and qualified (main) board IDs")
@@ -295,7 +270,7 @@ def check_removed_kconfig(repo, info, rep):
             continue
         if not (base.endswith((".conf", "_defconfig")) or base.startswith("Kconfig")):
             continue
-        text = read_text(path)
+        text = zmkconfig.read_text(path)
         for sym, fix in REMOVED_ON_MAIN.items():
             if re.search(r"\b%s\b" % sym, text):
                 rep.add("ERROR", "%s: %s is %s" % (os.path.relpath(path, repo), sym, fix))

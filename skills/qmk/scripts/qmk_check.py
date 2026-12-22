@@ -42,6 +42,10 @@ REMOVED_APIS = [
 
 MEDIA_KEYS = re.compile(r"\bKC_(MPLY|MUTE|VOLU|VOLD|MNXT|MPRV|MSTP|BRIU|BRID|"
                         r"MEDIA_\w+|AUDIO_\w+|BRIGHTNESS_\w+)\b")
+SHIFTED_KEYCODES = re.compile(
+    r"KC_(TILD|EXLM|AT|HASH|DLR|PERC|CIRC|AMPR|ASTR|LPRN|RPRN|UNDS|PLUS|LCBR|RCBR|"
+    r"PIPE|COLN|DQUO|DQT|LABK|LT|RABK|GT|QUES)$"
+)
 
 
 class Report:
@@ -60,7 +64,8 @@ def read_text(path):
 
 
 def strip_c_comments(text):
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    # Preserve newlines inside /* ... */ so subsequent line numbers stay accurate.
+    text = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
     return re.sub(r"//[^\n]*", "", text)
 
 
@@ -261,8 +266,7 @@ def check_features(kb_dir, rep):
                 if name in code and feat not in enabled:
                     rep.add("WARN", "keymaps/%s uses %s but %s is not enabled" % (km, name.rstrip("("), feat.upper() + "_ENABLE"))
             for m in re.finditer(r"\b(MT|LT)\s*\(([^()]*?),\s*(KC_\w+)\s*\)", code):
-                if re.fullmatch(r"KC_(TILD|EXLM|AT|HASH|DLR|PERC|CIRC|AMPR|ASTR|LPRN|RPRN|UNDS|PLUS|LCBR|RCBR|"
-                                r"PIPE|COLN|DQUO|DQT|LABK|LT|RABK|GT|QUES)", m.group(3)):
+                if SHIFTED_KEYCODES.match(m.group(3)):
                     rep.add("WARN", "keymaps/%s: %s(..., %s): the tap keycode is masked to 8 bits, so the shift is "
                                     "dropped silently; handle it in process_record_user()" % (km, m.group(1), m.group(3)))
         cfg = os.path.join(km_dir, "config.h")
@@ -300,6 +304,13 @@ def git_status(path):
         return None
 
 
+def _diff_tree(cmp, prefix=""):
+    differs = [os.path.join(prefix, f) for f in cmp.diff_files]
+    for d, sub in cmp.subdirs.items():
+        differs.extend(_diff_tree(sub, os.path.join(prefix, d)))
+    return differs
+
+
 def check_qmk_home(kb_dir, qmk_home, kb, rep, run_doctor):
     if shutil.which("qmk") is None:
         rep.add("SKIP", "qmk CLI not on PATH; lint/doctor skipped")
@@ -309,17 +320,15 @@ def check_qmk_home(kb_dir, qmk_home, kb, rep, run_doctor):
         rep.add("SKIP", "no keyboard in %s matches this keyboard.json (pass --kb vendor/name)" % qmk_home)
         return
     home_kb = os.path.join(qmk_home, "keyboards", kb)
-    cmp = filecmp.dircmp(kb_dir, home_kb)
-    differs = cmp.diff_files + [os.path.join(d, f) for d, sub in cmp.subdirs.items() for f in sub.diff_files]
+    differs = sorted(_diff_tree(filecmp.dircmp(kb_dir, home_kb)))
     if differs:
         rep.add("INFO", "%s differs from this folder in: %s; lint below reads the QMK-home copy" % (
-            os.path.relpath(home_kb, os.path.expanduser("~")), ", ".join(sorted(differs))))
+            os.path.relpath(home_kb, os.path.expanduser("~")), ", ".join(differs)))
     env = dict(os.environ, QMK_HOME=qmk_home)
     before = git_status(qmk_home)
     keymaps = [os.path.basename(p) for p in glob.glob(os.path.join(kb_dir, "keymaps", "*"))
                if os.path.isdir(os.path.join(home_kb, "keymaps", os.path.basename(p)))]
-    cmds = [["qmk", "lint", "-kb", kb] + sum((["-km", k] for k in keymaps[:1]), [])]
-    cmds += [["qmk", "lint", "-kb", kb, "-km", k] for k in keymaps[1:]]
+    cmds = [["qmk", "lint", "-kb", kb, "-km", k] for k in keymaps] or [["qmk", "lint", "-kb", kb]]
     if run_doctor:
         cmds.append(["qmk", "doctor", "-n"])
     for cmd in cmds:

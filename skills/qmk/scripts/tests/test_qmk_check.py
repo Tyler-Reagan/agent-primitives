@@ -31,6 +31,10 @@ class Parsing(unittest.TestCase):
     def test_layout_lengths_with_alias(self):
         self.assertEqual(qmk_check.layout_lengths(KB), {"LAYOUT": 4, "LAYOUT_alias": 4})
 
+    def test_strip_c_comments_preserves_line_numbers(self):
+        stripped = qmk_check.strip_c_comments("a\n/* line2\nline3 */\nisLeftHand\n")
+        self.assertEqual(stripped.splitlines()[3], "isLeftHand")
+
 
 class Report(unittest.TestCase):
     @classmethod

@@ -1,6 +1,6 @@
 # ZMK keymap behaviors
 
-Syntax is the same on main and v0.3 unless noted. Keycode names: `keycodes.md`. Full docs: zmk.dev/docs/keymaps.
+Syntax is the same on main and v0.3 unless noted. Full docs: zmk.dev/docs/keymaps.
 
 ## File skeleton
 
@@ -94,3 +94,11 @@ Encoders: `sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;` per layer, or a c
 ## Studio and the .keymap file
 
 Once Studio has saved a change, later edits to the `.keymap` file are not applied: the stored Studio keymap wins until "Restore Stock Settings" in the Studio UI (or a `settings_reset` flash, which also drops bonds). Add new empty layers in the `.keymap` if Studio should have room to use them; Studio cannot add layers beyond devicetree.
+
+## Keycode gotchas (`dt-bindings/zmk/keys.h`)
+
+- Keycodes are US-QWERTY HID positions (host layout decides output). Numbers are `N0`–`N9` (not `0`–`9`); keypad is `KP_N0`–`KP_N9`, `KP_PLUS`, `KP_MINUS`, `KP_MULTIPLY`, `KP_DIVIDE`, `KP_ENTER`, `KP_DOT`.
+- Non-obvious aliases: `BSPC`, `RET`, `SQT` (`'`), `SEMI` (`;`), `FSLH` (`/`), `BSLH` (`\`), `GRAVE` (`` ` ``), `LBKT` (`[`), `RBKT` (`]`), `PSCRN`, `SLCK`, `PG_UP`/`PG_DN`, `K_APP`.
+- Standalone mods: `LSHFT`/`RSHFT`, `LCTRL`/`RCTRL`, `LALT`/`RALT`, `LGUI`/`RGUI`.
+- Media/consumer: `C_VOL_UP`, `C_VOL_DN`, `C_MUTE`, `C_PP`, `C_NEXT`, `C_PREV`, `C_STOP`, `C_BRI_UP`, `C_BRI_DN`, `C_EJECT`, `C_SLEEP`.
+- Modifier wrapping: `LS(...)`/`LC(...)`/`LA(...)`/`LG(...)` (and `RS`/`RC`/`RA`/`RG`), nestable (`&kp LG(LS(N4))`), and valid on the tap side of `&mt`/`&lt` (`&lt 1 LS(TAB)`). Shifted symbols wrap the base key: `!` = `LS(N1)`, `_` = `LS(MINUS)`, `:` = `LS(SEMI)`, `"` = `LS(SQT)`, `?` = `LS(FSLH)`, `~` = `LS(GRAVE)`.

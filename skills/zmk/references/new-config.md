@@ -4,7 +4,7 @@ The official starting point is the `zmkfirmware/unified-zmk-config-template` rep
 
 ## Ask first, in one form
 
-1. Board (controller): nice!nano v2, XIAO nRF52840, other → its ID from `boards.md`.
+1. Board (controller): nice!nano v2, XIAO nRF52840, other → its ID from `boards-shields.md`.
 2. Keyboard shield name, and which module provides it (a module needs a `west.yml` remote + project).
 3. ZMK main (Studio + newest features, LVGL 9, moves under you between pins) or v0.3 (release; LVGL-8 display modules).
 4. Topology: unibody, split (left = central), or dongle (dongle = central; which board?).

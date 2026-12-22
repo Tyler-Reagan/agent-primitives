@@ -4,6 +4,7 @@ Reads a ZMK user config repo: config/west.yml, build.yaml, the CI workflow,
 and works out which ZMK era (main or v0.3) it targets.
 """
 
+import hashlib
 import os
 import re
 
@@ -12,9 +13,22 @@ try:  # PyYAML when present; the subset reader below otherwise
 except ImportError:  # pragma: no cover - depends on the host
     _pyyaml = None
 
+CACHE_ROOT = os.path.expanduser("~/.cache/keyboard-doctor/zmk")
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 V03_RE = re.compile(r"^v0\.3(\.\d+)?(-branch)?$")
 RELEASE_RE = re.compile(r"^v\d+\.\d+(\.\d+)?(-branch)?$")
+
+
+def read_text(path):
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        return fh.read()
+
+
+def workspace_for(west_path, cache_root=CACHE_ROOT):
+    """Return (ws_dir, sha256_digest) for a normalised west.yml manifest."""
+    text = "\n".join(line.rstrip() for line in read_text(west_path).strip().splitlines())
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return os.path.join(cache_root, digest[:16]), digest
 
 
 # ---------------------------------------------------------------- YAML subset

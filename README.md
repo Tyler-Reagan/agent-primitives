@@ -31,10 +31,8 @@ ZMK and QMK firmware skills with Python 3 stdlib scripts (`--help`, `unittest` s
 
 | Skill | What it does |
 | --- | --- |
-| [`zmk`](skills/zmk/SKILL.md) | ZMK config, keymaps, displays, LVGL 8→9 porting, v0.3→main migration; includes `zmk_check.py` and Docker-based `zmk_build.py` (caches under `~/.cache/keyboard-doctor/zmk/`) |
-| [`zmk-debug`](skills/zmk-debug/SKILL.md) | ZMK build/CI failures, split/BLE pairing, flashing, and ZMK Studio troubleshooting |
-| [`qmk`](skills/qmk/SKILL.md) | QMK/Vial config, keymaps, home-row mods, VIA vs Vial, and removed APIs; includes `qmk_check.py` |
-| [`qmk-debug`](skills/qmk-debug/SKILL.md) | `qmk compile`, bootloader/flashing, split communication, and Vial troubleshooting |
+| [`zmk`](skills/zmk/SKILL.md) | ZMK config, keymaps, displays, LVGL 8→9 porting, v0.3→main migration, and build/CI/pairing/Studio troubleshooting; includes `zmk_check.py` and Docker-based `zmk_build.py` (caches under `~/.cache/keyboard-doctor/zmk/`) |
+| [`qmk`](skills/qmk/SKILL.md) | QMK/Vial config, keymaps, home-row mods, VIA vs Vial, removed APIs, and compile/flashing/split/Vial troubleshooting; includes `qmk_check.py` |
 | [`keymap-diagram`](skills/keymap-diagram/SKILL.md) | Box-drawing ASCII layer diagrams inside `.keymap` and `keymap.c` files |
 
 ## Workflow framework (`workflow/`)
