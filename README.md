@@ -39,11 +39,10 @@ ZMK and QMK firmware skills with Python 3 stdlib scripts (`--help`, `unittest` s
 
 ### Career
 
-Personal resume pipeline (`disable-model-invocation: true`; invoke by name).
+Personal resume skill (`disable-model-invocation: true`; invoke by name). The companion `harvest` skill lives directly in `career-experience-journal`.
 
 | Skill | What it does |
 | --- | --- |
-| [`harvest`](skills/harvest/SKILL.md) | Script-first (`digest.py`) digest of merged MRs and optional Jira work into redacted notes in `career-experience-journal/harvests/` |
 | [`resume-builder`](skills/resume-builder/SKILL.md) | Turns new harvests, anecdotes, feedback, or a JD into `resume.ts`, one-page PDF data, and optional JD variants in `portfolio` |
 
 ## Workflow framework (`workflow/`)

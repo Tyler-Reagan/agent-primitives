@@ -21,5 +21,4 @@ workflow/            deferred pre-build + tidy framework (own README.md, CONTRIB
 - Before committing changes to Python scripts in `skills/`, run their `unittest` suites:
   - `python3 -m unittest discover -s skills/zmk/scripts/tests`
   - `python3 -m unittest discover -s skills/qmk/scripts/tests`
-  - `python3 -m unittest discover -s skills/harvest/tests`
 - Update root `README.md` when adding, renaming, or removing a top-level skill.
