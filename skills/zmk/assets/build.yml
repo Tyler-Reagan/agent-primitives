@@ -1,7 +1,0 @@
-# .github/workflows/build.yml template. The ref must equal the zmk revision in config/west.yml.
-name: Build ZMK firmware
-on: [push, pull_request, workflow_dispatch]
-
-jobs:
-  build:
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@<ZMK_SHA>  # main @ <YYYY-MM-DD>

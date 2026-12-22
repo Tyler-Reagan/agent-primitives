@@ -1,6 +1,6 @@
 ---
 name: zmk
-description: ZMK firmware config, keymaps, displays, LVGL 8→9 porting, local Docker builds, and troubleshooting on ZMK main (Zephyr 4.1) or v0.3. Use for west.yml, build.yaml, board/shield IDs, .keymap behaviors, Kconfig, CI/build errors, flashing, split/dongle pairing, USB logging, or ZMK Studio.
+description: ZMK firmware config, keymaps, ASCII layer diagrams, displays, LVGL 8→9 porting, local Docker builds, and troubleshooting on ZMK main (Zephyr 4.1) or v0.3. Use for west.yml, build.yaml, board/shield IDs, .keymap behaviors/diagrams, Kconfig, CI/build errors, flashing, split/dongle pairing, USB logging, or ZMK Studio.
 license: MIT
 ---
 
@@ -26,7 +26,7 @@ license: MIT
 | west.yml, build.yaml, CI workflow, Kconfig, splits/dongles | `references/config.md` |
 | Board IDs, shield names/stacking, per-board overlays | `references/boards-shields.md` |
 | Behaviors, hold-tap, combos, macros, keycodes, Studio | `references/keymap.md` |
-| New repo | `references/new-config.md`, `assets/` |
+| Box-drawing ASCII layer diagrams in `.keymap` | `references/diagram.md` |
 | Displays, panels, module revisions | `references/display.md` |
 | LVGL 8 → 9 display module port | `references/lvgl-migrate.md` |
 | Build/CI errors, flashing, pairing, USB logging, Studio issues | `references/debug.md` |

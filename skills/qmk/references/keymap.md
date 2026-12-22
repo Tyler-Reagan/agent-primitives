@@ -1,6 +1,6 @@
 # QMK keymap reference
 
-Templates: `../assets/`. Checked against qmk_firmware docs and vial-qmk source, 2026-12.
+Checked against qmk_firmware docs and vial-qmk source, 2026-12.
 
 ## keymap.c shape
 

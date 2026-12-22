@@ -1,6 +1,6 @@
 ---
 name: qmk
-description: QMK and Vial keyboard config, keymaps, static checks, and troubleshooting. Use for keyboard.json, config.h, rules.mk, keymap.c/json, mod-tap/home-row mods, tap dance, combos, splits, VIA/Vial, compile errors, bootloader flashing, or qmk lint/doctor.
+description: QMK and Vial keyboard config, keymaps, ASCII layer diagrams, static checks, and troubleshooting. Use for keyboard.json, config.h, rules.mk, keymap.c/json, layer diagrams, mod-tap/home-row mods, tap dance, combos, splits, VIA/Vial, compile errors, bootloader flashing, or qmk lint/doctor.
 license: MIT
 ---
 
@@ -18,7 +18,7 @@ license: MIT
 | `keyboard.json` vs `config.h` vs `rules.mk`, splits, VIA/Vial, user repos | `references/config.md` |
 | `keymap.c`/`keymap.json`, hold-tap tuning, tap dance, combos, keycodes | `references/keymap.md` |
 | Breaking changes, removed/renamed APIs, Vial lag | `references/changes.md` |
-| New keymap | `references/new-config.md`, `assets/` |
+| Box-drawing ASCII layer diagrams in `keymap.c` | `references/diagram.md` |
 | Compile errors, flashing by bootloader, split/Vial/console debugging | `references/debug.md` |
 
 Ask the user in one form when several answers are needed (keyboard path, tree, MCU/split, layout, Vial, home-row mods).

@@ -1,6 +1,6 @@
 # ZMK config repo: west.yml, build.yaml, CI, Kconfig
 
-Version facts live in `version-state.md`. Templates to copy: `../assets/`.
+Version facts live in `version-state.md`. For brand-new repos on v0.3, start from `zmk init` / `zmkfirmware/unified-zmk-config-template`; for main or dongle builds, use the snippets below.
 
 ## west.yml
 
@@ -69,6 +69,9 @@ CONFIG_BT_GATT_ENFORCE_SUBSCRIPTION=n    # Windows battery notification bug
 CONFIG_ZMK_HID_REPORT_TYPE_NKRO=y        # may break some BIOS/UEFI
 CONFIG_ZMK_POINTING=y                    # mouse keys; include <dt-bindings/zmk/pointing.h>
 CONFIG_ZMK_STUDIO_TRANSPORT_BLE=y        # set explicitly on the central when Studio should work over BLE
+# Retained-mem bootloader (Adafruit nRF52, e.g. XIAO BLE):
+# CONFIG_RETAINED_MEM=y / CONFIG_RETENTION=y / CONFIG_RETENTION_BOOT_MODE=y
+# CONFIG_ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_ADAFRUIT_NRF52=y
 ```
 
 `CONFIG_ZMK_SETTINGS_RESET_ON_START=y` wipes bonds on every boot: debugging only.
