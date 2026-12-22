@@ -37,14 +37,6 @@ ZMK and QMK firmware skills with Python 3 stdlib scripts (`--help`, `unittest` s
 | [`qmk-debug`](skills/qmk-debug/SKILL.md) | `qmk compile`, bootloader/flashing, split communication, and Vial troubleshooting |
 | [`keymap-diagram`](skills/keymap-diagram/SKILL.md) | Box-drawing ASCII layer diagrams inside `.keymap` and `keymap.c` files |
 
-### Career
-
-Personal resume skill (`disable-model-invocation: true`; invoke by name). The companion `harvest` skill lives directly in `career-experience-journal`.
-
-| Skill | What it does |
-| --- | --- |
-| [`resume-builder`](skills/resume-builder/SKILL.md) | Turns new harvests, anecdotes, feedback, or a JD into `resume.ts`, one-page PDF data, and optional JD variants in `portfolio` |
-
 ## Workflow framework (`workflow/`)
 
 The pre-build workflow (`/ideate`, `/breakdown`, `/spec`, `/plan`) and standalone `/tidy` suite — 14 skills, 5 phase prompts, and the `comment-hater` agent — currently live intact under [`workflow/`](workflow/README.md) while decomposition into smaller standalone primitives is deferred.
