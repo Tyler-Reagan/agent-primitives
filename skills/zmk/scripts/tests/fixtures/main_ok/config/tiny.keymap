@@ -1,0 +1,15 @@
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#define HYPER &kp LS(LC(LA(LGUI)))
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+        base {
+            display-name = "Base";
+            bindings = < &kp A HYPER /* &kp X */ &mt LSHFT B &lt 1 C >;
+        };
+        short_layer {
+            bindings = < &trans &trans &none >;
+        };
+    };
+};
