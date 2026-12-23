@@ -1,6 +1,6 @@
 ---
 name: encode-guardrails
-description: Turns recurring mistakes and manual rules into structural checks (types, lints, tests) and proves each fails on a violation. Use when a repeated mistake or workaround surfaces, or in /tidy.
+description: Turns recurring mistakes and manual rules into structural checks (types, lints, tests) and proves each fails on a violation. Use when a repeated mistake, workaround, or enforceable doc rule surfaces.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack/correct & principle-encode-lessons-in-structure)
@@ -14,13 +14,13 @@ When the same mistake happens twice, or a diff introduces a workaround or "don't
 
 ## When to Use
 
-- In the Tidy phase (`/tidy`) as a single batched pass over all claimed internal constraints handed off by `unslop-comments` and mechanically enforceable rules handed off by `unslop-agent-docs`, plus any recurring mistakes or hand-synced invariants surfaced by recent commits.
-- Standalone when you catch yourself writing the same instruction a second time, or fixing a class of bug that has already occurred before.
+- When you catch yourself writing the same instruction a second time, or fixing a class of bug that has already occurred before.
+- When `agent-docs-audit` flags a mechanically enforceable prose rule in `AGENTS.md`, rules, or skills.
 - Not for one-off typos or speculative lints for mistakes that have never happened.
 
 ## Process
 
-1. **Collect and group mistake classes.** Gather evidence from the current diff, recent commits, reverts, review feedback, and any batched handoff items from `unslop-comments` (claimed internal constraints) and `unslop-agent-docs` (mechanically enforceable prose rules). Deduplicate overlapping items and group mistakes into concrete classes. Prioritize any class that has already occurred twice or represents a live invariant claimed in a comment or doc.
+1. **Collect and group mistake classes.** Gather evidence from the current diff, recent commits, reverts, review feedback, or enforceable rules flagged by `agent-docs-audit`. Deduplicate overlapping items and group mistakes into concrete classes. Prioritize any class that has already occurred twice or represents a live invariant claimed in a comment or doc.
 2. **Choose the highest level that makes the mistake impossible:**
    1. **Architecture:** Give each piece of state one owner and each task one supported path. Hide internals so the wrong import fails. Replace hand-synced lists with one source of truth or generator. Delete old patterns an agent would copy.
    2. **Types:** Make the bad state unrepresentable so invalid code does not compile.
@@ -33,7 +33,7 @@ When the same mistake happens twice, or a diff introduces a workaround or "don't
    - **Prove it fails on a real violation:** test the new check against an actual past mistake or minimal reproduction, confirm it fails with an actionable message, then confirm it passes on the fixed code.
    - Ensure the same check runs both locally and in CI / repo validation.
    - Only after verification passes, delete any redundant comment or agent-doc prose rule that the new guardrail now enforces (never leave duplicate prose beside a verified check, and never delete operational/security prose before the check is proven).
-5. **Report concisely.** For each mistake class: state its evidence (and handoff source, if any), the level chosen, why a higher level did not work, the verification output proving the check fails on a violation and passes cleanly, and any replaced prose deleted or left open.
+5. **Report concisely.** For each mistake class: state its evidence, the level chosen, why a higher level did not work, the verification output proving the check fails on a violation and passes cleanly, and any replaced prose deleted or left open.
 
 ## Common Rationalizations
 
@@ -47,13 +47,13 @@ When the same mistake happens twice, or a diff introduces a workaround or "don't
 
 - Adding prose rules when a type, generator, lint, or test could enforce the invariant directly.
 - Adding a new lint or validation rule without proving it fails on a real violation.
-- Deleting operational, runtime, or security prose handed off from `unslop-agent-docs` before the replacement check is implemented and proven to fail on a violation.
+- Deleting operational, runtime, or security prose from `agent-docs-audit` before the replacement check is implemented and proven to fail on a violation.
 - Leaving hand-synced duplicate lists when a single source of truth or sync script would eliminate drift.
 - Creating speculative checks for hypothetical mistakes with zero evidence.
 
 ## Verification
 
-- [ ] Each guardrail targets a concrete, evidenced mistake class or batched handoff constraint.
+- [ ] Each guardrail targets a concrete, evidenced mistake class or enforceable doc rule.
 - [ ] The highest practical enforcement level was chosen (and any lower choice explains why higher levels did not work).
 - [ ] Every new check was proven to fail on a real violation and pass on the fixed code.
 - [ ] Any prose or comment replaced by a verified guardrail was deleted, and unencoded guardrails were kept or reported open.

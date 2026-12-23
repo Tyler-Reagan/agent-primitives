@@ -21,9 +21,30 @@ npx skills add Tyler-Reagan/agent-primitives --skill zmk
 
 OpenCode / Hermes can point directly at the flat `skills/` folder in a local clone.
 
+## Extensions
+
+Lightweight Pi extensions live under [`extensions/`](extensions/):
+
+| Extension | What it does |
+| --- | --- |
+| [`prose.ts`](extensions/prose.ts) | Hooks `tool_result` on human-facing `*.md` writes/edits to flag mechanical AI tells (em-dashes, curly quotes, decorative emojis, banned AI vocabulary/filler) with zero prompt tokens |
+| [`test-hygiene.ts`](extensions/test-hygiene.ts) | Injects a 3-line behavioral test rule via `before_agent_start` (public interface, two-edit check, distinct boundaries) |
+
 ## Skills
 
 Standalone domain and utility skills live flat under [`skills/`](skills/).
+
+### Review, audit, and guardrails
+
+Standalone skills designed to complement Ponytail (`/ponytail` + `/ponytail-review`) where it is silent or soft:
+
+| Skill | What it does |
+| --- | --- |
+| [`prose-review`](skills/prose-review/SKILL.md) | Diff-scoped, report-only editorial review of human-facing docs, READMEs, and PR text (mirrors `ponytail-review`) |
+| [`test-review`](skills/test-review/SKILL.md) | Diff-scoped fresh-eyes behavioral review of live tests using the two-edit check without editing production code |
+| [`agent-docs-audit`](skills/agent-docs-audit/SKILL.md) | Periodic audit of `AGENTS.md`, `CLAUDE.md`, rules, and skills for context bloat and mechanically enforceable rules |
+| [`harden-boundaries`](skills/harden-boundaries/SKILL.md) | Moves validation to real system boundaries, drops redundant internal guards, and parses boundary data into explicit domain types |
+| [`encode-guardrails`](skills/encode-guardrails/SKILL.md) | Turns recurring mistakes and manual rules into structural checks (architecture, types, lint, tests) and proves each fails on a violation |
 
 ### Keyboard firmware
 
@@ -36,14 +57,15 @@ ZMK and QMK firmware skills with Python 3 stdlib scripts (`--help`, `unittest` s
 
 ## Workflow framework (`workflow/`)
 
-The pre-build workflow (`/ideate`, `/breakdown`, `/spec`, `/plan`) and standalone `/tidy` suite — 14 skills, 5 phase prompts, and the `comment-hater` agent — currently live intact under [`workflow/`](workflow/README.md) while decomposition into smaller standalone primitives is deferred.
+The four-phase pre-build workflow (`/ideate`, `/breakdown`, `/spec`, `/plan` — 6 skills and 4 phase prompts) currently lives intact under [`workflow/`](workflow/README.md) while decomposition is deferred. The former `/tidy` suite has been retired in favor of Ponytail plus the standalone extensions and skills above.
 
 ## Repo layout
 
 | Path | Purpose |
 | --- | --- |
+| `extensions/` | Lightweight Pi TypeScript extensions (`prose.ts`, `test-hygiene.ts`) and extension notes |
 | `skills/` | Standalone portable `SKILL.md` skills (flat; folder name = skill name) |
-| `workflow/` | Deferred pre-build + tidy framework (`skills/`, `prompts/`, `agents/`, `docs/`, `scripts/`) |
+| `workflow/` | Deferred pre-build workflow (`skills/`, `prompts/`, `docs/`, `scripts/`) |
 | `package.json` | Single pi package manifest and version |
 | `AGENTS.md` | Repo map and invariants for agents editing this repo |
 

@@ -1,12 +1,12 @@
 ---
-name: unslop-agent-docs
-description: Trims agent instructions, rules, and skills of context bloat and hands enforceable rules to encode-guardrails. Use when auditing AGENTS.md, rules, or skills, or in /tidy.
+name: agent-docs-audit
+description: Audits AGENTS.md, CLAUDE.md, rules, and skills for context bloat, deletes claims restating code or checks, and flags enforceable rules for encode-guardrails. Use when pruning agent instructions.
 license: MIT
 metadata:
   author: Tyler Reagan (https://github.com/Tyler-Reagan), after Lauren Tan (pstack/principle-encode-lessons-in-structure)
 ---
 
-# Unslop Agent Docs
+# Agent Docs Audit
 
 ## Overview
 
@@ -14,17 +14,17 @@ Unstructured agent-facing prose bloats context windows and goes stale silently b
 
 ## When to Use
 
-- In the Tidy phase (`/tidy`) whenever the diff adds or modifies `AGENTS.md`, `CLAUDE.md`, rules files, skill files, or architecture/process docs written for agents.
-- When agent instruction files have grown long, repetitive, or full of rules that a linter, type, or test could enforce directly.
+- Periodically auditing `AGENTS.md`, `CLAUDE.md`, rules folders, skill files, or agent-facing architecture docs that have grown long or drifted from the codebase.
+- When agent instruction files repeat rules that a linter, type checker, or test could enforce directly.
 - Not for deleting operational, runtime, or security guardrails before real enforcing code exists and passes verification, and not for writing checks directly here (hand those off to `encode-guardrails`).
 
 ## Scope
 
-Defaults to the agent-facing files modified in the current diff (when invoked from `/tidy`), or the repository root / paths the user named (when invoked directly).
+Defaults to the repository root's agent-facing files (`AGENTS.md`, `CLAUDE.md`, rules folders, `skills/**`), or the exact paths the user named.
 
 ## Process
 
-1. **Inventory and classify.** List every unstructured agent-facing file in scope (`AGENTS.md`, `CLAUDE.md`, rules folders, `skills/**`, agent-facing architecture or spec docs). For multi-file audits, record each file's byte size before and after edits. Classify each individual claim (rather than whole files) into one of three buckets:
+1. **Inventory and classify.** List every unstructured agent-facing file in scope. For multi-file audits, record each file's byte size before and after edits. Classify each individual claim (rather than whole files) into one of three buckets:
    - **Restates code or existing checks** (already obvious from the codebase, package scripts, or existing compiler/lint/validator checks).
    - **Mechanically enforceable** (a type, typed API, lint rule, validation script, or test could catch violations automatically, and none exists yet).
    - **Irreducible judgment call** (taste, policy, operational guardrail, or process sequencing no static check can express).
@@ -33,15 +33,14 @@ Defaults to the agent-facing files modified in the current diff (when invoked fr
    - Never delete an operational, runtime, or security guardrail based on a speculative sketch for code you did not inspect or edit. Keep policy, operational, and risk guardrails intact until real enforcing code exists and passes verification.
    - Shrink always-on root files (`AGENTS.md`, `CLAUDE.md`) to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of root files.
 3. **Hand off mechanically enforceable claims (do not write checks here).**
-   - **When run standalone:** Invoke `encode-guardrails` directly with the mechanically enforceable claims (`file:line` and rule statement). Only delete the replaced prose after `encode-guardrails` verifies the new check fails on a real violation; never leave duplicate prose beside a verified check.
-   - **When run inside `/tidy`:** Do not invoke `encode-guardrails` here. Keep any operational/runtime/security prose intact for now and return structured handoff items (`file:line`, claim, and prose lines to delete once verified) so `/tidy` runs `encode-guardrails` once over all batched constraints and deletes replaced prose only after verification.
+   - Invoke `encode-guardrails` (or list the concrete claims with `file:line` and rule statement if the user only asked for a report). Only delete the replaced prose after the new check is verified to fail on a real violation; never leave duplicate prose beside a verified check.
 4. **Stop early when nothing remains to justify.** If zero prose survives Step 2, or if you audited a single short file whose only survivors are concise unencodable guardrails, stop here and reply concisely. When auditing multiple docs and surviving prose still needs proof, note the option to run a blinded ablation check.
 5. **Optional blinded ablation on surviving prose (when requested or for large instruction suites).**
    - Pick 1 or 2 representative real tasks with an objective rubric and automated probe tests.
    - Pre-register the prune rule before running (for example: drop the larger text set unless its median beats the smaller set by a clear margin with no probe regressions).
    - Run fresh isolated replicates across conditions (full instructions vs. domain-only vs. minimal root instructions) on clean commits differing only in the text under test.
    - Inspect raw transcripts for actual file opens and cross-run leaks, grade blinded diffs/artifacts, delete any doc or rule that fails the prune rule, and hand off recurring failures to `encode-guardrails` instead of adding prose.
-6. **Report concisely.** List audited files, byte counts before/after (for multi-file audits), deleted claims, structured handoff items for `encode-guardrails`, and surviving irreducible guardrails.
+6. **Report concisely.** List audited files, byte counts before/after (for multi-file audits), deleted claims, mechanically enforceable candidates for `encode-guardrails`, and surviving irreducible guardrails.
 
 ## Common Rationalizations
 
@@ -57,11 +56,11 @@ Defaults to the agent-facing files modified in the current diff (when invoked fr
 - Deleting a security, operational, or policy guardrail without verified enforcing code in place.
 - Leaving duplicate prose after an existing or newly verified check enforces the same rule.
 - Moving task-specific judgment calls into always-on root files (`AGENTS.md`, `CLAUDE.md`).
-- Writing lint rules, types, or tests directly inside `unslop-agent-docs` instead of handing them off to `encode-guardrails`.
+- Writing lint rules, types, or tests directly inside `agent-docs-audit` instead of handing them off to `encode-guardrails`.
 
 ## Verification
 
 - [ ] Every claim in scope was classified (restates code/checks, mechanically enforceable, or irreducible judgment call).
 - [ ] Claims restating code or existing checks were deleted, and multi-file byte counts were recorded.
-- [ ] Mechanically enforceable claims were handed off directly to `encode-guardrails` (standalone) or returned as structured handoff items (`/tidy`).
+- [ ] Mechanically enforceable claims were handed off to `encode-guardrails` (or listed with `file:line`).
 - [ ] No operational, runtime, or security guardrail was removed without verified enforcement.
