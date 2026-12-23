@@ -6,7 +6,7 @@ Absorbs the skills formerly in `claude-components`. The earlier multi-harness wo
 
 ## Install
 
-As a pi package (loads root `skills/`, `commands/`, and `workflow/`):
+As a pi package (loads root `skills/`, `commands/`, and `extensions/`):
 
 ```sh
 pi install git:github.com/Tyler-Reagan/agent-primitives
@@ -37,6 +37,7 @@ Lightweight Pi extensions live under [`extensions/`](extensions/):
 | [`prose.ts`](extensions/prose.ts) | Hooks `tool_result` on human-facing `*.md` writes/edits to flag mechanical AI tells (em-dashes, curly quotes, decorative emojis, banned AI vocabulary/filler) with zero prompt tokens |
 | [`test-hygiene.ts`](extensions/test-hygiene.ts) | Injects a 3-line behavioral test rule via `before_agent_start` (public interface, two-edit check, distinct boundaries) |
 | [`answer.ts`](extensions/answer.ts) | `/answer` and `ctrl+.` extract the questions from the last assistant message into one fill-in `Q:`/`A:` editor, using the current model, and forward the completed answers as a user message |
+| [`goal.ts`](extensions/goal.ts) | `/goal` long-running objective mode: one active goal per thread with pause/resume/edit/clear, auto-continuation, token budget, and a strict completion/blocked audit (adapted from `mitsuhiko/agent-stuff`) |
 
 ## Skills
 
@@ -69,18 +70,13 @@ ZMK and QMK firmware skills with Python 3 stdlib scripts (`--help`, `unittest` s
 | [`zmk`](skills/zmk/SKILL.md) | ZMK config, keymaps, ASCII layer diagrams, displays, LVGL 8→9 porting, v0.3→main migration, and build/CI/pairing/Studio troubleshooting; includes `zmk_check.py` and Docker-based `zmk_build.py` (caches under `~/.cache/keyboard-doctor/zmk/`) |
 | [`qmk`](skills/qmk/SKILL.md) | QMK/Vial config, keymaps, ASCII layer diagrams, home-row mods, VIA vs Vial, removed APIs, and compile/flashing/split/Vial troubleshooting; includes `qmk_check.py` |
 
-## Workflow framework (`workflow/`)
-
-The four-phase pre-build workflow (`/ideate`, `/breakdown`, `/spec`, `/plan`, with 6 skills and 4 phase prompts) currently lives intact under [`workflow/`](workflow/README.md) while decomposition is deferred. The former `/tidy` suite has been retired in favor of Ponytail plus the standalone extensions and skills above.
-
 ## Repo layout
 
 | Path | Purpose |
 | --- | --- |
-| `extensions/` | Lightweight Pi TypeScript extensions (`prose.ts`, `test-hygiene.ts`, `answer.ts`) and extension notes |
+| `extensions/` | Lightweight Pi TypeScript extensions (`prose.ts`, `test-hygiene.ts`, `answer.ts`, `goal.ts`) and extension notes |
 | `skills/` | Standalone portable `SKILL.md` skills (flat; folder name = skill name) |
 | `commands/` | Prompt-template commands (`/discuss`, `/survey`) |
-| `workflow/` | Deferred pre-build workflow (`skills/`, `prompts/`, `docs/`, `scripts/`) |
 | `package.json` | Single pi package manifest and version |
 | `AGENTS.md` | Repo map and invariants for agents editing this repo |
 
