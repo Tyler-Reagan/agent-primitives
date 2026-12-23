@@ -1,6 +1,6 @@
 # Workflow Guide and Crosswalk
 
-This repo's workflow moved from a four-phase, file-driven pre-build pipeline (`/ideate`, `/breakdown`, `/spec`, `/plan`) to two conditional commands (`/survey` and `/discuss`), paired with `/answer` for multi-question replies and `/goal` for long-running implementation.
+This repo replaced its four-phase pre-build pipeline with two conditional commands, `/survey` and `/discuss`. Use `/answer` to reply to multi-question rounds and `/goal` for multi-turn implementation.
 
 ## How to use the new workflow
 
@@ -34,9 +34,9 @@ Large, multi-repo, or externally blocked work
 ### Running a typical session
 
 1. **Skip what you do not need.** If the change is small and clear, build it directly.
-2. **Start with `/survey <effort>` only for large surface areas.** It inspects repos first, tags each boundary and dependency as `verified` (with `file:line`), `assumed`, or `blocked`, and writes `docs/<effort>.md` with three sections: **Assumption set**, **Current slice**, and **Settled so far**. It stops as soon as one self-contained, testable slice is clear.
-3. **Run `/discuss <idea or slice>`.** The agent reads the code first instead of asking questions it can look up, then interviews you in rounds of at most three questions, each with a recommended default and reason. Press `ctrl+.` or run `/answer` to fill in the round in one editor. `/discuss` never writes files; it ends with an agreed summary (settled choices vs. standing defaults, open questions, out of scope, approach, next step).
-4. **Implement, or hand off to `/goal`.** For short work, implement directly in the same thread. For longer multi-turn work, run `/goal <objective>` (or ask the agent to create a goal with a token budget). Manage the run with `/goal` (view status), `/goal pause`, `/goal resume`, `/goal edit`, and `/goal clear`.
+2. **Start with `/survey <effort>` only for multi-repo or blocked work.** It inspects repos first, tags each boundary and dependency as `verified` (with `file:line`), `assumed`, or `blocked`, and writes `docs/<effort>.md` with three sections: **Assumption set**, **Current slice**, and **Settled so far**. It stops as soon as one self-contained, testable slice is clear.
+3. **Run `/discuss <idea or slice>`.** The agent reads the code first instead of asking questions it can look up, then interviews you in rounds of at most three questions, each with a recommended default and reason. Press `ctrl+.` or run `/answer` to fill in the round in one editor. `/discuss` never writes files. It ends with a summary listing settled choices versus standing defaults, open questions, out-of-scope items, the approach, and the next step.
+4. **Implement, or hand off to `/goal`.** For short work, implement directly in the same thread. For longer multi-turn work, run `/goal <objective>` or ask the agent to create a goal with a token budget. Use `/goal` to view status, and `/goal pause`, `/goal resume`, `/goal edit`, or `/goal clear` to manage the run.
 5. **Land or re-slice on drift.** For `/survey` efforts, if an assumption breaks during `/discuss` or implementation, stop and re-run `/survey` to revise `docs/<effort>.md` instead of patching around it. Once a slice lands, re-run `/survey` from the same coordination repo to log it under **Settled so far** and pick the next slice.
 
 ## Crosswalk: old workflow vs. new workflow
@@ -46,9 +46,9 @@ Large, multi-repo, or externally blocked work
 | Axis | Old workflow (`workflow/`) | New workflow (`commands/` + `extensions/`) |
 | --- | --- | --- |
 | **Small-work gate** | Skip all 4 phases for 1-2 files with no open decisions. | Same: skip `/survey` and `/discuss` and build directly. |
-| **Flow shape** | Linear 4-phase pipeline (`/ideate` -> `/breakdown` -> `/spec` -> `/plan`) with explicit back-edges when inputs were unready. | Two conditional gates: `/survey` only for multi-repo or blocked work, `/discuss` for single-repo alignment, then straight into build or `/goal`. |
+| **Flow shape** | Linear 4-phase pipeline (`/ideate` -> `/breakdown` -> `/spec` -> `/plan`) with explicit back-edges when inputs were unready. | Use `/survey` only for multi-repo or blocked work. Use `/discuss` for single-repo work or a slice from `/survey`, then build directly or start `/goal`. |
 | **Fact-finding and Q&A** | Spread across `collect-seed` (1 question at a time), `plant-seed` (divergent expansion), `find-unknowns`, and `write-spec` (batched question gate). | Consolidated into `/discuss`: inspect code first with `file:line` citations, ask up to 3 recommended questions per round, answer in one pass with `/answer`. |
-| **Slicing** | `/breakdown` trimmed multi-slice ideas into `docs/<idea>/breakdown.md` and `tasks/<nn-slug>/` folders. | Multi-repo slicing moves to `/survey` (boundary is verified vs. blocked dependencies, not file paths). Single-repo trimming happens inline during `/discuss`. |
+| **Slicing** | `/breakdown` trimmed multi-slice ideas into `docs/<idea>/breakdown.md` and `tasks/<nn-slug>/` folders. | Multi-repo slicing moves to `/survey`, where slice boundaries follow verified versus blocked dependencies rather than file paths. Single-repo trimming happens inline during `/discuss`. |
 | **Persistent artifacts** | Up to 6 markdown files per idea (`seed.md`, `planted.md`, `breakdown.md`, `spec.md`, `plan.md`, `tasks/<nn-slug>/*`) with `Consumer:`/`Delete when:` headers and manual cleanup. | Zero files for single-repo work. Multi-repo efforts keep one living file (`docs/<effort>.md`) revised in place. |
 | **Handoff to execution** | Stopped at a self-contained, builder-agnostic `plan.md` meant for an external builder. | Flows directly from `/discuss` summary into implementation in the same session, or into `/goal` for autonomous multi-turn execution. |
 | **Handling drift and landed slices** | Follow phase back-edges; log merge SHA in `Shipped log`, delete `tasks/<nn-slug>/`, then delete `docs/<idea>/` at the end. | Re-run `/survey` in place to update **Assumption set** and **Settled so far**. For active runs, adjust via `/goal edit`, `/goal pause`, or `/goal clear`. |
@@ -57,7 +57,7 @@ Large, multi-repo, or externally blocked work
 
 | Old command / skill | New equivalent | What changed |
 | --- | --- | --- |
-| `/ideate` (`collect-seed`, `plant-seed`) | `/discuss` | Rough-idea interviewing is folded into `/discuss`; no `seed.md` or `planted.md` is written. |
+| `/ideate` (`collect-seed`, `plant-seed`) | `/discuss` | `/discuss` absorbs rough-idea interviewing and writes no `seed.md` or `planted.md`. |
 | `/breakdown` (`write-breakdown`) | `/survey` (`survey-slice`) or `/discuss` | Multi-repo slicing uses `/survey` and `docs/<effort>.md`; single-repo trimming happens in `/discuss` with no `tasks/<nn-slug>/` tree. |
 | `/spec` (`write-spec`, `find-unknowns`) | `/discuss` | Code-first fact-finding (`file:line`), reframing, and out-of-scope boundaries happen in-thread without writing `spec.md`. |
 | `/plan` (`write-plan`) | `/discuss` summary + direct build or `/goal` | No standalone `plan.md` file; the `/discuss` summary feeds directly into implementation or `/goal`. |
