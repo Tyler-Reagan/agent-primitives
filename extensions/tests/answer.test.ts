@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { formatAnswers, parseQuestions } from "../answer.ts";
+
+test("parseQuestions accepts plain and fenced JSON arrays of strings", () => {
+  assert.deepEqual(parseQuestions('{"questions":["Keep /handoff?","Which model?"]}'), [
+    "Keep /handoff?",
+    "Which model?",
+  ]);
+  assert.deepEqual(parseQuestions('Sure:\n```json\n{"questions":["Only one"]}\n```'), ["Only one"]);
+});
+
+test("parseQuestions extracts the JSON object out of surrounding prose", () => {
+  assert.deepEqual(parseQuestions('Here you go: {"questions":["A question"]} thanks'), [
+    "A question",
+  ]);
+});
+
+test("parseQuestions rejects malformed payloads", () => {
+  assert.deepEqual(parseQuestions('{"questions":[]}'), []);
+  assert.equal(parseQuestions("No questions found"), null);
+  assert.equal(parseQuestions('{"questions":[""]}'), null);
+  assert.equal(parseQuestions('{"questions":[42]}'), null);
+  assert.equal(parseQuestions('{"notQuestions":[]}'), null);
+});
+
+test("formatAnswers pairs each question with its answer and marks blanks", () => {
+  assert.equal(
+    formatAnswers(["Which model?", "Keep /handoff?"], ["deepseek", "  "]),
+    "Q: Which model?\nA: deepseek\n\nQ: Keep /handoff?\nA: (no answer)",
+  );
+});
