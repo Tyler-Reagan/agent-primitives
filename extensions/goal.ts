@@ -7,7 +7,7 @@
  *
  * Adapted from mitsuhiko/agent-stuff (https://github.com/mitsuhiko/agent-stuff),
  * Copyright (c) Armin Ronacher and contributors, licensed under the Apache
- * License 2.0. Modifications: extracted pure logic into ./goal-core.ts and
+ * License 2.0. Modifications: extracted pure logic into ./lib/goal-core.ts and
  * replaced the pi-ai StringEnum helper with a typebox literal union.
  */
 
@@ -38,7 +38,7 @@ import {
   type Goal,
   type GoalStatus,
   type PersistedGoalState,
-} from "./goal-core";
+} from "./lib/goal-core";
 
 const STATE_TYPE = "goal";
 const UI_MESSAGE_TYPE = "goal-ui";
@@ -164,6 +164,7 @@ export default function goalExtension(pi: ExtensionAPI) {
     if (goal.status === "active") accountElapsed();
     const nextStatus = statusAfterObjectiveEdit(goal.status);
     if (nextStatus === "active" && goal.status !== "active") {
+      if (goal.status === "budgetLimited") goal.tokenBudget = undefined;
       activeSinceMs = Date.now();
       continuationQueued = false;
     }
@@ -182,6 +183,7 @@ export default function goalExtension(pi: ExtensionAPI) {
       activeSinceMs = null;
     }
     if (status === "active" && goal.status !== "active") {
+      if (goal.status === "budgetLimited") goal.tokenBudget = undefined;
       activeSinceMs = Date.now();
       continuationQueued = false;
     }

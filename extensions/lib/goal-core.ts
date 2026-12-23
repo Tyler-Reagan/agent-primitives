@@ -94,7 +94,7 @@ export function normalizeGoal(value: unknown): Goal | null {
   const objective = typeof raw.objective === "string" ? raw.objective : "";
   if (!objective.trim()) return null;
   const tokenBudget =
-    typeof raw.tokenBudget === "number" && Number.isFinite(raw.tokenBudget) && raw.tokenBudget > 0
+    typeof raw.tokenBudget === "number" && Number.isFinite(raw.tokenBudget) && raw.tokenBudget >= 1
       ? Math.floor(raw.tokenBudget)
       : undefined;
   const ts = nowSeconds();
@@ -256,8 +256,8 @@ export function goalSummary(goal: Goal): string {
       case "paused":
       case "blocked":
       case "usageLimited":
-        return "Commands: /goal edit, /goal resume, /goal clear";
       case "budgetLimited":
+        return "Commands: /goal edit, /goal resume, /goal clear";
       case "complete":
         return "Commands: /goal edit, /goal clear";
     }

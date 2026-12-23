@@ -6,7 +6,7 @@ license: MIT
 
 # Survey-Slice
 
-The pre-step before Ronacher's flow for work whose surface area is too large to
+The pre-step before `/discuss` for work whose surface area is too large to
 scope up front. It is a *conditionally applied* scoping step, not a replacement
 for `/discuss`.
 
@@ -14,8 +14,8 @@ for `/discuss`.
 
 Use when a task spans multiple repos/services, has gaps, depends on work you do
 not control, or otherwise cannot be scoped in one pass. Skip it; go straight to
-`/discuss` when the work is Ronacher-sized (one repo, discuss and implement
-directly).
+`/discuss` when the work fits in one repo and can be discussed and implemented
+directly.
 
 ## Output
 
@@ -66,7 +66,7 @@ silence, and fatigue as not settled.
 
 ## Hand off
 
-Once the slice is clear it is Ronacher-sized. Stop here and tell the user to run
+Once the slice is clear, it is ready for `/discuss`. Stop here and tell the user to run
 `/discuss` on the current slice, and carry the slice text plus the assumptions it
 depends on into that handoff. If any of those assumptions proves false during
 `/discuss` or build, stop and re-run `/survey` to revise and re-slice. Do not

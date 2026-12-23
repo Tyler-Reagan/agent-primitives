@@ -1,6 +1,6 @@
 # agent-primitives
 
-Tyler Reagan's personal collection of reusable agent skills, prompts, and workflow primitives, packaged for [pi](https://pi.dev) (and usable directly via `npx skills` or any Agent Skills harness). Inspired by [mitsuhiko/agent-stuff](https://github.com/mitsuhiko/agent-stuff).
+Tyler Reagan's personal collection of reusable agent skills, prompts, and workflow primitives, packaged for [pi](https://pi.dev) (and usable directly via `npx skills` or any Agent Skills harness).
 
 Absorbs the skills formerly in `claude-components`. The earlier multi-harness workflow version is preserved at the `v0.5.0-multi-harness` tag.
 
@@ -23,6 +23,8 @@ OpenCode / Hermes can point directly at the flat `skills/` folder in a local clo
 
 ## Commands
 
+See [`docs/workflow.md`](docs/workflow.md) for how the workflow fits together and a crosswalk from the previous four-phase workflow.
+
 | Command | What it does |
 | --- | --- |
 | [`/discuss`](commands/discuss.md) | Planning interviewer: inspects first, asks at most three recommended questions per round, writes no files |
@@ -37,7 +39,7 @@ Lightweight Pi extensions live under [`extensions/`](extensions/):
 | [`prose.ts`](extensions/prose.ts) | Hooks `tool_result` on human-facing `*.md` writes/edits to flag mechanical AI tells (em-dashes, curly quotes, decorative emojis, banned AI vocabulary/filler) with zero prompt tokens |
 | [`test-hygiene.ts`](extensions/test-hygiene.ts) | Injects a 3-line behavioral test rule via `before_agent_start` (public interface, two-edit check, distinct boundaries) |
 | [`answer.ts`](extensions/answer.ts) | `/answer` and `ctrl+.` extract the questions from the last assistant message into one fill-in `Q:`/`A:` editor, using the current model, and forward the completed answers as a user message |
-| [`goal.ts`](extensions/goal.ts) | `/goal` long-running objective mode: one active goal per thread with pause/resume/edit/clear, auto-continuation, token budget, and a strict completion/blocked audit (adapted from `mitsuhiko/agent-stuff`) |
+| [`goal.ts`](extensions/goal.ts) | `/goal` long-running objective mode: one active goal per thread with pause/resume/edit/clear, auto-continuation, token budget, and a strict completion/blocked audit |
 
 ## Skills
 
@@ -74,9 +76,10 @@ ZMK and QMK firmware skills with Python 3 stdlib scripts (`--help`, `unittest` s
 
 | Path | Purpose |
 | --- | --- |
-| `extensions/` | Lightweight Pi TypeScript extensions (`prose.ts`, `test-hygiene.ts`, `answer.ts`, `goal.ts`) and extension notes |
+| `extensions/` | Lightweight Pi TypeScript extensions (`prose.ts`, `test-hygiene.ts`, `answer.ts`, `goal.ts`) |
 | `skills/` | Standalone portable `SKILL.md` skills (flat; folder name = skill name) |
 | `commands/` | Prompt-template commands (`/discuss`, `/survey`) |
+| `docs/` | Workflow usage guide and migration crosswalk ([`workflow.md`](docs/workflow.md)) |
 | `package.json` | Single pi package manifest and version |
 | `AGENTS.md` | Repo map and invariants for agents editing this repo |
 
