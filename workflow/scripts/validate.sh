@@ -10,7 +10,7 @@ fail() { printf 'FAIL %s\n' "$*" >&2; ERRORS=$((ERRORS + 1)); }
 warn() { printf 'WARN %s\n' "$*" >&2; }
 
 SPEC_KEYS=" name description license compatibility metadata allowed-tools disable-model-invocation "
-PHASE_COMMANDS="ideate breakdown spec plan tidy"
+PHASE_COMMANDS="ideate breakdown spec plan"
 TOP_FILES=" CONTRIBUTING.md README.md "
 # Prints the front matter as tab-separated records: key<TAB>value, plus "meta<TAB>line" for
 # lines nested under metadata and "fm<TAB>end" when the closing --- is found.

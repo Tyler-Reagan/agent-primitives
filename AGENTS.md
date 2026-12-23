@@ -7,10 +7,11 @@ For agents working on this repo itself. Do not copy this file into other project
 ## Repo map
 
 ```text
-package.json         pi manifest (exposes ./skills and ./workflow/*) and repo version
-README.md            root index of standalone skills and pointer to workflow/
+package.json         pi manifest (exposes ./extensions/*.ts, ./skills, and ./workflow/*) and repo version
+README.md            root index of extensions, standalone skills, and pointer to workflow/
+extensions/          lightweight Pi extensions (*.ts) and tests under extensions/tests/
 skills/<name>/       standalone skills (flat; folder name = skill name; scripts/tests live inside each skill)
-workflow/            deferred pre-build + tidy framework (own README.md, CONTRIBUTING.md, scripts/validate.sh)
+workflow/            deferred pre-build workflow (own README.md, CONTRIBUTING.md, scripts/validate.sh)
 ```
 
 ## Invariants

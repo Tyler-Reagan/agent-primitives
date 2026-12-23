@@ -21,7 +21,7 @@ agents/<name>.md                         dedicated agents loaded through pi-suba
 ```
 
 Skills sit flat under `skills/`. The pre-build workflow phases (`ideate`, `breakdown`, `spec`,
-`plan`) and the standalone `tidy` command live in the phase prompts and the README index, not in
+`plan`) live in the phase prompts and the README index, not in
 the folders. Don't add an empty `scripts/` folder. Keep `SKILL.md` under 500 lines.
 
 ## Front matter
@@ -70,7 +70,7 @@ commit field; the user may give another path.
 
 ## Phase prompts
 
-One prompt per phase: `/ideate`, `/breakdown`, `/spec`, `/plan`, and the standalone `/tidy`. Each is
+One prompt per phase: `/ideate`, `/breakdown`, `/spec`, `/plan`. Each is
 a pi prompt template, `prompts/<phase>.md`, edited by hand:
 
 ```markdown
