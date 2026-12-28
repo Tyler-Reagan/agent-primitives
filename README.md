@@ -40,6 +40,7 @@ Lightweight Pi extensions live under [`extensions/`](extensions/):
 | [`test-hygiene.ts`](extensions/test-hygiene.ts) | Injects a 3-line behavioral test rule via `before_agent_start` (public interface, two-edit check, distinct boundaries) |
 | [`answer.ts`](extensions/answer.ts) | `/answer` and `ctrl+.` extract the questions from the last assistant message into one fill-in `Q:`/`A:` editor, using the current model, and forward the completed answers as a user message |
 | [`goal.ts`](extensions/goal.ts) | `/goal` long-running objective mode: one active goal per thread with pause/resume/edit/clear, auto-continuation, token budget, and a strict completion/blocked audit |
+| [`bff-flow.ts`](extensions/bff-flow.ts) | `bff_flow` tool and `/bff-flow` command: renders an interactive bisecting timeline (Frontend left, gRPC proto seam center, Backend/Temporal/K8s right) to self-contained HTML |
 
 ## Skills
 
