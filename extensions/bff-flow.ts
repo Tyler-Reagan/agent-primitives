@@ -97,8 +97,6 @@ const bffFlowParameters = {
           items: {
             type: "object",
             properties: {
-              id: { type: "string" },
-              phase: { type: "string", description: "Short stage tag like Configure, Handoff, Execute, Observe." },
               title: { type: "string", description: "Short step headline." },
               lane: {
                 type: "string",
@@ -157,7 +155,8 @@ const bffFlowParameters = {
   additionalProperties: false,
 } as const;
 
-export function outputFilename(input: string): string {
+export function outputFilename(input: unknown): string {
+  if (typeof input !== "string") throw new Error("filename must be a string");
   const raw = input.trim().replace(/^@/, "");
   if (!raw) throw new Error("filename is required");
   if (raw.includes("/") || raw.includes("\\")) throw new Error("filename must be a basename, not a path");
@@ -237,6 +236,14 @@ async function openFile(filePath: string, viewer: Viewer): Promise<OpenResult> {
 }
 
 async function renderAndWrite(params: BffFlowParams): Promise<{ path: string; stepCount: number; grpcCount: number; openResult: OpenResult }> {
+  if (params.open !== undefined && typeof params.open !== "boolean") {
+    throw new Error("open must be a boolean when provided");
+  }
+  const viewer: Viewer = params.viewer ?? "browser";
+  if (viewer !== "browser" && viewer !== "glimpse" && viewer !== "auto") {
+    throw new Error("viewer must be browser, glimpse, or auto");
+  }
+
   const spec = validateFlowSpec(params.flow);
   const filename = outputFilename(params.filename);
   const outDir = resolveOutputDir();
@@ -247,7 +254,6 @@ async function renderAndWrite(params: BffFlowParams): Promise<{ path: string; st
   const outPath = join(outDir, filename);
   writeAtomically(outPath, renderBffFlowHtml(spec));
 
-  const viewer: Viewer = params.viewer ?? "browser";
   const openResult: OpenResult =
     params.open === false
       ? { openAttempted: false, openStatus: "disabled" }
@@ -256,7 +262,7 @@ async function renderAndWrite(params: BffFlowParams): Promise<{ path: string; st
   return {
     path: outPath,
     stepCount: spec.steps.length,
-    grpcCount: spec.steps.filter((s) => s.lane === "handoff" || Boolean(s.grpc)).length,
+    grpcCount: spec.steps.filter((s) => s.lane === "handoff").length,
     openResult,
   };
 }

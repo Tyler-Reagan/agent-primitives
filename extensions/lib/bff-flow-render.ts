@@ -42,8 +42,6 @@ export interface GrpcHandoff {
 }
 
 export interface BffFlowStep {
-  id?: string;
-  phase?: string;
   title: string;
   lane: FlowLane;
   frontend?: FrontendDetail;
@@ -222,13 +220,17 @@ export function validateFlowSpec(input: unknown): BffFlowSpec {
     if (lane === "backend" && !backend) {
       throw new Error(`${prefix} has lane="backend" and requires backend details`);
     }
+    if (lane !== "handoff" && grpc) {
+      throw new Error(`${prefix} only allows grpc when lane="handoff"`);
+    }
     if (lane === "handoff" && !grpc) {
       throw new Error(`${prefix} has lane="handoff" and requires grpc details`);
     }
+    if (lane === "handoff" && !frontend && !backend) {
+      throw new Error(`${prefix} has lane="handoff" and requires frontend or backend details`);
+    }
 
     return {
-      id: optionalString(step.id, `${prefix}.id`) ?? `step-${idx + 1}`,
-      phase: optionalString(step.phase, `${prefix}.phase`),
       title: requireNonEmptyString(step.title, `${prefix}.title`),
       lane,
       frontend,
@@ -267,7 +269,7 @@ function renderPayloadCode(raw: string | Record<string, unknown>): string {
     }
   }
   return escapeHtml(formatted).replace(
-    /(&quot;(?:\\u[\da-fA-F]{4}|\\[^u]|[^\\&])*?&quot;)(?=\s*:)|(&quot;(?:\\u[\da-fA-F]{4}|\\[^u]|[^\\&])*?&quot;)|\b(true|false|null)\b|\b(-?\d+(?:\.\d+)?)\b|(\/\/[^\n]*)/g,
+    /(&quot;(?:\\u[\da-fA-F]{4}|\\[^u]|(?!&quot;)[^\\])*?&quot;)(?=\s*:)|(&quot;(?:\\u[\da-fA-F]{4}|\\[^u]|(?!&quot;)[^\\])*?&quot;)|\b(true|false|null)\b|\b(-?\d+(?:\.\d+)?)\b|(\/\/[^\n]*)/g,
     (match, key, str, bool, num, comment) => {
       if (key) return `<span class="tok-key">${key}</span>`;
       if (str) return `<span class="tok-str">${str}</span>`;
@@ -1016,13 +1018,13 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         if (e.key === "ArrowRight" || e.key === "j" || e.key === "ArrowDown") {
           e.preventDefault();
-          stepMode = true;
-          active = Math.min(rows.length - 1, active + 1);
+          if (stepMode) active = Math.min(rows.length - 1, active + 1);
+          else stepMode = true;
           renderFocus(true);
         } else if (e.key === "ArrowLeft" || e.key === "k" || e.key === "ArrowUp") {
           e.preventDefault();
-          stepMode = true;
-          active = Math.max(0, active - 1);
+          if (stepMode) active = Math.max(0, active - 1);
+          else stepMode = true;
           renderFocus(true);
         } else if (e.key === "Escape" && stepMode) {
           stepMode = false;
