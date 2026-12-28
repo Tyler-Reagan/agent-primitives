@@ -40,7 +40,6 @@ Lightweight Pi extensions live under [`extensions/`](extensions/):
 | [`test-hygiene.ts`](extensions/test-hygiene.ts) | Injects a 3-line behavioral test rule via `before_agent_start` (public interface, two-edit check, distinct boundaries) |
 | [`answer.ts`](extensions/answer.ts) | `/answer` and `ctrl+.` extract the questions from the last assistant message into one fill-in `Q:`/`A:` editor, using the current model, and forward the completed answers as a user message |
 | [`goal.ts`](extensions/goal.ts) | `/goal` long-running objective mode: one active goal per thread with pause/resume/edit/clear, auto-continuation, token budget, and a strict completion/blocked audit |
-| [`magus.ts`](extensions/magus.ts) | Replaces the startup TUI header with the star-surrounded, gradient `MAGUS` wordmark |
 
 ## Skills
 
@@ -77,7 +76,7 @@ ZMK and QMK firmware skills with Python 3 stdlib scripts (`--help`, `unittest` s
 
 | Path | Purpose |
 | --- | --- |
-| `extensions/` | Lightweight Pi TypeScript extensions (`prose.ts`, `test-hygiene.ts`, `answer.ts`, `goal.ts`, `magus.ts`) |
+| `extensions/` | Lightweight Pi TypeScript extensions (`prose.ts`, `test-hygiene.ts`, `answer.ts`, `goal.ts`) |
 | `skills/` | Standalone portable `SKILL.md` skills (flat; folder name = skill name) |
 | `commands/` | Prompt-template commands (`/discuss`, `/survey`) |
 | `docs/` | Workflow usage guide and migration crosswalk ([`workflow.md`](docs/workflow.md)) |
