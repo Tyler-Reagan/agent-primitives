@@ -39,8 +39,12 @@ Lightweight Pi extensions live under [`extensions/`](extensions/):
 | [`prose.ts`](extensions/prose.ts) | Hooks `tool_result` on human-facing `*.md` writes/edits to flag mechanical AI tells (em-dashes, curly quotes, decorative emojis, banned AI vocabulary/filler) with zero prompt tokens |
 | [`test-hygiene.ts`](extensions/test-hygiene.ts) | Injects a 3-line behavioral test rule via `before_agent_start` (public interface, two-edit check, distinct boundaries) |
 | [`answer.ts`](extensions/answer.ts) | `/answer` and `ctrl+.` extract the questions from the last assistant message into one fill-in `Q:`/`A:` editor, using the current model, and forward the completed answers as a user message |
-| [`goal.ts`](extensions/goal.ts) | `/goal` long-running objective mode: one active goal per thread with pause/resume/edit/clear, auto-continuation, token budget, and a strict completion/blocked audit |
+| [`loop.ts`](extensions/loop.ts) | `/loop` long-running objective mode: interactive setup dialog with objective, token budget, optional start-in-fork, pause/resume/edit/clear, auto-continuation, and a strict completion/blocked audit |
 | [`caffeinate.ts`](extensions/caffeinate.ts) | `/caffeinate` toggles macOS `caffeinate -i` to keep the machine awake for the session; stops on session shutdown |
+
+`/answer` and `/loop` setup use inline dialogs (no overlay; they replace the
+composer area) rather than popups. The inline-vs-popup convention lives in
+pi-magus's `lib/dialog.ts`.
 
 ## Skills
 
@@ -83,7 +87,7 @@ ZMK and QMK firmware skills with Python 3 stdlib scripts (`--help`, `unittest` s
 
 | Path | Purpose |
 | --- | --- |
-| `extensions/` | Lightweight Pi TypeScript extensions (`prose.ts`, `test-hygiene.ts`, `answer.ts`, `goal.ts`) |
+| `extensions/` | Lightweight Pi TypeScript extensions (`prose.ts`, `test-hygiene.ts`, `answer.ts`, `loop.ts`) |
 | `skills/` | Standalone portable `SKILL.md` skills (flat; folder name = skill name) |
 | `commands/` | Prompt-template commands (`/discuss`, `/survey`) |
 | `docs/` | Workflow usage guide and migration crosswalk ([`workflow.md`](docs/workflow.md)) |

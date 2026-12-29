@@ -5,16 +5,18 @@ import {
   MAX_OBJECTIVE_CHARS,
   assistantUsageTokens,
   continuationPrompt,
-  goalResponse,
-  goalStopStatusForAssistantError,
-  isUnfinishedGoal,
-  normalizeGoal,
+  decodeLoopStartPayload,
+  encodeLoopStartPayload,
+  loopResponse,
+  loopStopStatusForAssistantError,
+  isUnfinishedLoop,
+  normalizeLoop,
   normalizeStatus,
   statusAfterObjectiveEdit,
   validateObjective,
   validateTokenBudget,
   wasLastAssistantAborted,
-} from "../lib/goal-core.ts";
+} from "../lib/loop-core.ts";
 
 test("validateObjective trims and rejects empty", () => {
   assert.equal(validateObjective("  ship it  "), "ship it");
@@ -47,23 +49,23 @@ test("normalizeStatus maps every wire value", () => {
   assert.equal(normalizeStatus("nonsense"), "active");
 });
 
-test("normalizeGoal rejects non-goals and missing objectives", () => {
-  assert.equal(normalizeGoal(null), null);
-  assert.equal(normalizeGoal(undefined), null);
-  assert.equal(normalizeGoal({}), null);
-  assert.equal(normalizeGoal({ objective: "" }), null);
+test("normalizeLoop rejects non-loops and missing objectives", () => {
+  assert.equal(normalizeLoop(null), null);
+  assert.equal(normalizeLoop(undefined), null);
+  assert.equal(normalizeLoop({}), null);
+  assert.equal(normalizeLoop({ objective: "" }), null);
 });
 
-test("normalizeGoal coerces fields and fills an id", () => {
-  const goal = normalizeGoal({ objective: " do the thing ", status: "usage_limited", tokenBudget: -1, tokensUsed: -3 });
-  assert.ok(goal);
-  assert.equal(goal.objective, " do the thing ");
-  assert.equal(goal.status, "usageLimited");
-  assert.equal(goal.tokenBudget, undefined);
-  assert.equal(goal.tokensUsed, 0);
-  assert.ok(goal.id.length > 0);
+test("normalizeLoop coerces fields and fills an id", () => {
+  const loop = normalizeLoop({ objective: " do the thing ", status: "usage_limited", tokenBudget: -1, tokensUsed: -3 });
+  assert.ok(loop);
+  assert.equal(loop.objective, " do the thing ");
+  assert.equal(loop.status, "usageLimited");
+  assert.equal(loop.tokenBudget, undefined);
+  assert.equal(loop.tokensUsed, 0);
+  assert.ok(loop.id.length > 0);
 
-  const fractional = normalizeGoal({ objective: "do it", tokenBudget: 0.5 });
+  const fractional = normalizeLoop({ objective: "do it", tokenBudget: 0.5 });
   assert.ok(fractional);
   assert.equal(fractional.tokenBudget, undefined);
 });
@@ -81,10 +83,10 @@ test("assistantUsageTokens sums measured usage and ignores other roles", () => {
   );
 });
 
-test("isUnfinishedGoal is false only for complete", () => {
-  assert.equal(isUnfinishedGoal({ status: "complete" } as never), false);
-  assert.equal(isUnfinishedGoal({ status: "active" } as never), true);
-  assert.equal(isUnfinishedGoal({ status: "paused" } as never), true);
+test("isUnfinishedLoop is false only for complete", () => {
+  assert.equal(isUnfinishedLoop({ status: "complete" } as never), false);
+  assert.equal(isUnfinishedLoop({ status: "active" } as never), true);
+  assert.equal(isUnfinishedLoop({ status: "paused" } as never), true);
 });
 
 test("statusAfterObjectiveEdit reactivates terminal states only", () => {
@@ -102,11 +104,11 @@ test("wasLastAssistantAborted reads only the last assistant message", () => {
   assert.equal(wasLastAssistantAborted([]), false);
 });
 
-test("goalStopStatusForAssistantError treats usage-like errors as usageLimited", () => {
-  assert.equal(goalStopStatusForAssistantError({ errorMessage: "rate limit exceeded" }), "usageLimited");
-  assert.equal(goalStopStatusForAssistantError({ errorMessage: "quota exhausted" }), "usageLimited");
-  assert.equal(goalStopStatusForAssistantError({ errorMessage: "unexpected EOF" }), "blocked");
-  assert.equal(goalStopStatusForAssistantError(undefined), "blocked");
+test("loopStopStatusForAssistantError treats usage-like errors as usageLimited", () => {
+  assert.equal(loopStopStatusForAssistantError({ errorMessage: "rate limit exceeded" }), "usageLimited");
+  assert.equal(loopStopStatusForAssistantError({ errorMessage: "quota exhausted" }), "usageLimited");
+  assert.equal(loopStopStatusForAssistantError({ errorMessage: "unexpected EOF" }), "blocked");
+  assert.equal(loopStopStatusForAssistantError(undefined), "blocked");
 });
 
 test("continuationPrompt escapes XML tags inside untrusted objectives", () => {
@@ -123,8 +125,23 @@ test("continuationPrompt escapes XML tags inside untrusted objectives", () => {
   assert.equal(prompt.split("</untrusted_objective>").length, 2);
 });
 
-test("goalResponse clamps remainingTokens at zero and formats completion report", () => {
-  const res = goalResponse(
+test("loop start payload round-trips objective and token budget", () => {
+  const payload = encodeLoopStartPayload({ objective: "  ship it  ", tokenBudget: 1000 });
+  assert.deepEqual(decodeLoopStartPayload(payload), { objective: "ship it", tokenBudget: 1000 });
+});
+
+test("decodeLoopStartPayload rejects malformed and invalid payloads", () => {
+  const encodeRaw = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  assert.throws(() => decodeLoopStartPayload("not-json"), SyntaxError);
+  assert.throws(() => decodeLoopStartPayload(encodeRaw(null)), /malformed/);
+  assert.throws(() => decodeLoopStartPayload(encodeRaw({})), /missing an objective/);
+  assert.throws(() => decodeLoopStartPayload(encodeRaw({ objective: "  " })), /must not be empty/);
+  assert.throws(() => decodeLoopStartPayload(encodeRaw({ objective: "ship it", tokenBudget: 0 })), /positive integers/);
+  assert.throws(() => decodeLoopStartPayload(encodeRaw({ objective: "ship it", tokenBudget: "1000" })), /positive integers/);
+});
+
+test("loopResponse clamps remainingTokens at zero and formats completion report", () => {
+  const res = loopResponse(
     {
       id: "g1",
       objective: "ship it",
@@ -139,6 +156,6 @@ test("goalResponse clamps remainingTokens at zero and formats completion report"
     true,
   );
   assert.equal(res.remainingTokens, 0);
-  assert.equal(res.goal?.threadId, "sess-1");
-  assert.equal(res.completionBudgetReport, "Goal achieved. Report final budget usage to the user: tokens used: 1250 of 1000; time used: 1m 5s.");
+  assert.equal(res.loop?.threadId, "sess-1");
+  assert.equal(res.completionBudgetReport, "Loop achieved. Report final budget usage to the user: tokens used: 1250 of 1000; time used: 1m 5s.");
 });

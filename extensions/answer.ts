@@ -307,9 +307,12 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
     }
   }
 
-  return ctx.ui.custom<string | null>((tui, _theme, _kb, done) => {
-    return new QnAComponent(questions, tui, done);
-  });
+  return ctx.ui.custom<string | null>(
+    (tui, _theme, _kb, done) => {
+      return new QnAComponent(questions, tui, done);
+    },
+    { blocked: { kind: "question", message: "Answer questions" } },
+  );
 }
 
 export default function answerExtension(pi: ExtensionAPI) {
