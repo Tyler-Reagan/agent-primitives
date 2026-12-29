@@ -9,11 +9,22 @@ test("start launches once, stop terminates, and state calls back", async () => {
   const caffeinate = createCaffeinate("sleep", ["30"], (active) => calls.push(active));
 
   caffeinate.start();
+  const pid = caffeinate.pid!;
   caffeinate.start();
   assert.equal(caffeinate.active, true);
   assert.deepEqual(calls, [true]);
+  assert.doesNotThrow(() => process.kill(pid, 0));
 
   caffeinate.stop();
+  for (let i = 0; i < 20; i++) {
+    try {
+      process.kill(pid, 0);
+      await wait(25);
+    } catch {
+      break;
+    }
+  }
+  assert.throws(() => process.kill(pid, 0));
   assert.equal(caffeinate.active, false);
   assert.deepEqual(calls, [true, false]);
 
