@@ -583,7 +583,7 @@ export default function loopExtension(pi: ExtensionAPI) {
   let activeSinceMs: number | null = null;
   let activeLoopIdAtTurnStart: string | null = null;
   let lastRunMessages: AgentEndEvent["messages"] = [];
-  let continuationQueued = false;
+  let runLoopRules: string | null = null;
 
   function currentLoopSnapshot(): Loop | null {
     if (!loop) return null;
@@ -673,7 +673,6 @@ export default function loopExtension(pi: ExtensionAPI) {
       updatedAt: ts,
     };
     activeSinceMs = Date.now();
-    continuationQueued = false;
     return loop;
   }
 
@@ -691,7 +690,6 @@ export default function loopExtension(pi: ExtensionAPI) {
     if (nextStatus === "active" && loop.status !== "active") {
       restartExhaustedBudget(loop);
       activeSinceMs = Date.now();
-      continuationQueued = false;
     }
     loop.objective = objective;
     loop.status = nextStatus;
@@ -710,10 +708,6 @@ export default function loopExtension(pi: ExtensionAPI) {
     if (status === "active" && loop.status !== "active") {
       restartExhaustedBudget(loop);
       activeSinceMs = Date.now();
-      continuationQueued = false;
-    }
-    if (status !== "active") {
-      continuationQueued = false;
     }
     loop.status = status;
     loop.updatedAt = nowSeconds();
@@ -726,7 +720,6 @@ export default function loopExtension(pi: ExtensionAPI) {
     loop = null;
     activeSinceMs = null;
     activeLoopIdAtTurnStart = null;
-    continuationQueued = false;
     return true;
   }
 
@@ -737,50 +730,41 @@ export default function loopExtension(pi: ExtensionAPI) {
     loop.status = "budgetLimited";
     loop.updatedAt = nowSeconds();
     activeSinceMs = null;
-    continuationQueued = false;
     return true;
   }
 
-  function queueContinuation(ctx: ExtensionContext): void {
-    const snapshot = currentLoopSnapshot();
-    if (!snapshot || snapshot.status !== "active") return;
-    if (continuationQueued || ctx.hasPendingMessages()) return;
-
-    continuationQueued = true;
-    const message = {
+  function continuationMessage(snapshot: Loop) {
+    const rules = activeLoopSystemPrompt(snapshot);
+    const prompt = continuationPrompt(snapshot);
+    return {
       customType: CONTINUATION_MESSAGE_TYPE,
-      content: continuationPrompt(snapshot),
+      // A loop created or edited mid-run is missing from the system prompt of that run.
+      content: runLoopRules === rules ? prompt : `${rules}\n\n${prompt}`,
       display: false,
       details: { loopId: snapshot.id },
     };
-    try {
-      pi.sendMessage(message, { triggerTurn: true });
-    } catch (err) {
-      continuationQueued = false;
-      ctx.ui.notify(`Failed to queue loop continuation: ${err instanceof Error ? err.message : String(err)}`, "error");
-    }
   }
 
-  // A continuation must start its own run: one that joins a busy run gets no loop rules and can outlive the budget.
-  function queueContinuationWhenIdle(ctx: ExtensionCommandContext): void {
-    if (ctx.isIdle()) {
-      queueContinuation(ctx);
-      return;
+  // Starts a run for a loop that no run is pursuing. During a run, agent_before_settle continues the loop instead.
+  async function startRunWhenIdle(ctx: ExtensionCommandContext): Promise<void> {
+    try {
+      do {
+        await ctx.waitForIdle();
+        // Lets whoever else waited for idle, such as /compact or /new, go first.
+        await new Promise(setImmediate);
+      } while (!ctx.isIdle());
+      if (loop?.status !== "active") return;
+      runLoopRules = activeLoopSystemPrompt(loop); // before_agent_start adds them to this run
+      pi.sendMessage(continuationMessage(currentLoopSnapshot()!), { triggerTurn: true });
+    } catch {
+      // ctx throws once its session has been replaced; that session has nothing to continue.
     }
-    // agent_settled continues the loop after a run, but nothing does after a manual /compact.
-    void ctx
-      .waitForIdle()
-      .then(() => {
-        if (ctx.isIdle()) queueContinuation(ctx);
-      })
-      .catch(() => {}); // ctx throws once its session has been replaced; that session has nothing to continue.
   }
 
   function reconstructState(ctx: ExtensionContext): void {
     loop = null;
     activeSinceMs = null;
     activeLoopIdAtTurnStart = null;
-    continuationQueued = false;
 
     for (const entry of ctx.sessionManager.getBranch()) {
       if (entry.type !== "custom" || entry.customType !== STATE_TYPE) continue;
@@ -796,16 +780,15 @@ export default function loopExtension(pi: ExtensionAPI) {
   pi.on("session_start", async (_event, ctx) => reconstructState(ctx));
   pi.on("session_tree", async (_event, ctx) => reconstructState(ctx));
 
-  pi.on("before_agent_start", async (event) => {
-    const snapshot = currentLoopSnapshot();
-    if (!snapshot || snapshot.status !== "active") return;
-    return {
-      systemPrompt: `${event.systemPrompt}\n\n${activeLoopSystemPrompt(snapshot)}`,
-    };
+  // A session being torn down is briefly idle; don't start a run in it.
+  pi.on("session_shutdown", async () => {
+    loop = null;
   });
 
-  pi.on("agent_start", async (_event, _ctx) => {
-    continuationQueued = false;
+  pi.on("before_agent_start", async (event) => {
+    runLoopRules = loop?.status === "active" ? activeLoopSystemPrompt(loop) : null;
+    if (!runLoopRules) return;
+    return { systemPrompt: `${event.systemPrompt}\n\n${runLoopRules}` };
   });
 
   pi.on("turn_start", async () => {
@@ -835,11 +818,20 @@ export default function loopExtension(pi: ExtensionAPI) {
     lastRunMessages = event.messages;
   });
 
+  // Continuing inside the run keeps print and RPC mode waiting for the loop, and lets an abort end it.
+  pi.on("agent_before_settle", async (event) => {
+    const snapshot = currentLoopSnapshot();
+    if (snapshot?.status !== "active" || event.outcome !== "completed") return;
+    return {
+      entries: [...event.entries, { type: "custom_message" as const, ...continuationMessage(snapshot) }],
+      continue: true,
+    };
+  });
+
   // agent_end fires before auto-retry and overflow compaction; only agent_settled is final.
   pi.on("agent_settled", async (event, ctx) => {
     const messages = lastRunMessages;
     lastRunMessages = [];
-    continuationQueued = false;
     if (!loop || loop.status !== "active") return;
 
     const aborted = event.aborted || wasLastAssistantAborted(messages);
@@ -873,9 +865,10 @@ export default function loopExtension(pi: ExtensionAPI) {
         updateStatus(ctx);
         return;
       }
+      // A message sent from here would run before pi reports idle and block the /compact or /new that aborted.
+      // A command runs after this event and can wait for idle.
+      pi.sendUserMessage("/loop resume", { expandPromptTemplates: true });
     }
-
-    queueContinuation(ctx);
   });
 
   pi.on("context", async (event) => {
@@ -897,7 +890,7 @@ export default function loopExtension(pi: ExtensionAPI) {
     persist("set");
     showLoopMessage(`Loop active\n\n${loopSummary(loop!)}`);
     updateStatus(ctx);
-    queueContinuationWhenIdle(ctx);
+    void startRunWhenIdle(ctx);
   }
 
   pi.registerCommand("loop", {
@@ -957,7 +950,7 @@ export default function loopExtension(pi: ExtensionAPI) {
             persist("status");
             showLoopMessage(`Loop active\n\n${loopSummary(currentLoopSnapshot()!)}`);
             updateStatus(ctx);
-            queueContinuationWhenIdle(ctx);
+            void startRunWhenIdle(ctx);
           } catch (err) {
             showLoopMessage(`Failed to update thread loop: ${err instanceof Error ? err.message : String(err)}`);
           }
@@ -982,7 +975,7 @@ export default function loopExtension(pi: ExtensionAPI) {
             persist("edit");
             showLoopMessage(`Loop ${statusLabel(loop!.status)}\n\n${loopSummary(currentLoopSnapshot()!)}`);
             updateStatus(ctx);
-            if (loop?.status === "active") queueContinuationWhenIdle(ctx);
+            if (loop?.status === "active") void startRunWhenIdle(ctx);
           } catch (err) {
             showLoopMessage(`Failed to edit thread loop: ${err instanceof Error ? err.message : String(err)}`);
           }

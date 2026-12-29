@@ -15,21 +15,45 @@ registerHooks({
 const { default: loopExtension } = await import("../loop.ts");
 const { activeLoopSystemPrompt, encodeLoopStartPayload } = await import("../lib/loop-core.ts");
 
+/** Lets work the extension scheduled for when pi is idle run, including work that schedules more. */
+const flush = async () => {
+  for (let i = 0; i < 3; i++) await new Promise(setImmediate);
+};
+
 type Sent = { customType: string; content: string; details?: { loopId: string } };
 
-/** Drives the extension with the events pi emits, in pi's order. */
-function harness({ confirm = true } = {}) {
+/** Drives the extension with the events pi emits, in pi's order, and models when pi starts runs and reports idle. */
+function harness({ confirm = true, hasUI = true } = {}) {
   const handlers: Record<string, (event: unknown, ctx: unknown) => Promise<any>> = {};
   const tools: Record<string, any> = {};
   const commands: Record<string, any> = {};
   const entries: unknown[] = [];
   const sent: Sent[] = [];
+  let runs = 0;
+  let emittingSettled = false;
+  const deferred: Array<() => Promise<void> | void> = [];
   let aborts = 0;
   let editorText = "";
   let idle = true;
   const idleWaiters: Array<() => void> = [];
+  const resolveIdle = () => {
+    if (idle) for (const resolve of idleWaiters.splice(0)) resolve();
+  };
+  // Pi runs what agent_settled handlers send after the event, but before it reports idle.
+  const sendMessage = (message: Sent, options?: { triggerTurn?: boolean }): void => {
+    if (options?.triggerTurn && emittingSettled) return void deferred.push(() => sendMessage(message, options));
+    sent.push(message);
+    if (!options?.triggerTurn) return;
+    assert.ok(idle, "a continuation joined a busy run");
+    idle = false;
+    runs++;
+  };
+  const sendUserMessage = (text: string): Promise<void> | void => {
+    if (emittingSettled) return void deferred.push(() => sendUserMessage(text));
+    return commands.loop.handler(text.replace("/loop ", ""), ctx);
+  };
   const ctx = {
-    hasUI: true,
+    hasUI,
     ui: {
       theme: { fg: (_color: string, text: string) => text },
       setStatus() {},
@@ -40,7 +64,6 @@ function harness({ confirm = true } = {}) {
     sessionManager: { getSessionId: () => "session", getBranch: () => entries },
     isIdle: () => idle,
     waitForIdle: () => new Promise<void>((resolve) => (idle ? resolve() : void idleWaiters.push(resolve))),
-    hasPendingMessages: () => false,
     abort: () => void aborts++,
   };
   loopExtension({
@@ -48,7 +71,8 @@ function harness({ confirm = true } = {}) {
     registerTool: (tool: any) => void (tools[tool.name] = tool),
     registerCommand: (name: string, command: any) => void (commands[name] = command),
     appendEntry: (customType: string, data: unknown) => void entries.push({ type: "custom", customType, data }),
-    sendMessage: (message: Sent) => void sent.push(message),
+    sendMessage,
+    sendUserMessage,
   } as never);
 
   const emit = async (type: string, event: object = {}) => handlers[type]?.({ type, ...event }, ctx);
@@ -60,9 +84,31 @@ function harness({ confirm = true } = {}) {
     await emit("turn_end", { message, outcome, toolResults: Array(toolCount).fill({ role: "toolResult" }) });
     return message;
   };
+  /** Ends the run after its last message, as pi does. Returns whether the run went on instead of settling. */
+  const endRun = async (message: { stopReason: string }, { aborted = false, whileSettling = async () => {} } = {}): Promise<boolean> => {
+    idle = false;
+    await emit("agent_end", { messages: [message] });
+    if (!aborted) {
+      const outcome = message.stopReason === "error" ? "error" : "completed";
+      const result = await emit("agent_before_settle", { outcome, entries: [], continue: false });
+      sent.push(...(result?.entries ?? []));
+      if (result?.continue) return true;
+    }
+    idle = true;
+    emittingSettled = true;
+    await emit("agent_settled", { aborted });
+    await whileSettling();
+    emittingSettled = false;
+    for (const action of deferred.splice(0)) await action();
+    resolveIdle();
+    return false;
+  };
   return {
     emit,
     turn,
+    endRun,
+    ctx,
+    runs: () => runs,
     create: (token_budget?: number) => tools.create_loop.execute("1", { objective: "ship it", token_budget }, undefined, undefined, ctx),
     update: (status: string) => tools.update_loop.execute("1", { status }, undefined, undefined, ctx),
     loop: async () => (await tools.get_loop.execute("1", {}, undefined, undefined, ctx)).details.loop,
@@ -76,8 +122,8 @@ function harness({ confirm = true } = {}) {
     setBusy: () => void (idle = false),
     becomeIdle: async () => {
       idle = true;
-      for (const resolve of idleWaiters.splice(0)) resolve();
-      await new Promise(setImmediate);
+      resolveIdle();
+      await flush();
     },
     aborts: () => aborts,
   };
@@ -87,14 +133,13 @@ test("budget stops a long run after the model call that reaches it, counting eac
   const h = harness();
   await h.create(100);
   await h.emit("agent_start");
-  const first = await h.turn(60, { tools: 1 });
+  await h.turn(60, { tools: 1 });
   assert.equal((await h.loop()).status, "active");
   assert.equal(h.aborts(), 0);
 
   const second = await h.turn(50, { tools: 1 });
   assert.equal(h.aborts(), 1);
-  await h.emit("agent_end", { messages: [first, second] });
-  await h.emit("agent_settled", { aborted: true });
+  assert.equal(await h.endRun(second, { aborted: true }), false);
   const loop = await h.loop();
   assert.equal(loop.status, "budgetLimited");
   assert.equal(loop.tokensUsed, 110);
@@ -111,17 +156,20 @@ test("reaching the budget on a final answer does not abort, but an error or trun
   }
 });
 
-test("a loop started during a run never joins it, so the run cannot outlive the budget", async () => {
+test("a loop started during a run continues in it with the loop rules, and stops at the budget", async () => {
   for (const [tokens, status, continuations] of [[100, "budgetLimited", 0], [10, "active", 1]] as const) {
     const h = harness();
     h.setBusy();
+    await h.emit("before_agent_start", { systemPrompt: "base" });
     await h.turn(5, { tools: 1, during: () => h.start(100) });
-    await h.emit("agent_end", { messages: [await h.turn(tokens)] });
     assert.equal(h.continuations().length, 0);
-    await h.emit("agent_settled", { aborted: false });
-    await h.becomeIdle();
+    assert.equal(await h.endRun(await h.turn(tokens)), continuations === 1);
+    await flush();
     assert.equal((await h.loop()).status, status);
     assert.equal(h.continuations().length, continuations);
+    const rules = activeLoopSystemPrompt(await h.loop());
+    assert.ok(h.continuations().every((message) => message.content.includes(rules)));
+    assert.equal(h.runs(), 0);
   }
 });
 
@@ -131,6 +179,58 @@ test("a loop started during a manual compaction, which emits no agent_settled, s
   await h.start();
   assert.equal(h.continuations().length, 0);
   await h.becomeIdle();
+  assert.equal(h.continuations().length, 1);
+});
+
+test("declining to pause lets the /compact that aborted the run go first, then continues once", async () => {
+  const h = harness({ confirm: false });
+  await h.start();
+  await flush();
+  assert.equal(h.runs(), 1);
+  const compacting = h.ctx.waitForIdle().then(() => {
+    assert.equal(h.runs(), 1);
+    h.setBusy();
+  });
+  await h.endRun(await h.turn(10, { stopReason: "aborted" }), { aborted: true });
+  await compacting;
+  await flush();
+  assert.equal(h.runs(), 1);
+
+  // Something else, such as another compaction, takes over as soon as pi is idle.
+  const next = h.ctx.waitForIdle().then(h.setBusy);
+  await h.becomeIdle();
+  await next;
+  assert.equal(h.runs(), 1);
+  await h.becomeIdle();
+  assert.equal(h.runs(), 2);
+});
+
+test("a loop started and resumed while a run is settling starts one run", async () => {
+  const h = harness();
+  const whileSettling = async () => {
+    await h.start();
+    await h.command("resume");
+  };
+  await h.endRun(await h.turn(10), { whileSettling });
+  await flush();
+  assert.equal(h.runs(), 1);
+});
+
+test("a session being replaced starts no further run", async () => {
+  const h = harness({ confirm: false });
+  await h.create();
+  await h.endRun(await h.turn(10, { stopReason: "aborted" }), { aborted: true });
+  await h.emit("session_shutdown");
+  await flush();
+  assert.equal(h.runs(), 0);
+});
+
+test("without a UI the loop continues inside the run, and an abort pauses it", async () => {
+  const h = harness({ hasUI: false });
+  await h.create();
+  assert.equal(await h.endRun(await h.turn(10)), true);
+  assert.equal(await h.endRun(await h.turn(10, { stopReason: "aborted" }), { aborted: true }), false);
+  assert.equal((await h.loop()).status, "paused");
   assert.equal(h.continuations().length, 1);
 });
 
@@ -161,8 +261,7 @@ test("an error that pi retries successfully keeps the loop going", async () => {
   assert.equal((await h.loop()).status, "active");
   assert.equal(h.continuations().length, 0);
 
-  await h.emit("agent_end", { messages: [await h.turn(10)] });
-  await h.emit("agent_settled", { aborted: false });
+  assert.equal(await h.endRun(await h.turn(10)), true);
   assert.equal((await h.loop()).status, "active");
   assert.equal(h.continuations().length, 1);
 });
@@ -171,8 +270,7 @@ test("an error still standing when pi settles stops the loop", async () => {
   for (const [errorMessage, status] of [["rate_limit_error", "usageLimited"], ["bad request", "blocked"]]) {
     const h = harness();
     await h.create();
-    await h.emit("agent_end", { messages: [await h.turn(0, { stopReason: "error", errorMessage })] });
-    await h.emit("agent_settled", { aborted: false });
+    await h.endRun(await h.turn(0, { stopReason: "error", errorMessage }));
     assert.equal((await h.loop()).status, status);
     assert.equal(h.continuations().length, 0);
   }
@@ -183,8 +281,8 @@ test("an abort asks whether to pause, including an abort during retry backoff", 
     for (const [confirm, status, continuations] of [[true, "paused", 0], [false, "active", 1]] as const) {
       const h = harness({ confirm });
       await h.create();
-      await h.emit("agent_end", { messages: [await h.turn(0, { stopReason })] });
-      await h.emit("agent_settled", { aborted: true });
+      await h.endRun(await h.turn(0, { stopReason }), { aborted: true });
+      await flush();
       assert.equal((await h.loop()).status, status);
       assert.equal(h.continuations().length, continuations);
     }
@@ -219,10 +317,8 @@ test("model context and system prompt stay stable across continuations, and stal
   const prompt = async () => (await h.emit("before_agent_start", { systemPrompt: "base" }))?.systemPrompt;
   const context = async () => (await h.emit("context", { messages: h.continuations() })).messages;
   const promptBefore = await prompt();
-  await h.turn(10);
-  await h.emit("agent_settled", { aborted: false });
-  await h.turn(10);
-  await h.emit("agent_settled", { aborted: false });
+  await h.endRun(await h.turn(10));
+  await h.endRun(await h.turn(10));
 
   assert.equal(await prompt(), promptBefore);
   assert.equal(h.continuations().length, 2);
@@ -233,6 +329,6 @@ test("model context and system prompt stay stable across continuations, and stal
   await h.command("clear");
   await h.create();
   assert.deepEqual(await context(), []);
-  await h.emit("agent_settled", { aborted: false });
+  await h.endRun(await h.turn(10));
   assert.deepEqual(await context(), h.continuations().slice(-1));
 });
