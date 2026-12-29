@@ -42,6 +42,10 @@ Lightweight Pi extensions live under [`extensions/`](extensions/):
 | [`loop.ts`](extensions/loop.ts) | `/loop` long-running objective mode: interactive setup dialog with objective, token budget, optional start-in-fork, pause/resume/edit/clear, auto-continuation, and a strict completion/blocked audit |
 | [`caffeinate.ts`](extensions/caffeinate.ts) | `/caffeinate` toggles macOS `caffeinate -i` to keep the machine awake for the session; stops on session shutdown |
 
+`/answer` and `/loop` setup use inline dialogs (no overlay; they replace the
+composer area) rather than popups. The inline-vs-popup convention lives in
+pi-magus's `lib/dialog.ts`.
+
 ## Skills
 
 Standalone domain and utility skills live flat under [`skills/`](skills/).

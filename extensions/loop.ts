@@ -69,6 +69,7 @@ type LoopFormFocus = "objective" | "budget" | "fork" | "start";
 
 type LoopFormTheme = {
   fg(color: "accent" | "warning" | "success" | "dim" | "muted" | "error" | "border", text: string): string;
+  bold?(text: string): string;
 };
 
 async function showLoopForm(
@@ -245,30 +246,34 @@ async function showLoopForm(
     render(width: number): string[] {
       if (this.cachedLines && this.cachedWidth === width) return this.cachedLines;
 
-      const boxWidth = Math.max(30, width);
-      const innerWidth = boxWidth - 2;
-      const usableWidth = Math.max(16, boxWidth - 4);
+      const boxWidth = Math.min(Math.max(30, width - 4), 120);
+      const contentWidth = Math.max(16, boxWidth - 4);
       const border = (left: string, right: string) =>
         this.theme.fg("border", left + "─".repeat(boxWidth - 2) + right);
 
       const boxLine = (content: string, indent = 0): string => {
-        const prefix = " ".repeat(1 + indent);
-        const remaining = Math.max(1, innerWidth - visibleWidth(prefix) - 1);
-        const text = truncateToWidth(content, remaining);
-        const rightPad = " ".repeat(Math.max(0, innerWidth - visibleWidth(prefix) - visibleWidth(text)));
-        return this.theme.fg("border", "│") + prefix + text + rightPad + this.theme.fg("border", "│");
+        const leftPad = 2 + indent;
+        const available = Math.max(1, boxWidth - 2 - leftPad);
+        const text = truncateToWidth(content, available);
+        const padded = " ".repeat(leftPad) + text;
+        const rightPad = " ".repeat(Math.max(0, boxWidth - 2 - visibleWidth(padded)));
+        return this.theme.fg("border", "│") + padded + rightPad + this.theme.fg("border", "│");
       };
 
+      const padToWidth = (line: string): string =>
+        line + " ".repeat(Math.max(0, width - visibleWidth(line)));
+
       const addWrapped = (content: string, indent = 0): void => {
-        const wrapWidth = Math.max(8, usableWidth - indent);
+        const wrapWidth = Math.max(8, contentWidth - indent);
         for (const line of wrapTextWithAnsi(content, wrapWidth)) {
-          lines.push(boxLine(line, indent));
+          lines.push(padToWidth(boxLine(line, indent)));
         }
       };
 
       const lines: string[] = [];
-      lines.push(border("╭", "╮"));
-      lines.push(boxLine(this.theme.fg("accent", "Start a loop")));
+      lines.push(padToWidth(border("╭", "╮")));
+      const heading = this.theme.bold ? this.theme.bold("Start a loop") : "Start a loop";
+      lines.push(padToWidth(boxLine(this.theme.fg("accent", heading))));
       if (this.current && isUnfinishedLoop(this.current)) {
         const objective =
           this.current.objective.length > 140 ? `${this.current.objective.slice(0, 137)}...` : this.current.objective;
@@ -279,21 +284,21 @@ async function showLoopForm(
           ),
         );
       }
-      lines.push(border("├", "┤"));
+      lines.push(padToWidth(border("├", "┤")));
 
-      lines.push(boxLine(this.theme.fg("accent", "Objective") + this.theme.fg("dim", " (required; Shift+Enter for newline)")));
-      const editorLines = this.editor.render(usableWidth);
+      lines.push(padToWidth(boxLine(this.theme.fg("accent", "Objective") + this.theme.fg("dim", " (required; Shift+Enter for newline)"))));
+      const editorLines = this.editor.render(contentWidth);
       for (let i = 1; i < editorLines.length - 1; i++) {
-        lines.push(boxLine(editorLines[i] ?? ""));
+        lines.push(padToWidth(boxLine(editorLines[i] ?? "")));
       }
 
-      lines.push(boxLine(this.theme.fg("accent", "Token budget") + this.theme.fg("dim", " (optional; blank = unbounded)")));
-      const budgetLines = this.budgetInput.render(usableWidth);
-      lines.push(boxLine(budgetLines[0] ?? ""));
+      lines.push(padToWidth(boxLine(this.theme.fg("accent", "Token budget") + this.theme.fg("dim", " (optional; blank = unbounded)"))));
+      const budgetLines = this.budgetInput.render(contentWidth);
+      lines.push(padToWidth(boxLine(budgetLines[0] ?? "")));
 
       if (this.canFork) {
         const checkbox = `[${this.forkChecked ? "x" : " "}] Start in a fork`;
-        lines.push(boxLine(this.focus === "fork" ? this.theme.fg("accent", checkbox) : checkbox));
+        lines.push(padToWidth(boxLine(this.focus === "fork" ? this.theme.fg("accent", checkbox) : checkbox)));
         addWrapped(
           this.theme.fg(
             "dim",
@@ -302,19 +307,19 @@ async function showLoopForm(
           1,
         );
       } else {
-        lines.push(boxLine(this.theme.fg("dim", "[ ] Start in a fork (unavailable: no session history yet)")));
+        lines.push(padToWidth(boxLine(this.theme.fg("dim", "[ ] Start in a fork (unavailable: no session history yet)"))));
       }
 
-      lines.push(boxLine(this.focus === "start" ? this.theme.fg("accent", "▶ Start loop") : "  Start loop"));
+      lines.push(padToWidth(boxLine(this.focus === "start" ? this.theme.fg("accent", "▶ Start loop") : "  Start loop")));
       if (this.error) {
         addWrapped(this.theme.fg("error", `Error: ${this.error}`));
       }
 
-      lines.push(border("├", "┤"));
+      lines.push(padToWidth(border("├", "┤")));
       addWrapped(
         this.theme.fg("dim", "Tab/Shift+Tab move · Enter next/toggle/start · Shift+Enter newline · Esc cancel"),
       );
-      lines.push(border("╰", "╯"));
+      lines.push(padToWidth(border("╰", "╯")));
 
       this.cachedWidth = width;
       this.cachedLines = lines;
@@ -332,10 +337,7 @@ async function showLoopForm(
         ctx.sessionManager.getLeafId() !== null,
         done,
       ),
-    {
-      overlay: true,
-      overlayOptions: { anchor: "center", width: "80%", maxHeight: "80%", margin: 1 },
-    },
+    { blocked: { kind: "question", message: "Set up a loop" } },
   );
 }
 
