@@ -16,6 +16,11 @@ test("parseQuestions extracts the JSON object out of surrounding prose", () => {
   ]);
 });
 
+test("parseQuestions keeps commas before brackets inside strings and repairs trailing commas", () => {
+  assert.deepEqual(parseQuestions('{"questions":["Use [a, ] or {b, }?"]}'), ["Use [a, ] or {b, }?"]);
+  assert.deepEqual(parseQuestions('{"questions":["One",],}'), ["One"]);
+});
+
 test("parseQuestions rejects malformed payloads", () => {
   assert.deepEqual(parseQuestions('{"questions":[]}'), []);
   assert.equal(parseQuestions("No questions found"), null);
