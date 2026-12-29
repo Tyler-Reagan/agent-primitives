@@ -8,11 +8,6 @@ import hashlib
 import os
 import re
 
-try:  # PyYAML when present; the subset reader below otherwise
-    import yaml as _pyyaml  # type: ignore
-except ImportError:  # pragma: no cover - depends on the host
-    _pyyaml = None
-
 CACHE_ROOT = os.path.expanduser("~/.cache/keyboard-doctor/zmk")
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 V03_RE = re.compile(r"^v0\.3(\.\d+)?(-branch)?$")
@@ -154,10 +149,7 @@ def _parse_seq(lines, i, indent):
 
 def load_yaml(path):
     with open(path, encoding="utf-8") as fh:
-        text = fh.read()
-    if _pyyaml is not None:
-        return _pyyaml.safe_load(text)
-    return parse_yaml_subset(text)
+        return parse_yaml_subset(fh.read())
 
 
 # ---------------------------------------------------------------- repo model

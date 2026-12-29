@@ -11,7 +11,8 @@ Mirrors zmkfirmware/zmk .github/workflows/build-user-config.yml:
 
 The repo is mounted read-only. The west workspace (Zephyr, modules) is cached
 under ~/.cache/keyboard-doctor/zmk/<hash of west.yml>/ and reused; the first
-run downloads Zephyr and takes several minutes.
+run downloads Zephyr and takes several minutes. `west update` runs again on
+every build when a west.yml revision is not a full SHA or a vX.Y.Z tag.
 
 Exit status: 0 all selected targets built, 1 a target failed, 2 usage/setup error.
 """
@@ -36,6 +37,8 @@ ERROR_RE = re.compile(
     r"^warning: .*(was assigned the value|undefined symbol)",
     re.I,
 )
+# vX.Y only is a branch in ZMK (v0.3), so a tag needs all three parts
+FIXED_REV_RE = re.compile(r"^([0-9a-f]{40}|v\d+\.\d+\.\d+)$")
 NOISE = re.compile(r"(ninja: build stopped|^FAILED: |make\[\d+\]|west build: error: argument)")
 
 
@@ -83,7 +86,10 @@ def docker(image, ws, repo, script, log_path=None, stream=False):
 
 def setup_workspace(image, ws, repo, digest, verbose):
     marker = os.path.join(ws, ".kd-west-updated")
-    if os.path.isfile(marker) and zmkconfig.read_text(marker).strip() == digest:
+    west = zmkconfig.read_west(repo)
+    fixed = all(FIXED_REV_RE.match(zmkconfig.project_revision(west, p)[0])
+                for p in west["projects"] if isinstance(p, dict))
+    if fixed and os.path.isfile(marker) and zmkconfig.read_text(marker).strip() == digest:
         return 0
     print("west: initialising/updating workspace %s (first run downloads Zephyr; this takes a while)" % ws,
           flush=True)
@@ -146,7 +152,8 @@ def select(targets, wanted):
             continue
         hits = [(i, t) for i, t in enumerate(targets, 1) if w in (t["artifact"], t.get("shield"))]
         if not hits:
-            raise SystemExit("no target matches %r (use --list)" % w)
+            print("no target matches %r (use --list)" % w, file=sys.stderr)
+            raise SystemExit(2)
         chosen.extend(hits)
     return chosen
 
