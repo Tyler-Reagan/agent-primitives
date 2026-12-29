@@ -180,7 +180,7 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
           this.submit();
           return;
         }
-        if (matchesKey(data, Key.escape) || matchesKey(data, Key.ctrl("c")) || data.toLowerCase() === "n") {
+        if (matchesKey(data, Key.escape) || data.toLowerCase() === "n") {
           this.showingConfirmation = false;
           this.invalidate();
           this.tui.requestRender();
@@ -303,7 +303,7 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
         const confirmMsg = `${this.yellow("Submit all answers?")} ${this.dim("(Enter/y to confirm, Esc/n to cancel)")}`;
         lines.push(padToWidth(boxLine(truncateToWidth(confirmMsg, contentWidth))));
       } else {
-        const controls = `${this.dim("→")} next · ${this.dim("←")} prev · ${this.dim("Enter")} submit · ${this.dim("Ctrl+R")} recommend · ${this.dim("Ctrl+C")} clarify · ${this.dim("Esc")} cancel`;
+        const controls = `${this.dim("←/→")} nav · ${this.dim("Enter")} submit · ${this.dim("Ctrl+R")} recommend · ${this.dim("Ctrl+C")} clarify · ${this.dim("Esc")} cancel`;
         lines.push(padToWidth(boxLine(truncateToWidth(controls, contentWidth))));
       }
       lines.push(padToWidth(this.dim("╰" + horizontalLine(boxWidth - 2) + "╯")));
