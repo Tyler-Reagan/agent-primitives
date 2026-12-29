@@ -1,0 +1,45 @@
+name: publish
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Trusted publishing needs npm 11.5.1+.
+      - run: npm install -g npm@latest
+      - name: Verify tag matches package.json version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p 'require("./package.json").version')"
+          if [ "$tag" != "$pkg" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $pkg" >&2
+            exit 1
+          fi
+      # Keep the pi versions in step with .github/workflows/ci.yml.
+      - run: >-
+          npm i --no-save --no-package-lock
+          @earendil-works/pi-coding-agent@1.12.0
+          @earendil-works/pi-tui@1.12.0
+          @earendil-works/pi-ai@1.12.0
+          typebox@1.3.27
+          typescript@5.9.3
+          @types/node@22.19.19
+      - run: npx --no-install tsc -p .
+      - run: node --test extensions/tests/*.test.ts
+      - run: python3 -m unittest discover -s skills/zmk/scripts/tests
+      - run: python3 -m unittest discover -s skills/qmk/scripts/tests
+      - run: npm publish --provenance --access public

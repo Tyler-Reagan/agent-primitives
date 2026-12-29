@@ -5,12 +5,14 @@ This file owns ZMK version facts for this skill. Other files link here instead o
 | | ZMK main | v0.3 |
 |---|---|---|
 | What it is | Development branch; v0.4 is cut from it (release PR #3024 still open, as of 2026-12) | Latest release, tag `v0.3.0` (2025-08-01) and branch `v0.3` |
-| Zephyr | `v4.1.0+zmk-fixes` (Zephyr 4.4 move is PR #3387, open) | 3.5 |
+| Zephyr | `v4.1.0+zmk-fixes` (fork main is 0 commits ahead of it; Zephyr 4.4 move is PR #3387, open) | 3.5 |
 | LVGL | 9.3 | 8 |
 | Board IDs | HWMv2: `<board>[@rev]/<soc>/zmk`, `zmk` variant required | flat (table below) |
 | CI image | `zmkfirmware/zmk-build-arm:stable` (same digest as `:4.1`) | the v0.3 workflow also says `:stable` |
 
 New repos from the template (created after 2025-07-03) are pinned to the release (`revision: v0.3`), so a fresh repo is v0.3 until the user moves it.
+
+Main head as of 2026-12-29: `603bc3c75759ae59ead26d7e772f91157833a2e8` (2026-12-06). Upgrade scan 9917e2f1 (2026-05-22, ~87 commits behind head) → head for zmk-dongle-screen: 0 breaking changes. Display/event headers, LVGL (`zmkfirmware/lvgl` `f1db87ee`, v9.3.0-dev) and the Zephyr fork are all unchanged in that window, so st7789v driver drift risk is nil.
 
 ## Detect before editing
 

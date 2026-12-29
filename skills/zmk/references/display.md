@@ -48,3 +48,10 @@ my-screen/
 ```
 
 Subscribe to ZMK events (`ZMK_LISTENER` + `ZMK_SUBSCRIPTION` on `zmk_battery_state_changed`, `zmk_layer_state_changed`, `zmk_ble_active_profile_changed`, `zmk_wpm_state_changed`) and update LVGL from the display work queue.
+
+## Widget gotchas (verified at ZMK 9917e2f1, LVGL f1db87ee)
+
+- Zephyr `k_timer` expiry fns run in the system clock ISR (zephyr `doc/kernel/services/timing/timers.rst:37`): never call LVGL from one, hand off to `zmk_display_work_q()`. Real bug (100 ms modifier poll) fixed in zmk-dongle-screen `ec4ab3b`.
+- `zmk_modifiers_state_changed` exists but is **never raised** anywhere in ZMK (`app/src/events/modifiers_state_changed.c` is only `ZMK_EVENT_IMPL`; `behavior_hold_tap.c:833` admits it). Subscribe to `zmk_keycode_state_changed` and re-read `zmk_hid_get_keyboard_report()` inside the work callback: listener order vs `hid_listener` is not guaranteed.
+- `ZMK_DISPLAY_WIDGET_LISTENER` (`app/include/zmk/display.h:33`, 4-arg) appears in zero docs pages; the canonical idiom is `app/src/display/widgets/*.c`: `<name>_init()` convention, submit to `zmk_display_work_q()` only when `zmk_display_is_initialized()`.
+- LVGL v9 naming: `LV_USE_IMAGE` not `LV_USE_IMG`; no `LV_USE_ANIMATION` Kconfig (animation is unconditional); no `LV_IMG_CF_*` in ZMK's LVGL fork, use `.magic = LV_IMAGE_HEADER_MAGIC` + `.cf = LV_COLOR_FORMAT_*`. v8 aliases (`lv_img_dsc_t`/`lv_img_create`/`lv_img_set_src`) still compile via `src/lv_api_map_v8.h` but will vanish, so they fail silently until then (zmk-dongle-screen `background.c` carried the v8 form as a latent build break behind a `=n` flag); prefer `lv_image_*`.
