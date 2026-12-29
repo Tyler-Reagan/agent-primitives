@@ -42,8 +42,10 @@ export function popupMaxLines(tui: TUI, options: OverlayOptions = POPUP_OVERLAY)
 			: typeof height === "string" && height.endsWith("%")
 				? Math.floor((rows * parseFloat(height)) / 100)
 				: rows;
-	const margin = typeof options.margin === "number" ? options.margin : 0;
-	return Math.max(1, Math.min(cap, rows - margin * 2));
+	const margin = options.margin;
+	const top = typeof margin === "number" ? margin : (margin?.top ?? 0);
+	const bottom = typeof margin === "number" ? margin : (margin?.bottom ?? 0);
+	return Math.max(1, Math.min(cap, rows - top - bottom));
 }
 
 export function dialogFrame(theme: Pick<Theme, "fg">, width: number) {
@@ -165,7 +167,7 @@ import { Input } from "@earendil-works/pi-tui";
 
 class InlineTextDialog implements Focusable {
 	focused = false;
-	private input = new Input({ prompt: "> " });
+	private input: Input;
 
 	constructor(
 		private tui: TUI,
@@ -241,6 +243,27 @@ function formatKey(raw: string): string {
 		.join("+");
 }
 
+function normalizeKey(raw: string): string {
+	const modifiers = new Set<string>();
+	const keys: string[] = [];
+	for (const part of raw.toLowerCase().split("+").map((value) => value.trim()).filter(Boolean)) {
+		const modifier =
+			part === "control"
+				? "ctrl"
+				: part === "option"
+					? "alt"
+					: part === "super" || part === "command" || part === "meta"
+						? "cmd"
+						: part;
+		if (modifier === "ctrl" || modifier === "alt" || modifier === "shift" || modifier === "cmd") {
+			modifiers.add(modifier);
+		} else {
+			keys.push(part);
+		}
+	}
+	return [...["ctrl", "alt", "shift", "cmd"].filter((modifier) => modifiers.has(modifier)), ...keys].join("+");
+}
+
 export function shortcutDialog(
 	ctx: ExtensionContext,
 	entries: Entry[],
@@ -259,9 +282,12 @@ export function shortcutDialog(
 		let notice = "";
 
 		const conflictFor = (raw: string, id: string): string | undefined => {
-			const builtin = options.builtins[raw];
-			if (builtin) return `built-in action ${builtin}`;
-			const other = rows.find((row) => row.id !== id && row.keys === raw);
+			const normalized = normalizeKey(raw);
+			const builtin = Object.entries(options.builtins).find(
+				([keys]) => normalizeKey(keys) === normalized,
+			)?.[1];
+			if (builtin !== undefined) return `built-in action ${builtin}`;
+			const other = rows.find((row) => row.id !== id && normalizeKey(row.keys) === normalized);
 			return other ? other.label : undefined;
 		};
 
@@ -293,10 +319,15 @@ export function shortcutDialog(
 		return {
 			render(width: number) {
 				const f = dialogFrame(theme, width);
-				// fixed rows: top, title, divider, divider, status, footer, bottom
-				const visibleRows = Math.max(1, popupMaxLines(tui, POPUP_OVERLAY) - 7);
-				const start = Math.max(0, Math.min(selected - Math.floor(visibleRows / 2), rows.length - visibleRows));
-				const window = rows.slice(start, start + visibleRows);
+				const budget = popupMaxLines(tui, POPUP_OVERLAY);
+				const compact = budget < 8;
+				// normal layout fixed rows: top, title, divider, divider, status, footer, bottom
+				const visibleRows = Math.max(0, budget - (compact ? 4 : 7));
+				const start =
+					visibleRows > 0
+						? Math.max(0, Math.min(selected - Math.floor(visibleRows / 2), rows.length - visibleRows))
+						: 0;
+				const window = visibleRows > 0 ? rows.slice(start, start + visibleRows) : [];
 				const listLines = window.map((row, offset) => {
 					const index = start + offset;
 					const marker = index === selected ? "→ " : "  ";
@@ -305,18 +336,34 @@ export function shortcutDialog(
 					const line = `${marker}${keys}${" ".repeat(keysWidth - visibleWidth(keys))}  ${row.label}`;
 					return f.row(index === selected ? theme.fg("accent", line) : line);
 				});
+				const listSection =
+					visibleRows > 0
+						? listLines.length
+							? listLines
+							: [f.row(theme.fg("dim", "No entries"))]
+						: [];
+				draft.focused = editing;
 				const status = editing
 					? truncateToWidth(draft.render(f.contentWidth)[0] ?? "", f.contentWidth, "…")
-					: theme.fg(notice ? "warning" : "dim", notice || `${selected + 1}/${rows.length}`);
+					: theme.fg(
+							notice ? "warning" : "dim",
+							notice || (rows.length > 0 ? `${selected + 1}/${rows.length}` : "0/0"),
+						);
 				const footer = editing
 					? "enter save · esc cancel"
 					: `↑↓ move · enter edit · ${keybindings.getKeys("tui.select.cancel").join("/") || "esc"} close`;
 
+				if (budget < 4) {
+					return [f.row(status), f.row(theme.fg("dim", footer))].slice(0, budget);
+				}
+				if (compact) {
+					return [f.top(), ...listSection, f.row(status), f.row(theme.fg("dim", footer)), f.bottom()];
+				}
 				return [
 					f.top(),
 					f.row(theme.fg("accent", "Shortcuts")),
 					f.divider(),
-					...(listLines.length ? listLines : [f.row(theme.fg("dim", "No entries"))]),
+					...listSection,
 					f.divider(),
 					f.row(status),
 					f.row(theme.fg("dim", footer)),
@@ -351,11 +398,11 @@ export function shortcutDialog(
 				draft.invalidate();
 			},
 		};
-	}, { kind: "question", message: "Shortcuts" });
+	}, { blocked: { kind: "question", message: "Shortcuts" } });
 }
 ```
 
-Note the row budget: `render()` emits `7 + visibleRows` lines at most, so with `maxHeight: "80%"` the footer stays visible on short terminals. During edit mode, keep the warning one line and don't add additional chrome. `formatKey()` display uses `Cmd` instead of `Super`; `conflictFor()` checks both built-in actions and the dialog's own entries before saving.
+Note the row budget: the normal layout emits `7 + visibleRows` lines at most, and below 8 rows it switches to compact chrome with status and footer kept in budget. During edit mode, keep the warning one line and don't add additional chrome. `formatKey()` displays `Cmd` instead of `Super`; `conflictFor()` normalizes modifier order/aliases and checks both built-in actions and the dialog's own entries before saving.
 
 For fuzzy filtering, use `fuzzyFilter` from `@earendil-works/pi-tui`:
 
@@ -424,6 +471,7 @@ class ProgressWidget implements Component {
 	private timer: ReturnType<typeof setInterval>;
 	private cache: { width: number; version: number; lines: string[] } | null = null;
 	private version = 0;
+	private completed = 0;
 
 	constructor(
 		private tui: TUI,
@@ -432,7 +480,6 @@ class ProgressWidget implements Component {
 		private label: string,
 	) {
 		this.timer = setInterval(() => {
-			this.version++;
 			this.tui.requestRender();
 		}, 100);
 	}
@@ -446,9 +493,9 @@ class ProgressWidget implements Component {
 	}
 
 	update(done: number) {
-		if (done !== this.total) return;
-		this.dispose();
+		this.completed = Math.max(0, Math.min(this.total, done));
 		this.version++;
+		if (this.completed >= this.total) this.dispose();
 		this.tui.requestRender();
 	}
 
@@ -457,7 +504,10 @@ class ProgressWidget implements Component {
 			return this.cache.lines;
 		}
 		const inner = Math.max(1, Math.min(width - 2, 28));
-		const filled = Math.max(0, Math.min(inner, Math.round((this.version / Math.max(1, this.total)) * inner)));
+		const filled = Math.max(
+			0,
+			Math.min(inner, Math.round((this.completed / Math.max(1, this.total)) * inner)),
+		);
 		const bar =
 			this.theme.fg("accent", "█".repeat(filled)) +
 			this.theme.fg("dim", "░".repeat(inner - filled));
@@ -490,16 +540,16 @@ function renderTable(
 	theme: Theme,
 ): string[] {
 	const columns = headers.length;
-	const gutter = 2;
-	const colWidth = Math.max(6, Math.floor((width - gutter * (columns - 1)) / columns));
-	const divider = theme.fg("border", "  ".join(Array.from({ length: columns - 1 }, () => "│")));
+	if (columns === 0) return [];
+	const separatorWidth = 3;
+	const colWidth = Math.max(6, Math.floor((width - separatorWidth * (columns - 1)) / columns));
+	const divider = theme.fg("border", " │ ");
+	const tableWidth = columns * colWidth + separatorWidth * (columns - 1);
 
 	const headerLine = headers
-		.map((cell, index) =>
-			theme.bold(padCell(theme.fg("muted", cell), colWidth)),
-		)
+		.map((cell) => theme.bold(padCell(theme.fg("muted", cell), colWidth)))
 		.join(divider);
-	const rule = theme.fg("border", "─".repeat(Math.min(width, columns * colWidth + gutter * (columns - 1))));
+	const rule = theme.fg("border", "─".repeat(Math.min(width, tableWidth)));
 
 	const lines = [truncateToWidth(headerLine, width, "…"), rule];
 	for (const row of rows) {
@@ -583,7 +633,7 @@ Small helpers that keep layout readable and width-safe.
 
 ```ts
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import { sliceByColumn, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
 export function pad(text: string, width: number, align: "left" | "right" = "left"): string {
 	const clipped = truncateToWidth(text, width, "…");
@@ -608,10 +658,12 @@ export function renderFooter(hints: string, width: number, theme: Theme): string
 }
 
 export function formatPath(path: string, maxWidth: number): string {
-	if (visibleWidth(path) <= maxWidth) return path;
+	const width = visibleWidth(path);
+	if (width <= maxWidth) return path;
 	if (maxWidth <= 1) return "…";
-	const tail = path.slice(-Math.max(1, maxWidth - 1));
-	return "…" + truncateToWidth(tail, maxWidth - 1, "");
+	const tailWidth = maxWidth - 1;
+	const tail = sliceByColumn(path, Math.max(0, width - tailWidth), tailWidth, true);
+	return "…" + tail;
 }
 
 export function formatScrollInfo(index: number, total: number): string {
