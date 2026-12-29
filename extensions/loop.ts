@@ -12,7 +12,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { AgentEndEvent, ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { Component, EditorTheme, Focusable, TUI } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
@@ -581,7 +581,8 @@ async function showLoopForm(
 export default function loopExtension(pi: ExtensionAPI) {
   let loop: Loop | null = null;
   let activeSinceMs: number | null = null;
-  let activeLoopIdAtAgentStart: string | null = null;
+  let activeLoopIdAtTurnStart: string | null = null;
+  let lastRunMessages: AgentEndEvent["messages"] = [];
   let continuationQueued = false;
 
   function currentLoopSnapshot(): Loop | null {
@@ -676,6 +677,10 @@ export default function loopExtension(pi: ExtensionAPI) {
     return loop;
   }
 
+  function restartExhaustedBudget(target: Loop): void {
+    if (target.tokenBudget !== undefined && target.tokensUsed >= target.tokenBudget) target.tokensUsed = 0;
+  }
+
   function editLoopObjective(objectiveInput: string): Loop {
     if (!loop) {
       throw new Error("cannot edit loop because no loop exists");
@@ -684,7 +689,7 @@ export default function loopExtension(pi: ExtensionAPI) {
     if (loop.status === "active") accountElapsed();
     const nextStatus = statusAfterObjectiveEdit(loop.status);
     if (nextStatus === "active" && loop.status !== "active") {
-      if (loop.status === "budgetLimited") loop.tokenBudget = undefined;
+      restartExhaustedBudget(loop);
       activeSinceMs = Date.now();
       continuationQueued = false;
     }
@@ -703,7 +708,7 @@ export default function loopExtension(pi: ExtensionAPI) {
       activeSinceMs = null;
     }
     if (status === "active" && loop.status !== "active") {
-      if (loop.status === "budgetLimited") loop.tokenBudget = undefined;
+      restartExhaustedBudget(loop);
       activeSinceMs = Date.now();
       continuationQueued = false;
     }
@@ -720,7 +725,7 @@ export default function loopExtension(pi: ExtensionAPI) {
     if (loop.status === "active") accountElapsed();
     loop = null;
     activeSinceMs = null;
-    activeLoopIdAtAgentStart = null;
+    activeLoopIdAtTurnStart = null;
     continuationQueued = false;
     return true;
   }
@@ -763,7 +768,7 @@ export default function loopExtension(pi: ExtensionAPI) {
   function reconstructState(ctx: ExtensionContext): void {
     loop = null;
     activeSinceMs = null;
-    activeLoopIdAtAgentStart = null;
+    activeLoopIdAtTurnStart = null;
     continuationQueued = false;
 
     for (const entry of ctx.sessionManager.getBranch()) {
@@ -790,35 +795,44 @@ export default function loopExtension(pi: ExtensionAPI) {
 
   pi.on("agent_start", async (_event, _ctx) => {
     continuationQueued = false;
-    activeLoopIdAtAgentStart = loop?.status === "active" ? loop.id : null;
   });
 
-  pi.on("agent_end", async (event, ctx) => {
+  pi.on("turn_start", async () => {
+    activeLoopIdAtTurnStart = loop?.status === "active" ? loop.id : null;
+  });
+
+  pi.on("turn_end", async (event, ctx) => {
     if (!loop) return;
-    let changed = false;
-    if (activeLoopIdAtAgentStart === loop.id) {
-      const tokens = assistantUsageTokens(event.messages as unknown[]);
-      if (tokens > 0) {
-        loop.tokensUsed += tokens;
-        loop.updatedAt = nowSeconds();
-        changed = true;
-      }
+    // Counts a turn that itself completes or pauses the loop, but not the turn that creates it.
+    const tokens = activeLoopIdAtTurnStart === loop.id ? assistantUsageTokens([event.message]) : 0;
+    loop.tokensUsed += tokens;
+    const elapsed = accountElapsed();
+    const limited = maybeApplyBudgetLimit();
+    if (tokens > 0 || elapsed || limited) {
+      loop.updatedAt = nowSeconds();
+      persist("account");
     }
-    if (loop.status === "active" && accountElapsed()) {
-      changed = true;
-    }
-    if (maybeApplyBudgetLimit()) {
-      changed = true;
-      showLoopMessage(budgetLimitMessage(loop));
-    }
-    if (changed) persist("account");
     updateStatus(ctx);
-    activeLoopIdAtAgentStart = null;
+    if (!limited) return;
+    showLoopMessage(budgetLimitMessage(loop));
+    // Tool results or an auto-retried error would trigger another model call; a final answer ends the run by itself.
+    if (event.toolResults.length > 0 || event.outcome === "error") ctx.abort();
+  });
 
-    if (loop.status !== "active") return;
+  pi.on("agent_end", async (event) => {
+    lastRunMessages = event.messages;
+  });
 
-    const lastAssistant = lastAssistantMessage(event.messages);
-    if (lastAssistant?.stopReason === "error") {
+  // agent_end fires before auto-retry and overflow compaction; only agent_settled is final.
+  pi.on("agent_settled", async (event, ctx) => {
+    const messages = lastRunMessages;
+    lastRunMessages = [];
+    continuationQueued = false;
+    if (!loop || loop.status !== "active") return;
+
+    const aborted = event.aborted || wasLastAssistantAborted(messages);
+    const lastAssistant = lastAssistantMessage(messages);
+    if (!aborted && lastAssistant?.stopReason === "error") {
       const status = loopStopStatusForAssistantError(lastAssistant);
       setLoopStatus(status);
       persist("status");
@@ -829,7 +843,7 @@ export default function loopExtension(pi: ExtensionAPI) {
       return;
     }
 
-    if (wasLastAssistantAborted(event.messages)) {
+    if (aborted) {
       if (!ctx.hasUI) {
         setLoopStatus("paused");
         persist("status");
@@ -853,20 +867,13 @@ export default function loopExtension(pi: ExtensionAPI) {
   });
 
   pi.on("context", async (event) => {
-    let lastContinuationIndex = -1;
-    for (let i = 0; i < event.messages.length; i++) {
-      const msg = event.messages[i] as { customType?: string; details?: { loopId?: string } };
-      if (msg.customType === CONTINUATION_MESSAGE_TYPE && msg.details?.loopId === loop?.id) {
-        lastContinuationIndex = i;
-      }
-    }
-
+    // Keep every continuation of the active loop: dropping old ones invalidates the prompt cache.
     return {
-      messages: event.messages.filter((message, index) => {
+      messages: event.messages.filter((message) => {
         const msg = message as { customType?: string; details?: { loopId?: string } };
         if (msg.customType === UI_MESSAGE_TYPE) return false;
         if (msg.customType === CONTINUATION_MESSAGE_TYPE) {
-          return loop?.status === "active" && msg.details?.loopId === loop.id && index === lastContinuationIndex;
+          return loop?.status === "active" && msg.details?.loopId === loop.id;
         }
         return true;
       }),

@@ -70,17 +70,21 @@ test("normalizeLoop coerces fields and fills an id", () => {
   assert.equal(fractional.tokenBudget, undefined);
 });
 
-test("assistantUsageTokens sums measured usage and ignores other roles", () => {
+test("assistantUsageTokens counts uncached input, cache writes and output, not cache reads or other roles", () => {
   assert.equal(assistantUsageTokens([]), 0);
   assert.equal(
     assistantUsageTokens([
       { role: "user", usage: { input: 100, output: 100 } },
-      { role: "assistant", usage: { input: 1000, cacheRead: 200, output: 50 } },
-      { role: "assistant", usage: { input: 100, cacheRead: 100, output: 0, totalTokens: 999 } },
+      { role: "assistant", usage: { input: 10, cacheWrite: 700, cacheRead: 5000, output: 50, totalTokens: 5760 } },
     ]),
-    // (1000 - 200) + 50  = 850; second assistant measured 0 → falls back to totalTokens 999
-    850 + 999,
+    760,
   );
+});
+
+test("assistantUsageTokens uses totalTokens only when the provider gave no split", () => {
+  const noSplit = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 999 };
+  assert.equal(assistantUsageTokens([{ role: "assistant", usage: noSplit }]), 999);
+  assert.equal(assistantUsageTokens([{ role: "assistant", usage: { ...noSplit, cacheRead: 999 } }]), 0);
 });
 
 test("isUnfinishedLoop is false only for complete", () => {
@@ -107,7 +111,19 @@ test("wasLastAssistantAborted reads only the last assistant message", () => {
 test("loopStopStatusForAssistantError treats usage-like errors as usageLimited", () => {
   assert.equal(loopStopStatusForAssistantError({ errorMessage: "rate limit exceeded" }), "usageLimited");
   assert.equal(loopStopStatusForAssistantError({ errorMessage: "quota exhausted" }), "usageLimited");
+  for (const errorMessage of [
+    '{"type":"error","error":{"type":"rate_limit_error"}}',
+    "RateLimitError",
+    "usage_limit_reached",
+    "insufficient_quota",
+    "429 Too Many Requests",
+  ]) {
+    assert.equal(loopStopStatusForAssistantError({ errorMessage }), "usageLimited", errorMessage);
+  }
   assert.equal(loopStopStatusForAssistantError({ errorMessage: "unexpected EOF" }), "blocked");
+  for (const errorMessage of ["context limit exceeded", "invalid usage of tool", "failed to generate limited output", "request 14290 failed"]) {
+    assert.equal(loopStopStatusForAssistantError({ errorMessage }), "blocked", errorMessage);
+  }
   assert.equal(loopStopStatusForAssistantError(undefined), "blocked");
 });
 
