@@ -13,6 +13,7 @@ registerHooks({
   },
 });
 const { default: loopExtension } = await import("../loop.ts");
+const { activeLoopSystemPrompt, encodeLoopStartPayload } = await import("../lib/loop-core.ts");
 
 type Sent = { customType: string; content: string; details?: { loopId: string } };
 
@@ -25,6 +26,8 @@ function harness({ confirm = true } = {}) {
   const sent: Sent[] = [];
   let aborts = 0;
   let editorText = "";
+  let idle = true;
+  const idleWaiters: Array<() => void> = [];
   const ctx = {
     hasUI: true,
     ui: {
@@ -35,7 +38,8 @@ function harness({ confirm = true } = {}) {
       editor: async () => editorText,
     },
     sessionManager: { getSessionId: () => "session", getBranch: () => entries },
-    isIdle: () => true,
+    isIdle: () => idle,
+    waitForIdle: () => new Promise<void>((resolve) => (idle ? resolve() : void idleWaiters.push(resolve))),
     hasPendingMessages: () => false,
     abort: () => void aborts++,
   };
@@ -68,6 +72,13 @@ function harness({ confirm = true } = {}) {
       return commands.loop.handler("edit", ctx);
     },
     continuations: () => sent.filter((message) => message.customType === "loop-continuation"),
+    start: (tokenBudget?: number) => commands.loop.handler(`__start ${encodeLoopStartPayload({ objective: "ship it", tokenBudget })}`, ctx),
+    setBusy: () => void (idle = false),
+    becomeIdle: async () => {
+      idle = true;
+      for (const resolve of idleWaiters.splice(0)) resolve();
+      await new Promise(setImmediate);
+    },
     aborts: () => aborts,
   };
 }
@@ -90,14 +101,44 @@ test("budget stops a long run after the model call that reaches it, counting eac
   assert.equal(h.continuations().length, 0);
 });
 
-test("reaching the budget on a final answer does not abort, but an error that pi would retry does", async () => {
-  for (const [stopReason, aborts] of [["stop", 0], ["error", 1]] as const) {
+test("reaching the budget on a final answer does not abort, but an error or truncated answer that pi would retry does", async () => {
+  for (const [stopReason, aborts] of [["stop", 0], ["error", 1], ["length", 1]] as const) {
     const h = harness();
     await h.create(100);
     await h.turn(100, { stopReason });
     assert.equal((await h.loop()).status, "budgetLimited");
     assert.equal(h.aborts(), aborts);
   }
+});
+
+test("a loop started during a run never joins it, so the run cannot outlive the budget", async () => {
+  for (const [tokens, status, continuations] of [[100, "budgetLimited", 0], [10, "active", 1]] as const) {
+    const h = harness();
+    h.setBusy();
+    await h.turn(5, { tools: 1, during: () => h.start(100) });
+    await h.emit("agent_end", { messages: [await h.turn(tokens)] });
+    assert.equal(h.continuations().length, 0);
+    await h.emit("agent_settled", { aborted: false });
+    await h.becomeIdle();
+    assert.equal((await h.loop()).status, status);
+    assert.equal(h.continuations().length, continuations);
+  }
+});
+
+test("a loop started during a manual compaction, which emits no agent_settled, starts afterwards", async () => {
+  const h = harness();
+  h.setBusy();
+  await h.start();
+  assert.equal(h.continuations().length, 0);
+  await h.becomeIdle();
+  assert.equal(h.continuations().length, 1);
+});
+
+test("create_loop gives the model the loop rules for the rest of the current run", async () => {
+  const h = harness();
+  const { content } = await h.create(100);
+  const rules = activeLoopSystemPrompt(await h.loop());
+  assert.ok(content.some((block: { text: string }) => block.text === rules));
 });
 
 test("a loop created or completed mid-run counts the calls made while it was active", async () => {

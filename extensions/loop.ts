@@ -12,7 +12,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import type { AgentEndEvent, ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { AgentEndEvent, ExtensionAPI, ExtensionCommandContext, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { Component, EditorTheme, Focusable, TUI } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
@@ -754,15 +754,26 @@ export default function loopExtension(pi: ExtensionAPI) {
       details: { loopId: snapshot.id },
     };
     try {
-      if (ctx.isIdle()) {
-        pi.sendMessage(message, { triggerTurn: true });
-      } else {
-        pi.sendMessage(message, { triggerTurn: true, deliverAs: "followUp" });
-      }
+      pi.sendMessage(message, { triggerTurn: true });
     } catch (err) {
       continuationQueued = false;
       ctx.ui.notify(`Failed to queue loop continuation: ${err instanceof Error ? err.message : String(err)}`, "error");
     }
+  }
+
+  // A continuation must start its own run: one that joins a busy run gets no loop rules and can outlive the budget.
+  function queueContinuationWhenIdle(ctx: ExtensionCommandContext): void {
+    if (ctx.isIdle()) {
+      queueContinuation(ctx);
+      return;
+    }
+    // agent_settled continues the loop after a run, but nothing does after a manual /compact.
+    void ctx
+      .waitForIdle()
+      .then(() => {
+        if (ctx.isIdle()) queueContinuation(ctx);
+      })
+      .catch(() => {}); // ctx throws once its session has been replaced; that session has nothing to continue.
   }
 
   function reconstructState(ctx: ExtensionContext): void {
@@ -815,8 +826,9 @@ export default function loopExtension(pi: ExtensionAPI) {
     updateStatus(ctx);
     if (!limited) return;
     showLoopMessage(budgetLimitMessage(loop));
-    // Tool results or an auto-retried error would trigger another model call; a final answer ends the run by itself.
-    if (event.toolResults.length > 0 || event.outcome === "error") ctx.abort();
+    // Tool results, or an error or truncated answer that pi retries, would trigger another model call; a final answer ends the run by itself.
+    const truncated = event.message.role === "assistant" && event.message.stopReason === "length";
+    if (event.toolResults.length > 0 || event.outcome === "error" || truncated) ctx.abort();
   });
 
   pi.on("agent_end", async (event) => {
@@ -880,12 +892,12 @@ export default function loopExtension(pi: ExtensionAPI) {
     };
   });
 
-  function startLoopNow(ctx: ExtensionContext, objectiveInput: string, tokenBudgetInput?: number): void {
+  function startLoopNow(ctx: ExtensionCommandContext, objectiveInput: string, tokenBudgetInput?: number): void {
     setLoop(objectiveInput, tokenBudgetInput);
     persist("set");
     showLoopMessage(`Loop active\n\n${loopSummary(loop!)}`);
     updateStatus(ctx);
-    queueContinuation(ctx);
+    queueContinuationWhenIdle(ctx);
   }
 
   pi.registerCommand("loop", {
@@ -945,7 +957,7 @@ export default function loopExtension(pi: ExtensionAPI) {
             persist("status");
             showLoopMessage(`Loop active\n\n${loopSummary(currentLoopSnapshot()!)}`);
             updateStatus(ctx);
-            queueContinuation(ctx);
+            queueContinuationWhenIdle(ctx);
           } catch (err) {
             showLoopMessage(`Failed to update thread loop: ${err instanceof Error ? err.message : String(err)}`);
           }
@@ -970,7 +982,7 @@ export default function loopExtension(pi: ExtensionAPI) {
             persist("edit");
             showLoopMessage(`Loop ${statusLabel(loop!.status)}\n\n${loopSummary(currentLoopSnapshot()!)}`);
             updateStatus(ctx);
-            if (loop?.status === "active") queueContinuation(ctx);
+            if (loop?.status === "active") queueContinuationWhenIdle(ctx);
           } catch (err) {
             showLoopMessage(`Failed to edit thread loop: ${err instanceof Error ? err.message : String(err)}`);
           }
@@ -1071,7 +1083,11 @@ export default function loopExtension(pi: ExtensionAPI) {
       updateStatus(ctx);
       const response = loopResponse(currentLoopSnapshot(), ctx.sessionManager.getSessionId());
       return {
-        content: [{ type: "text", text: JSON.stringify(response, null, 2) }],
+        content: [
+          { type: "text", text: JSON.stringify(response, null, 2) },
+          // The current run started without the loop rules in its system prompt.
+          { type: "text", text: activeLoopSystemPrompt(loop!) },
+        ],
         details: response,
       };
     },
