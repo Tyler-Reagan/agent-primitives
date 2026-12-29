@@ -12,6 +12,7 @@ import {
   isUnfinishedLoop,
   normalizeLoop,
   normalizeStatus,
+  openTodoTasksFromBranch,
   statusAfterObjectiveEdit,
   validateObjective,
   validateTokenBudget,
@@ -160,6 +161,31 @@ test("decodeLoopStartPayload rejects malformed and invalid payloads", () => {
   assert.throws(() => decodeLoopStartPayload(encodeRaw({ objective: "  " })), /must not be empty/);
   assert.throws(() => decodeLoopStartPayload(encodeRaw({ objective: "ship it", tokenBudget: 0 })), /positive integers/);
   assert.throws(() => decodeLoopStartPayload(encodeRaw({ objective: "ship it", tokenBudget: "1000" })), /positive integers/);
+});
+
+test("openTodoTasksFromBranch reads only open tasks from the latest todo tool result", () => {
+  const todoEntry = (tasks: unknown[] | undefined, nextId = 10) => ({
+    type: "message",
+    message: { role: "toolResult", toolName: "todo", details: { tasks, nextId } },
+  });
+  const entries = [
+    { type: "custom", customType: "loop", data: {} },
+    todoEntry([{ id: 1, subject: "old task", status: "pending" }]),
+    { type: "message", message: { role: "toolResult", toolName: "bash", details: { tasks: [{ id: 9, subject: "ignored", status: "pending" }], nextId: 10 } } },
+    todoEntry([
+      { id: 1, subject: "done", status: "completed" },
+      { id: 2, subject: "dropped", status: "deleted" },
+      { id: 3, subject: "working", status: "in_progress" },
+      { id: 4, subject: "waiting", status: "pending" },
+    ]),
+  ];
+  assert.deepEqual(openTodoTasksFromBranch(entries), [
+    { id: 3, subject: "working", status: "in_progress" },
+    { id: 4, subject: "waiting", status: "pending" },
+  ]);
+  assert.deepEqual(openTodoTasksFromBranch([]), []);
+  assert.deepEqual(openTodoTasksFromBranch([todoEntry([{ id: 1, subject: "done", status: "completed" }])]), []);
+  assert.deepEqual(openTodoTasksFromBranch([{ type: "message", message: { role: "toolResult", toolName: "todo", details: { tasks: [] } } }]), []);
 });
 
 test("loopResponse clamps remainingTokens at zero and formats completion report", () => {

@@ -111,6 +111,11 @@ function harness({ confirm = true, hasUI = true } = {}) {
     runs: () => runs,
     create: (token_budget?: number) => tools.create_loop.execute("1", { objective: "ship it", token_budget }, undefined, undefined, ctx),
     update: (status: string) => tools.update_loop.execute("1", { status }, undefined, undefined, ctx),
+    todo: (tasks: Array<{ id: number; subject: string; status: string }>) =>
+      entries.push({
+        type: "message",
+        message: { role: "toolResult", toolName: "todo", details: { tasks, nextId: 10 } },
+      }),
     loop: async () => (await tools.get_loop.execute("1", {}, undefined, undefined, ctx)).details.loop,
     command: (args: string) => commands.loop.handler(args, ctx),
     edit: (text: string) => {
@@ -232,6 +237,37 @@ test("without a UI the loop continues inside the run, and an abort pauses it", a
   assert.equal(await h.endRun(await h.turn(10, { stopReason: "aborted" }), { aborted: true }), false);
   assert.equal((await h.loop()).status, "paused");
   assert.equal(h.continuations().length, 1);
+});
+
+test("update_loop refuses to complete with open todo tasks until the list is updated", async () => {
+  const h = harness();
+  await h.create();
+  h.todo([
+    { id: 1, subject: "ship it", status: "in_progress" },
+    { id: 2, subject: "cleanup", status: "pending" },
+  ]);
+  await assert.rejects(() => h.update("complete"), /cannot complete the loop while the todo list has open tasks[\s\S]*#1 \[in_progress\] ship it/);
+  assert.equal((await h.loop()).status, "active");
+
+  h.todo([
+    { id: 1, subject: "ship it", status: "completed" },
+    { id: 2, subject: "cleanup", status: "deleted" },
+  ]);
+  await h.update("complete");
+  assert.equal((await h.loop()).status, "complete");
+});
+
+test("update_loop still allows completion without a todo list and blocking with open tasks", async () => {
+  const noTodos = harness();
+  await noTodos.create();
+  await noTodos.update("complete");
+  assert.equal((await noTodos.loop()).status, "complete");
+
+  const blocked = harness();
+  await blocked.create();
+  blocked.todo([{ id: 1, subject: "needs input", status: "pending" }]);
+  await blocked.update("blocked");
+  assert.equal((await blocked.loop()).status, "blocked");
 });
 
 test("create_loop gives the model the loop rules for the rest of the current run", async () => {

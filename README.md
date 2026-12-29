@@ -41,7 +41,7 @@ Lightweight Pi extensions live under [`extensions/`](extensions/):
 | [`prose.ts`](extensions/prose.ts) | Hooks `tool_result` on human-facing `*.md` writes/edits to flag mechanical AI tells (em-dashes, curly quotes, decorative emojis, banned AI vocabulary/filler) with zero prompt tokens |
 | [`test-hygiene.ts`](extensions/test-hygiene.ts) | Injects a 3-line behavioral test rule via `before_agent_start` (public interface, two-edit check, distinct boundaries) |
 | [`answer.ts`](extensions/answer.ts) | `/answer` and `ctrl+.` extract the questions from the last assistant message into one fill-in `Q:`/`A:` editor, using the current model, and forward the completed answers as a user message |
-| [`loop.ts`](extensions/loop.ts) | `/loop` long-running objective mode: interactive setup dialog with objective, token budget, optional start-in-fork, pause/resume/edit/clear, auto-continuation, and a strict completion/blocked audit |
+| [`loop.ts`](extensions/loop.ts) | `/loop` long-running objective mode: interactive setup dialog with objective, token budget, optional start-in-fork, pause/resume/edit/clear, auto-continuation, and a strict completion/blocked audit (refuses completion while open todo tasks remain) |
 | [`caffeinate.ts`](extensions/caffeinate.ts) | `/caffeinate` toggles macOS `caffeinate -i` to keep the machine awake for the session; stops on session shutdown |
 
 `/answer` and `/loop` setup use inline dialogs (no overlay; they replace the

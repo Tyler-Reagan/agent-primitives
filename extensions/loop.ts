@@ -33,6 +33,7 @@ import {
   lastAssistantMessage,
   normalizeLoop,
   nowSeconds,
+  openTodoTasksFromBranch,
   statusAfterObjectiveEdit,
   statusLabel,
   validateObjective,
@@ -1101,6 +1102,16 @@ export default function loopExtension(pi: ExtensionAPI) {
         throw new Error(
           "update_loop can only mark the existing loop complete or blocked; pause, resume, budget-limited, and usage-limited status changes are controlled by the user or system",
         );
+      }
+      if (params.status === "complete") {
+        const openTodos = openTodoTasksFromBranch(ctx.sessionManager.getBranch());
+        if (openTodos.length > 0) {
+          const lines = openTodos.slice(0, 10).map((task) => `#${task.id} [${task.status}] ${task.subject}`);
+          if (openTodos.length > 10) lines.push(`… and ${openTodos.length - 10} more`);
+          throw new Error(
+            `cannot complete the loop while the todo list has open tasks:\n${lines.join("\n")}\nUpdate the todo list (complete or delete finished tasks) before marking the loop complete.`,
+          );
+        }
       }
       setLoopStatus(params.status);
       persist("status");

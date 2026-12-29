@@ -272,6 +272,32 @@ export function loopResponse(loop: Loop | null, sessionId: string, includeComple
   };
 }
 
+export interface TodoTask {
+  id: number;
+  subject: string;
+  status: string;
+}
+
+// Mirrors the rpiv/opensec todo session format: each todo result carries the full list.
+export function openTodoTasksFromBranch(entries: unknown[]): TodoTask[] {
+  let tasks: TodoTask[] = [];
+  for (const entry of entries) {
+    const e = entry as { type?: unknown; message?: unknown };
+    if (e?.type !== "message") continue;
+    const msg = e.message as { role?: unknown; toolName?: unknown; details?: unknown } | undefined;
+    if (msg?.role !== "toolResult" || msg.toolName !== "todo") continue;
+    const details = msg.details as { tasks?: unknown; nextId?: unknown } | undefined;
+    if (!details || !Array.isArray(details.tasks) || typeof details.nextId !== "number") continue;
+    tasks = details.tasks.flatMap((task): TodoTask[] => {
+      if (!task || typeof task !== "object") return [];
+      const t = task as { id?: unknown; subject?: unknown; status?: unknown };
+      if (typeof t.id !== "number" || typeof t.subject !== "string" || typeof t.status !== "string") return [];
+      return [{ id: t.id, subject: t.subject, status: t.status }];
+    });
+  }
+  return tasks.filter((task) => task.status === "pending" || task.status === "in_progress");
+}
+
 export function loopSummary(loop: Loop): string {
   const lines = [
     "Loop",
