@@ -71,6 +71,63 @@ class YamlSubset(unittest.TestCase):
         data = zmkconfig.parse_yaml_subset("a: '{x}'\nb: \"*y\"\nc: -DX=&{*|>\nd: https://x/?a=1&b=*\n")
         self.assertEqual(data, {"a": "{x}", "b": "*y", "c": "-DX=&{*|>", "d": "https://x/?a=1&b=*"})
 
+    def test_reads_like_yaml(self):
+        for text, want in (
+                (r'a: "-DN=\"My Board\" C:\\x"  # c', {"a": '-DN="My Board" C:\\x'}),
+                ("a: 'it''s # not a comment'  # c", {"a": "it's # not a comment"}),
+                ("a: Bob's  # c", {"a": "Bob's"}),
+                ('a: -DX="y # z"', {"a": '-DX="y'}),
+                ('a: ["x,y", \'z # w\', v,]  # c', {"a": ["x,y", "z # w", "v"]}),
+                ('- "a # b"  # c', ["a # b"]),
+                ("a: 0012345", {"a": "0012345"}),
+                ("a: x\ty", {"a": "x\ty"}),
+                ("a: 1\n\u00a0b: 2", {"a": "1", "\u00a0b": "2"}),
+                ("\t# c\n---\na: 1\n...\n", {"a": "1"})):
+            with self.subTest(text=text):
+                self.assertEqual(zmkconfig.parse_yaml_subset(text), want)
+
+    def test_refuses_what_it_cannot_read(self):
+        for text in (
+                "include:\n  - board: a\n    shield: l\n   - board: a\n     shield: r\n",
+                "  a: 1\nb: 2\n",
+                "a: x\n  y\n",
+                "- x\n  y\n",
+                'a: "x\nb: y"\n',
+                "a: 'x\n",
+                'a: "x" y\n',
+                'a: "\\n"\n',
+                "a: [x,\n  y]\n",
+                "a: [x,\ny: z]\n",
+                "a: [[x]]\n",
+                "a:\n  <<:\n    b: 1\n",
+                "a: !!str x\n",
+                "- !t\n  a: 1\n",
+                "a: - x\n",
+                "- - x\n",
+                "? a\n: b\n",
+                "a: b: c\n",
+                "a: 1\n---\nb: 2\n",
+                "a: 1\n...\nb: 2\n",
+                "--- a: 1\n",
+                "a: 1\na: 2\n",
+                "- a: 1\n  a: 2\n",
+                "a:\n\tb: 1\n",
+                "a:\n  b: 1\n  \tc: 2\n",
+                "a:\n  - x\n  -\ty\n",
+                "---\n---\na: 1\n",
+                'a: [?"x"]\n',
+                'a: [ :"x"]\n',
+                'a: [# "x" ]\n',
+                "a: [x{y}]\n"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                zmkconfig.parse_yaml_subset(text)
+
+    def test_byte_order_mark(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "build.yaml"), "w", encoding="utf-8-sig") as fh:
+                fh.write("include:\n  - board: x\n")
+            self.assertEqual([t["board"] for t in zmkconfig.read_build_targets(tmp)], ["x"])
+
 
 class Targets(unittest.TestCase):
     def test_artifact_names_mirror_ci(self):
