@@ -64,6 +64,12 @@ Standalone skills designed to complement Ponytail (`/ponytail` + `/ponytail-revi
 | [`harden-boundaries`](skills/harden-boundaries/SKILL.md) | Moves validation to real system boundaries, drops redundant internal guards, and parses boundary data into explicit domain types |
 | [`encode-guardrails`](skills/encode-guardrails/SKILL.md) | Turns recurring mistakes and manual rules into structural checks (architecture, types, lint, tests) and proves each fails on a violation |
 
+### Interface
+
+| Skill | What it does |
+| --- | --- |
+| [`pi-tui-design`](skills/pi-tui-design/SKILL.md) | Pi terminal UI design for dialogs, overlays, widgets, footers, and tool renderers: inline-vs-popup taxonomy, width/focus/theme rules, and current `@earendil-works/*` examples |
+
 ### Keyboard firmware
 
 ZMK and QMK firmware skills with Python 3 stdlib scripts (`--help`, `unittest` suites under `skills/<skill>/scripts/tests/`). Facts are pinned to ZMK `main` (`9917e2f`), QMK breaking-change cycles through 2026-08-30, and `vial-qmk` (as of 2026-12).
