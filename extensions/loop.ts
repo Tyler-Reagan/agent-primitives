@@ -22,6 +22,8 @@ import {
   budgetLimitMessage,
   cloneLoop,
   continuationPrompt,
+  decodeLoopStartPayload,
+  encodeLoopStartPayload,
   formatElapsedSeconds,
   formatTokensCompact,
   loopResponse,
@@ -246,8 +248,8 @@ async function showLoopForm(
     render(width: number): string[] {
       if (this.cachedLines && this.cachedWidth === width) return this.cachedLines;
 
-      const boxWidth = Math.min(Math.max(30, width - 4), 120);
-      const contentWidth = Math.max(16, boxWidth - 4);
+      const boxWidth = Math.max(1, Math.min(Math.max(30, width - 4), 120, width));
+      const contentWidth = Math.max(1, boxWidth - 4);
       const border = (left: string, right: string) =>
         this.theme.fg("border", left + "─".repeat(boxWidth - 2) + right);
 
@@ -277,22 +279,24 @@ async function showLoopForm(
       if (this.current && isUnfinishedLoop(this.current)) {
         const objective =
           this.current.objective.length > 140 ? `${this.current.objective.slice(0, 137)}...` : this.current.objective;
+        const existing = `${statusLabel(this.current.status)} loop: ${objective}`;
         addWrapped(
-          this.theme.fg(
-            "warning",
-            `Replaces the existing ${statusLabel(this.current.status)} loop: ${objective}`,
-          ),
+          this.forkChecked && this.canFork
+            ? this.theme.fg("dim", `Starts in a fork; this branch keeps its existing ${existing}`)
+            : this.theme.fg("warning", `Replaces the existing ${existing}`),
         );
       }
       lines.push(padToWidth(border("├", "┤")));
 
-      lines.push(padToWidth(boxLine(this.theme.fg("accent", "Objective") + this.theme.fg("dim", " (required; Shift+Enter for newline)"))));
+      const objectiveLabel = this.focus === "objective" ? "accent" : "dim";
+      lines.push(padToWidth(boxLine(this.theme.fg(objectiveLabel, "Objective") + this.theme.fg("dim", " (required; Shift+Enter for newline)"))));
       const editorLines = this.editor.render(contentWidth);
       for (let i = 1; i < editorLines.length - 1; i++) {
         lines.push(padToWidth(boxLine(editorLines[i] ?? "")));
       }
 
-      lines.push(padToWidth(boxLine(this.theme.fg("accent", "Token budget") + this.theme.fg("dim", " (optional; blank = unbounded)"))));
+      const budgetLabel = this.focus === "budget" ? "accent" : "dim";
+      lines.push(padToWidth(boxLine(this.theme.fg(budgetLabel, "Token budget") + this.theme.fg("dim", " (optional; blank = unbounded)"))));
       const budgetLines = this.budgetInput.render(contentWidth);
       lines.push(padToWidth(boxLine(budgetLines[0] ?? "")));
 
@@ -662,13 +666,8 @@ export default function loopExtension(pi: ExtensionAPI) {
 
       if (trimmed.startsWith("__start ")) {
         try {
-          const raw = JSON.parse(Buffer.from(trimmed.slice("__start ".length).trim(), "base64url").toString("utf8"));
-          if (!raw || typeof raw.objective !== "string") {
-            throw new Error("missing objective");
-          }
-          const tokenBudget =
-            raw.tokenBudget === undefined ? undefined : typeof raw.tokenBudget === "number" ? raw.tokenBudget : NaN;
-          startLoopNow(ctx, raw.objective, tokenBudget);
+          const payload = decodeLoopStartPayload(trimmed.slice("__start ".length).trim());
+          startLoopNow(ctx, payload.objective, payload.tokenBudget);
         } catch (err) {
           showLoopMessage(`Failed to start forked loop: ${err instanceof Error ? err.message : String(err)}`);
         }
@@ -759,9 +758,7 @@ export default function loopExtension(pi: ExtensionAPI) {
           ctx.ui.notify("This session has no history to fork yet; loop not started.", "error");
           return;
         }
-        const payload = Buffer.from(
-          JSON.stringify({ objective: draft.objective, tokenBudget: draft.tokenBudget }),
-        ).toString("base64url");
+        const payload = encodeLoopStartPayload(draft);
         try {
           const result = await ctx.fork(entryId, {
             position: "at",

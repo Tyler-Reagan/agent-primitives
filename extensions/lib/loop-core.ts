@@ -65,6 +65,37 @@ export function validateTokenBudget(value: number | undefined): number | undefin
   return value;
 }
 
+export interface LoopStartPayload {
+  objective: string;
+  tokenBudget?: number;
+}
+
+export function encodeLoopStartPayload(payload: LoopStartPayload): string {
+  const normalized = {
+    objective: validateObjective(payload.objective),
+    tokenBudget: validateTokenBudget(payload.tokenBudget),
+  };
+  return Buffer.from(JSON.stringify(normalized)).toString("base64url");
+}
+
+export function decodeLoopStartPayload(encoded: string): LoopStartPayload {
+  const raw = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as unknown;
+  if (!raw || typeof raw !== "object") {
+    throw new Error("malformed loop start payload");
+  }
+  const data = raw as { objective?: unknown; tokenBudget?: unknown };
+  if (typeof data.objective !== "string") {
+    throw new Error("loop start payload is missing an objective");
+  }
+  return {
+    objective: validateObjective(data.objective),
+    tokenBudget:
+      data.tokenBudget === undefined
+        ? undefined
+        : validateTokenBudget(typeof data.tokenBudget === "number" ? data.tokenBudget : NaN),
+  };
+}
+
 export function normalizeStatus(value: unknown): LoopStatus {
   switch (value) {
     case "active":
