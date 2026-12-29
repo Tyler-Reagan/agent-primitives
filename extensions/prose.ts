@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import path from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
@@ -12,7 +11,7 @@ const FILLER_PHRASES =
 
 const CURLY_QUOTES = /[“”‘’]/g;
 const DASHES = /[—–]/g;
-const EMOJIS = /\p{Extended_Pictographic}/gu;
+const EMOJIS = /(?![©®™])\p{Extended_Pictographic}/gu;
 
 export function isHumanMarkdown(filePath: string): boolean {
   if (!filePath.toLowerCase().endsWith(".md")) return false;
@@ -22,7 +21,8 @@ export function isHumanMarkdown(filePath: string): boolean {
 /** Strip YAML front matter, fenced code blocks, and inline code so prose checks ignore code. */
 function stripNonProse(markdown: string): string {
   let text = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "");
-  text = text.replace(/^([`~]{3,}).*\r?\n[\s\S]*?^\1[ \t]*$/gm, "");
+  // An unclosed fence runs to the end, so a fragment that stops mid-block is not read as prose.
+  text = text.replace(/^([`~]{3,}).*\r?\n[\s\S]*?(?:^\1[ \t]*$|(?![\s\S]))/gm, "");
   return text.replace(/`[^`\r\n]+`/g, "");
 }
 
@@ -32,8 +32,8 @@ function uniqueMatches(text: string, pattern: RegExp): string[] {
   return [...new Set(hits.map((h) => h.toLowerCase()))];
 }
 
-export function findProseTells(markdown: string): string[] {
-  const prose = stripNonProse(markdown);
+export function findProseTells(...fragments: string[]): string[] {
+  const prose = fragments.map(stripNonProse).join("\n");
   const tells: string[] = [];
 
   const dashes = prose.match(DASHES);
@@ -55,21 +55,19 @@ export function findProseTells(markdown: string): string[] {
 }
 
 export default function proseExtension(pi: ExtensionAPI) {
-  pi.on("tool_result", async (event, ctx) => {
+  pi.on("tool_result", async (event) => {
     if (event.isError) return;
     if (event.toolName !== "write" && event.toolName !== "edit") return;
 
     const rawPath = event.input?.path;
     if (typeof rawPath !== "string" || !isHumanMarkdown(rawPath)) return;
 
-    let content: string;
-    try {
-      content = fs.readFileSync(path.resolve(ctx.cwd, rawPath), "utf8");
-    } catch {
-      return;
-    }
-
-    const tells = findProseTells(content);
+    // Only the newly written text, so a small edit does not prompt rewriting older prose.
+    const written =
+      event.toolName === "write"
+        ? [event.input.content as string]
+        : (event.input.edits as { newText: string }[]).map((edit) => edit.newText);
+    const tells = findProseTells(...written);
     if (tells.length === 0) return;
 
     const note = [

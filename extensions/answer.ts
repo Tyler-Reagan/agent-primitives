@@ -2,13 +2,16 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import type { Component, EditorTheme, TUI } from "@earendil-works/pi-tui";
 
 /**
- * Repair the common JSON mistakes small models make: raw control characters
- * inside strings and trailing commas. Keeps the extension free of runtime
- * pi-ai imports so its pure helpers stay testable without pi installed.
+ * Parse JSON, repairing trailing commas (a common small-model mistake) only when
+ * the text is not already valid, so strings in valid JSON stay intact. Keeps the
+ * extension free of runtime pi-ai imports so its pure helpers stay testable without pi.
  */
 function parseJson<T>(json: string): T {
-  const stripped = json.replace(/,\s*([}\]])/g, "$1");
-  return JSON.parse(stripped) as T;
+  try {
+    return JSON.parse(json) as T;
+  } catch {
+    return JSON.parse(json.replace(/,\s*([}\]])/g, "$1")) as T;
+  }
 }
 
 const EXTRACTION_PROMPT = `Extract every question the assistant is asking the user, from the assistant message below.
