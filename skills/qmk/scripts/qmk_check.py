@@ -256,13 +256,14 @@ def features_enabled(kb_dir, km_dir):
         if os.path.isfile(rules):
             for m in re.finditer(r"^\s*(\w+)_ENABLE\s*[:+]?=\s*(yes|no)\b", read_text(rules), flags=re.M):
                 features[m.group(1).lower()] = m.group(2) == "yes"
-    enabled = {k for k, v in features.items() if v}
     kmj = os.path.join(km_dir, "keymap.json")
     if os.path.isfile(kmj):
-        enabled |= {k for k, v in ((load_json(kmj).get("config") or {}).get("features") or {}).items() if v}
+        features.update((load_json(kmj).get("config") or {}).get("features") or {})
+    enabled = {k for k, v in features.items() if v}
     if "vial" in enabled:
         # vial-qmk builddefs/build_vial.mk turns these on unless the keymap says `= no`
-        enabled |= {"tap_dance", "combo", "caps_word", "key_override", "repeat_key", "layer_lock", "qmk_settings"}
+        defaults = {"tap_dance", "combo", "caps_word", "key_override", "repeat_key", "layer_lock", "qmk_settings"}
+        enabled |= {f for f in defaults if features.get(f) is not False}
     return enabled
 
 

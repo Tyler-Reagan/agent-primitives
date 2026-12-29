@@ -78,6 +78,17 @@ class TempTree(unittest.TestCase):
         self.assertNotIn("COMBO_ENABLE", out)
         self.assertIn("TAP_DANCE_ENABLE is not enabled", out)
 
+    def test_explicit_off_beats_parent_and_vial_default(self):
+        write(self.tmp, "v/info.json", '{"features": {"extrakey": true}}')
+        write(self.tmp, "v/kb/keyboard.json", "{}")
+        write(self.tmp, "v/kb/keymaps/a/keymap.json", '{"config": {"features": {"extrakey": false}}}')
+        write(self.tmp, "v/kb/keymaps/a/rules.mk", "VIAL_ENABLE = yes\nTAP_DANCE_ENABLE = no\n")
+        write(self.tmp, "v/kb/keymaps/a/keymap.c", "KC_MUTE COMBO(x) TD(0)")
+        _, out = run(os.path.join(self.tmp, "v", "kb"))
+        self.assertIn("EXTRAKEY is not enabled", out)
+        self.assertIn("TAP_DANCE_ENABLE is not enabled", out)
+        self.assertNotIn("COMBO_ENABLE", out)
+
     def test_invalid_json_exits_2_with_message(self):
         write(self.tmp, "keyboard.json", "{\n\n  // note\n  oops\n}")
         code, out = run(self.tmp)

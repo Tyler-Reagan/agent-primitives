@@ -117,6 +117,12 @@ test("loopStopStatusForAssistantError treats usage-like errors as usageLimited",
     "usage_limit_reached",
     "insufficient_quota",
     "429 Too Many Requests",
+    "5-hour limit reached",
+    "Daily limit exceeded",
+    "weekly limit reached",
+    "out of budget",
+    "You reached your monthly allowance",
+    "RESOURCE_EXHAUSTED",
   ]) {
     assert.equal(loopStopStatusForAssistantError({ errorMessage }), "usageLimited", errorMessage);
   }

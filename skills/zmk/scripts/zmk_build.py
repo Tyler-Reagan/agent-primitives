@@ -11,8 +11,9 @@ Mirrors zmkfirmware/zmk .github/workflows/build-user-config.yml:
 
 The repo is mounted read-only. The west workspace (Zephyr, modules) is cached
 under ~/.cache/keyboard-doctor/zmk/<hash of west.yml>/ and reused; the first
-run downloads Zephyr and takes several minutes. `west update` runs again on
-every build when a west.yml revision is not a full SHA or a vX.Y.Z tag.
+run downloads Zephyr and takes several minutes. `west update` runs before
+every build so branches (including ones ZMK's own manifest imports) stay current;
+if it fails in a workspace that updated before, the build uses the cached source.
 
 Exit status: 0 all selected targets built, 1 a target failed, 2 usage/setup error.
 """
@@ -37,8 +38,6 @@ ERROR_RE = re.compile(
     r"^warning: .*(was assigned the value|undefined symbol)",
     re.I,
 )
-# vX.Y only is a branch in ZMK (v0.3), so a tag needs all three parts
-FIXED_REV_RE = re.compile(r"^([0-9a-f]{40}|v\d+\.\d+\.\d+)$")
 NOISE = re.compile(r"(ninja: build stopped|^FAILED: |make\[\d+\]|west build: error: argument)")
 
 
@@ -86,11 +85,7 @@ def docker(image, ws, repo, script, log_path=None, stream=False):
 
 def setup_workspace(image, ws, repo, digest, verbose):
     marker = os.path.join(ws, ".kd-west-updated")
-    west = zmkconfig.read_west(repo)
-    fixed = all(FIXED_REV_RE.match(zmkconfig.project_revision(west, p)[0])
-                for p in west["projects"] if isinstance(p, dict))
-    if fixed and os.path.isfile(marker) and zmkconfig.read_text(marker).strip() == digest:
-        return 0
+    updated_before = os.path.isfile(marker) and zmkconfig.read_text(marker).strip() == digest
     print("west: initialising/updating workspace %s (first run downloads Zephyr; this takes a while)" % ws,
           flush=True)
     script = ("set -e; [ -d .west ] || west init -l config; "
@@ -100,6 +95,9 @@ def setup_workspace(image, ws, repo, digest, verbose):
     if rc == 0:
         with open(marker, "w") as fh:
             fh.write(digest)
+    elif updated_before:
+        print("WARNING: west update failed (log: %s); building with cached source, which may be stale" % log_path)
+        return 0
     else:
         lines = zmkconfig.read_text(log_path).splitlines()
         print("west update FAILED (log: %s)\n%s" % (log_path, "\n".join(lines[-20:])))

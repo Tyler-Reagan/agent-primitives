@@ -250,16 +250,23 @@ class Check(unittest.TestCase):
 
 
 class Build(unittest.TestCase):
-    def test_workspace_reused_only_for_fixed_revisions(self):
-        for rev, runs in (("a" * 40, 1), ("v0.3.0", 1), ("main", 2), ("v0.3", 2), ("abc1234", 2)):
-            with self.subTest(rev=rev), tempfile.TemporaryDirectory() as tmp:
-                with open(os.path.join(tmp, "west.yml"), "w") as fh:
-                    fh.write("manifest:\n  projects:\n    - name: zmk\n      revision: %s\n" % rev)
-                with mock.patch.object(zmk_build, "docker", return_value=0) as docker, \
-                        contextlib.redirect_stdout(io.StringIO()):
-                    zmk_build.setup_workspace("img", tmp, tmp, "digest", False)
-                    zmk_build.setup_workspace("img", tmp, tmp, "digest", False)
-                self.assertEqual(docker.call_count, runs)
+    def test_workspace_updates_every_build_and_survives_offline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = io.StringIO()
+            with mock.patch.object(zmk_build, "docker", side_effect=[0, 0]) as docker, \
+                    contextlib.redirect_stdout(out):
+                self.assertEqual(zmk_build.setup_workspace("img", tmp, tmp, "digest", False), 0)
+                self.assertEqual(zmk_build.setup_workspace("img", tmp, tmp, "digest", False), 0)
+            self.assertEqual(docker.call_count, 2)
+
+            def fail(*args, **kwargs):
+                open(kwargs["log_path"], "w").close()
+                return 1
+
+            with mock.patch.object(zmk_build, "docker", side_effect=fail), contextlib.redirect_stdout(out):
+                self.assertEqual(zmk_build.setup_workspace("img", tmp, tmp, "digest", False), 0)
+                self.assertEqual(zmk_build.setup_workspace("img", tmp, tmp, "other", False), 1)
+            self.assertIn("may be stale", out.getvalue())
 
     def test_command_mirrors_workflow(self):
         t = {"board": "nice_nano//zmk", "shield": "tiny_left nice_view_adapter nice_view",

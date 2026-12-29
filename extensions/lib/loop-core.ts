@@ -231,7 +231,7 @@ export function wasLastAssistantAborted(messages: Array<{ role?: string; stopRea
 
 export function loopStopStatusForAssistantError(message: { errorMessage?: string } | undefined): LoopStatus {
   const errorMessage = message?.errorMessage ?? "";
-  return /(?<![a-z])rate.?limit|(?:usage|spend(?:ing)?).?limit|quota|billing|too many requests|throttl|(?<![a-z0-9])429(?![a-z0-9])/i.test(
+  return /(?<![a-z])rate.?limit|(?:usage|spend(?:ing)?).?limit|quota|billing|(?:hour|dai|week|month)(?:ly)?.?limit|allowance|out of budget|resource.?exhausted|too many requests|throttl|(?<![a-z0-9])429(?![a-z0-9])/i.test(
     errorMessage,
   )
     ? "usageLimited"
