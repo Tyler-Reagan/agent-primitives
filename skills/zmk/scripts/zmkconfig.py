@@ -8,11 +8,6 @@ import hashlib
 import os
 import re
 
-try:  # PyYAML when present; the subset reader below otherwise
-    import yaml as _pyyaml  # type: ignore
-except ImportError:  # pragma: no cover - depends on the host
-    _pyyaml = None
-
 CACHE_ROOT = os.path.expanduser("~/.cache/keyboard-doctor/zmk")
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 V03_RE = re.compile(r"^v0\.3(\.\d+)?(-branch)?$")
@@ -33,34 +28,71 @@ def workspace_for(west_path, cache_root=CACHE_ROOT):
 
 # ---------------------------------------------------------------- YAML subset
 
+class YamlError(ValueError):
+    """A YAML file that parse_yaml_subset cannot read faithfully."""
+
+
+# A plain YAML scalar cannot start with these, so quoted and mid-string uses are unaffected.
+UNSUPPORTED = {"{": "flow mapping", "&": "anchor", "*": "alias", "|": "block scalar", ">": "block scalar",
+               "!": "tag", "%": "directive", "@": "reserved character", "`": "reserved character",
+               "#": "comment", ",": "leading comma", "]": "stray bracket", "}": "stray brace"}
+
+QUOTED = r""""(?:[^"\\]|\\.)*"|'(?:[^']|'')*'"""
+# indentation, "- " and "key: ": what may precede a value on a line
+PREFIX_RE = re.compile(r"""\s*(?:-(?:\s+|$))?(?:(?:%s|[^\s'"#\[{][^#]*?):(?:\s+|$))?""" % QUOTED)
+# quotes (and so "#" inside them) only count when the value itself is quoted or a flow list
+OPAQUE_RE = re.compile(r"""%s|\[(?:%s|[^\]'"#]|(?<![ \t])#)*\]""" % (QUOTED, QUOTED))
+FLOW_ITEM_RE = re.compile(r"""\s*(%s|[^\s,'"\[\]{}?:][^,\[\]{}]*?)\s*(?:,|$)""" % QUOTED)
+
+
 def _strip_comment(line):
-    out, quote = [], None
-    for i, ch in enumerate(line):
-        if quote:
-            if ch == quote:
-                quote = None
-        elif ch in "'\"":
-            quote = ch
-        elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
-            break
-        out.append(ch)
-    return "".join(out).rstrip()
+    start = PREFIX_RE.match(line).end()
+    opaque = OPAQUE_RE.match(line, start)
+    if opaque:
+        start = opaque.end()
+    comment = re.compile(r"(?:^|(?<=[ \t]))#").search(line, start)
+    return line[:comment.start() if comment else len(line)].rstrip(" \t")
+
+
+def _unquote(text):
+    if not re.fullmatch(QUOTED, text):
+        raise ValueError("unsupported YAML quoting (multi-line, unterminated or trailing text): %s" % text)
+    if text[0] == "'":
+        return text[1:-1].replace("''", "'")
+    if any(c not in '"\\' for c in re.findall(r"\\(.)", text)):
+        raise ValueError("unsupported YAML escape (only \\\" and \\\\ are read): %s" % text)
+    return re.sub(r"\\(.)", r"\1", text[1:-1])
+
+
+def _flow_list(text):
+    if not text.endswith("]"):
+        raise ValueError("unsupported YAML multi-line flow list (keep it on one line): %s" % text)
+    inner, items, pos = text[1:-1].rstrip(" \t"), [], 0
+    while pos < len(inner):
+        m = FLOW_ITEM_RE.match(inner, pos)
+        if not m:
+            raise ValueError("unsupported YAML flow list: %s" % text)
+        items.append(_scalar(m.group(1)))
+        pos = m.end()
+    return items
 
 
 def _scalar(text):
-    text = text.strip()
-    if text == "" or text in ("~", "null"):
+    text = text.strip(" \t")
+    if text in ("", "~", "null", "Null", "NULL"):
         return None
-    if text[0] in "'\"" and text[-1] == text[0] and len(text) >= 2:
-        return text[1:-1]
-    if text.startswith("[") and text.endswith("]"):
-        inner = text[1:-1].strip()
-        return [_scalar(p) for p in inner.split(",")] if inner else []
+    if text[0] in "'\"":
+        return _unquote(text)
+    if text[0] == "[":
+        return _flow_list(text)
+    if text[0] in UNSUPPORTED:
+        raise ValueError("unsupported YAML %s (use block style, or quote a literal value): %s"
+                         % (UNSUPPORTED[text[0]], text))
+    if re.match(r"[-?:]([ \t]|$)", text) or re.search(r":([ \t]|$)", text):
+        raise ValueError("unsupported YAML nested '-', '?' or ':' (use block style, or quote it): %s" % text)
     if text in ("true", "false"):
         return text == "true"
-    if re.fullmatch(r"-?\d+", text):
-        return int(text)
-    return text
+    return text  # numbers stay text: int() would eat a revision's leading zeros
 
 
 def _split_key(text):
@@ -68,24 +100,41 @@ def _split_key(text):
     m = re.match(r"^([^:'\"\[\]{}]+?|'[^']*'|\"[^\"]*\"):(\s+(.*))?$", text)
     if not m:
         return None
+    if m.group(1).strip() == "<<":
+        raise ValueError("unsupported YAML merge key: %s" % text)
     return _scalar(m.group(1)), (m.group(3) or "")
 
 
 def parse_yaml_subset(text):
     """Parse the block-style YAML used by west.yml and build.yaml.
 
-    Supports nested mappings, sequences of scalars or mappings, quoted
-    scalars, flow lists of scalars, comments and a leading '---'.
-    Anchors, multi-line strings and flow mappings are not supported.
+    Supports one document of nested mappings, sequences of scalars or
+    mappings, one-line quoted scalars and flow lists, and comments.
+    Anything else raises ValueError rather than being guessed at.
     """
-    lines = []
+    lines, started, ended = [], False, False
     for raw in text.splitlines():
-        if raw.strip() in ("---", "..."):
+        line = _strip_comment(raw)
+        body = line.lstrip(" \t")
+        if not body:
             continue
-        line = _strip_comment(raw.replace("\t", "    "))
-        if line.strip():
-            lines.append((len(line) - len(line.lstrip(" ")), line.strip()))
-    value, _ = _parse_block(lines, 0, lines[0][0] if lines else 0)
+        if line == "...":
+            ended = True
+            continue
+        if ended or (line == "---" and started):
+            raise ValueError("unsupported YAML: more than one document")
+        started = True
+        if line == "---":
+            continue
+        if line.startswith("--- "):
+            raise ValueError("unsupported YAML content on the '---' line: %s" % line)
+        indent = len(line) - len(line.lstrip(" "))
+        if line[indent] == "\t":
+            raise ValueError("unsupported YAML tab indentation at: %s" % body)
+        lines.append((indent, body))
+    value, end = _parse_block(lines, 0, lines[0][0] if lines else 0)
+    if end < len(lines):
+        raise ValueError("unexpected indent at: %s" % lines[end][1])
     return value
 
 
@@ -107,8 +156,11 @@ def _parse_map(lines, i, indent, into=None):
             raise ValueError("unexpected indent at: %s" % text)
         kv = _split_key(text)
         if kv is None:
+            _scalar(text)  # names the unsupported syntax, if that is the cause
             raise ValueError("expected 'key: value' at: %s" % text)
         key, rest = kv
+        if key in result:
+            raise ValueError("duplicate key: %s" % text)
         i += 1
         if rest:
             result[key] = _scalar(rest)
@@ -126,7 +178,7 @@ def _parse_seq(lines, i, indent):
         ind, text = lines[i]
         if ind != indent or not (text.startswith("- ") or text == "-"):
             break
-        body = text[1:].strip()
+        body = text[1:].strip(" \t")
         i += 1
         if not body:
             item, i = _parse_block(lines, i, lines[i][0]) if i < len(lines) and lines[i][0] > indent else (None, i)
@@ -153,11 +205,11 @@ def _parse_seq(lines, i, indent):
 
 
 def load_yaml(path):
-    with open(path, encoding="utf-8") as fh:
-        text = fh.read()
-    if _pyyaml is not None:
-        return _pyyaml.safe_load(text)
-    return parse_yaml_subset(text)
+    with open(path, encoding="utf-8-sig") as fh:
+        try:
+            return parse_yaml_subset(fh.read())
+        except ValueError as err:
+            raise YamlError("%s: %s" % (path, err)) from err
 
 
 # ---------------------------------------------------------------- repo model

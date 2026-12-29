@@ -8,7 +8,8 @@ ZMK main; per-layer binding count against the key count of the shield's
 matrix transform / physical layout.
 
 Output lines start with ERROR, WARN, OK, INFO or SKIP.
-Exit status: 0 no errors, 1 at least one ERROR, 2 not a ZMK config repo.
+Exit status: 0 no errors, 1 at least one ERROR, 2 not a ZMK config repo or
+unreadable YAML.
 """
 
 import argparse
@@ -86,6 +87,33 @@ def expand(tokens, defines, depth=0):
     return out
 
 
+# most parameters each ZMK behavior takes; custom ones come from #binding-cells, else 2
+BEHAVIOR_PARAMS = dict.fromkeys(
+    "trans none caps_word key_repeat gresc reset sys_reset bootloader studio_unlock".split(), 0)
+BEHAVIOR_PARAMS.update(dict.fromkeys("kp mo to tog sk sl kt out ext_power rgb_ug mkp mmv msc".split(), 1))
+
+
+def has_stray_token(tokens, params):
+    """True when a token is not a parameter of the preceding behavior (likely an #included macro)."""
+    left = depth = 0
+    behavior = None
+    for tok in tokens:
+        inside, depth = depth > 0, depth + tok.count("(") - tok.count(")")
+        if inside:
+            continue  # rest of a spaced-out call such as RGB_COLOR_HSB(1, 2, 3)
+        if tok.startswith("&"):
+            behavior = tok[1:]
+            left = params.get(behavior, 2)
+            continue
+        if left <= 0:
+            return True
+        left -= 1
+        # &bt and &bl take a second parameter only after these commands
+        if behavior in ("bt", "bl") and tok not in ("BT_SEL", "BT_DISC", "BL_SET"):
+            left = 0
+    return False
+
+
 def _block_after(text, start):
     """Return the text between the '{' at/after start and its matching '}'."""
     i = text.index("{", start)
@@ -107,6 +135,9 @@ def keymap_layers(path):
     # function-like macros defined in the file (or ZMK_* helpers) may expand to several bindings
     fn_macros = set(re.findall(r"^[ \t]*#define[ \t]+([A-Za-z_]\w*)\(", text, flags=re.M))
     fn_macros |= set(re.findall(r"\b(ZMK_[A-Z_]+)\(", text))
+    params = dict(BEHAVIOR_PARAMS)
+    for bm in re.finditer(r"([A-Za-z_]\w*)\s*:[^{};]*\{[^{}]*?#binding-cells\s*=\s*<\s*(\d+)", text):
+        params[bm.group(1)] = int(bm.group(2))
     m = re.search(r'compatible\s*=\s*"zmk,keymap"\s*;', text)
     if not m:
         return []
@@ -123,6 +154,9 @@ def keymap_layers(path):
         tokens = expand(bm.group(1).split(), defines)
         if any(t.split("(", 1)[0] in fn_macros for t in tokens if "(" in t):
             layers.append((lm.group(1), None))  # function-like macro: can't count
+            continue
+        if has_stray_token(tokens, params):
+            layers.append((lm.group(1), None))  # unresolved macro: can't count
             continue
         layers.append((lm.group(1), sum(1 for t in tokens if t.startswith("&"))))
     return layers
@@ -241,7 +275,9 @@ def check_workflow(repo, info, rep):
         return
     rev = info["revision"]
     for name, ref in refs:
-        if rev and ref != rev:
+        if not rev:
+            rep.add("SKIP", "%s uses build-user-config.yml@%s; west.yml has no zmk pin to compare" % (name, ref))
+        elif ref != rev:
             if ref == "main" and info["version"] == "v0.3":
                 rep.add("ERROR", "%s uses build-user-config.yml@main but ZMK is v0.3 ('KeyError: qualifiers'); use @%s" % (name, rev))
             else:
@@ -270,9 +306,9 @@ def check_removed_kconfig(repo, info, rep):
             continue
         if not (base.endswith((".conf", "_defconfig")) or base.startswith("Kconfig")):
             continue
-        text = zmkconfig.read_text(path)
+        text = re.sub(r"(?m)^\s*#.*$", "", zmkconfig.read_text(path))
         for sym, fix in REMOVED_ON_MAIN.items():
-            if re.search(r"\b%s\b" % sym, text):
+            if re.search(r"\b(?:CONFIG_)?%s\b" % sym, text):
                 rep.add("ERROR", "%s: %s is %s" % (os.path.relpath(path, repo), sym, fix))
 
 
@@ -302,7 +338,7 @@ def check_keymaps(repo, rep):
                                                   else s.split(" in ")[1] for c in valid for s in counts[c][:1])))
         for layer, n in layers:
             if n is None:
-                rep.add("SKIP", "%s layer %s: bindings use function-like macros or are absent; not counted" % (
+                rep.add("SKIP", "%s layer %s: bindings use unresolved or function-like macros, or are absent; not counted" % (
                     os.path.basename(km), layer))
             elif n in counts:
                 rep.add("OK", "%s layer %s: %d bindings" % (os.path.basename(km), layer, n))
@@ -320,7 +356,11 @@ def main(argv=None):
         print("ERROR no config/west.yml under %s: not a ZMK user config repo" % repo)
         return 2
     rep = Report()
-    info = check_version(repo, rep)
+    try:
+        info = check_version(repo, rep)  # first read of every YAML file
+    except zmkconfig.YamlError as err:
+        print("ERROR %s" % err)
+        return 2
     check_boards(info, rep)
     check_west(repo, info, rep)
     check_workflow(repo, info, rep)
