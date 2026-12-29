@@ -13,7 +13,7 @@
 
 import { randomUUID } from "node:crypto";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import type { Component, EditorTheme, TUI } from "@earendil-works/pi-tui";
+import type { Component, EditorTheme, Focusable, TUI } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
 import {
@@ -67,7 +67,7 @@ interface LoopDraft {
   fork: boolean;
 }
 
-type LoopFormFocus = "objective" | "budget" | "fork" | "start";
+type LoopStep = "objective" | "budget" | "fork";
 
 type LoopFormTheme = {
   fg(color: "accent" | "warning" | "success" | "dim" | "muted" | "error" | "border", text: string): string;
@@ -83,15 +83,41 @@ async function showLoopForm(
     "@earendil-works/pi-tui"
   );
 
-  class LoopFormComponent implements Component {
+  const parseBudget = (rawInput: string): number | undefined => {
+    const raw = rawInput.trim();
+    if (raw && !/^\d+$/.test(raw)) {
+      throw new Error("Token budget must be a positive integer.");
+    }
+    return validateTokenBudget(raw ? Number(raw) : undefined);
+  };
+
+  const BUDGET_OPTIONS = [
+    { label: "100k tokens — short task", value: 100_000 },
+    { label: "250k tokens — multi-step", value: 250_000 },
+    { label: "500k tokens — larger task", value: 500_000 },
+    { label: "1M tokens — long run", value: 1_000_000 },
+    { label: "No limit — trust audit", value: null },
+  ] as const;
+  const CUSTOM_BUDGET_INDEX = BUDGET_OPTIONS.length;
+  const BUDGET_OPTION_COUNT = BUDGET_OPTIONS.length + 1;
+
+  class LoopFormComponent implements Component, Focusable {
     private tui: TUI;
     private theme: LoopFormTheme;
     private done: (result: LoopDraft | null) => void;
     private current: Loop | null;
     private canFork: boolean;
+    private steps: LoopStep[];
+    private stepIndex = 0;
+    private showingConfirmation = false;
+    private objectiveText: string;
+    private budgetText = "";
+    private budgetChoice = 0;
+    private budgetEditingCustom = false;
     private forkChecked = false;
-    private focus: LoopFormFocus = "objective";
     private error = "";
+    private _focused = true;
+    private finished = false;
     private editor: InstanceType<typeof Editor>;
     private budgetInput: InstanceType<typeof Input>;
     private cachedWidth?: number;
@@ -110,6 +136,8 @@ async function showLoopForm(
       this.current = current;
       this.canFork = canFork;
       this.done = done;
+      this.steps = canFork ? ["objective", "budget", "fork"] : ["objective", "budget"];
+      this.objectiveText = initial;
 
       const editorTheme: EditorTheme = {
         borderColor: (text) => this.theme.fg("dim", text),
@@ -124,7 +152,6 @@ async function showLoopForm(
 
       this.editor = new Editor(tui, editorTheme);
       this.editor.disableSubmit = true;
-      this.editor.focused = true;
       if (initial) this.editor.setText(initial);
       this.editor.onChange = () => {
         this.error = "";
@@ -134,10 +161,25 @@ async function showLoopForm(
 
       this.budgetInput = new Input({
         prompt: "",
-        placeholder: "Optional: positive integer token budget",
+        placeholder: "Enter a positive integer",
         placeholderStyle: (text) => this.theme.fg("dim", text),
       });
-      this.budgetInput.focused = false;
+      this.syncFocus();
+    }
+
+    get focused(): boolean {
+      return this._focused;
+    }
+
+    set focused(value: boolean) {
+      this._focused = value;
+      this.syncFocus();
+    }
+
+    private syncFocus(): void {
+      const step = this.showingConfirmation ? null : this.currentStep();
+      this.editor.focused = this._focused && step === "objective";
+      this.budgetInput.focused = this._focused && step === "budget" && this.budgetEditingCustom;
     }
 
     invalidate(): void {
@@ -145,70 +187,178 @@ async function showLoopForm(
       this.cachedLines = undefined;
     }
 
-    private focusOrder(): LoopFormFocus[] {
-      return this.canFork ? ["objective", "budget", "fork", "start"] : ["objective", "budget", "start"];
+    private currentStep(): LoopStep {
+      return this.steps[this.stepIndex]!;
     }
 
-    private moveFocus(delta: number): void {
-      const order = this.focusOrder();
-      const index = order.indexOf(this.focus);
-      this.focus = order[(index + delta + order.length) % order.length]!;
-      this.editor.focused = this.focus === "objective";
-      this.budgetInput.focused = this.focus === "budget";
+    private saveCurrentStep(): void {
+      if (this.currentStep() === "objective") this.objectiveText = this.editor.getText();
+      else if (this.currentStep() === "budget" && this.budgetEditingCustom) {
+        this.budgetText = this.budgetInput.getValue();
+      }
+    }
+
+    private selectedTokenBudget(): number | undefined {
+      if (this.budgetChoice === CUSTOM_BUDGET_INDEX) {
+        if (!this.budgetText.trim()) {
+          throw new Error("Enter a positive integer token budget, or press Esc to choose No limit.");
+        }
+        return parseBudget(this.budgetText);
+      }
+      return BUDGET_OPTIONS[this.budgetChoice]!.value ?? undefined;
+    }
+
+    private budgetSummary(): string {
+      if (this.budgetChoice === CUSTOM_BUDGET_INDEX) {
+        const raw = this.budgetText.trim();
+        return raw ? `${raw} tokens (custom)` : "Custom";
+      }
+      return BUDGET_OPTIONS[this.budgetChoice]!.label;
+    }
+
+    private navigateTo(index: number): void {
+      if (index < 0 || index >= this.steps.length) return;
+      this.saveCurrentStep();
+      this.stepIndex = index;
+      this.editor.setText(this.objectiveText);
+      this.budgetInput.setValue(this.budgetText);
+      this.budgetEditingCustom = false;
+      this.showingConfirmation = false;
+      this.error = "";
+      this.syncFocus();
       this.invalidate();
       this.tui.requestRender();
     }
 
-    private submit(): void {
-      let objective: string;
-      let tokenBudget: number | undefined;
+    private validateCurrentStep(): boolean {
       try {
-        objective = validateObjective(this.editor.getText());
-        const rawBudget = this.budgetInput.getValue().trim();
-        if (rawBudget && !/^\d+$/.test(rawBudget)) {
-          throw new Error("Token budget must be a positive integer, or leave it blank.");
+        if (this.currentStep() === "objective") validateObjective(this.objectiveText);
+        else if (this.currentStep() === "budget" && this.budgetChoice === CUSTOM_BUDGET_INDEX) {
+          this.selectedTokenBudget();
         }
-        tokenBudget = validateTokenBudget(rawBudget ? Number(rawBudget) : undefined);
-        if (this.forkChecked && !this.canFork) {
-          throw new Error("This session has no history to fork yet.");
-        }
+        return true;
       } catch (err) {
         this.error = err instanceof Error ? err.message : String(err);
         this.invalidate();
         this.tui.requestRender();
+        return false;
+      }
+    }
+
+    private nextStep(): void {
+      if (
+        this.currentStep() === "budget" &&
+        !this.budgetEditingCustom &&
+        this.budgetChoice === CUSTOM_BUDGET_INDEX
+      ) {
+        this.budgetEditingCustom = true;
+        this.error = "";
+        this.budgetInput.setValue(this.budgetText);
+        this.syncFocus();
+        this.invalidate();
+        this.tui.requestRender();
         return;
       }
-      this.done({ objective, tokenBudget, fork: this.forkChecked });
+      this.saveCurrentStep();
+      if (!this.validateCurrentStep()) return;
+      if (this.stepIndex < this.steps.length - 1) {
+        this.navigateTo(this.stepIndex + 1);
+        return;
+      }
+      this.showingConfirmation = true;
+      this.error = "";
+      this.syncFocus();
+      this.invalidate();
+      this.tui.requestRender();
+    }
+
+    private prevStep(): void {
+      if (this.showingConfirmation) {
+        this.showingConfirmation = false;
+        this.error = "";
+        this.syncFocus();
+        this.invalidate();
+        this.tui.requestRender();
+        return;
+      }
+      if (this.stepIndex > 0) this.navigateTo(this.stepIndex - 1);
+    }
+
+    private finish(result: LoopDraft | null): void {
+      if (this.finished) return;
+      this.finished = true;
+      this.done(result);
+    }
+
+    private submit(): void {
+      this.saveCurrentStep();
+      try {
+        const objective = validateObjective(this.objectiveText);
+        const tokenBudget = this.selectedTokenBudget();
+        if (this.forkChecked && !this.canFork) {
+          throw new Error("This session has no history to fork yet.");
+        }
+        this.finish({ objective, tokenBudget, fork: this.forkChecked });
+      } catch (err) {
+        this.showingConfirmation = false;
+        this.error = err instanceof Error ? err.message : String(err);
+        this.syncFocus();
+        this.invalidate();
+        this.tui.requestRender();
+      }
     }
 
     handleInput(data: string): void {
-      if (matchesKey(data, Key.escape) || matchesKey(data, Key.ctrl("c"))) {
-        this.done(null);
-        return;
-      }
-      if (matchesKey(data, Key.tab)) {
-        this.moveFocus(1);
-        return;
-      }
-      if (matchesKey(data, Key.shift("tab"))) {
-        this.moveFocus(-1);
+      if (this.showingConfirmation) {
+        const key = data.toLowerCase();
+        if (matchesKey(data, Key.enter) || key === "y") {
+          this.submit();
+          return;
+        }
+        if (matchesKey(data, Key.escape) || matchesKey(data, Key.ctrl("c")) || key === "n") {
+          this.prevStep();
+          return;
+        }
         return;
       }
 
-      if (this.focus === "objective") {
+      const step = this.currentStep();
+      if (step === "budget" && this.budgetEditingCustom && matchesKey(data, Key.escape)) {
+        this.budgetEditingCustom = false;
+        this.error = "";
+        this.syncFocus();
+        this.invalidate();
+        this.tui.requestRender();
+        return;
+      }
+      if (matchesKey(data, Key.escape) || matchesKey(data, Key.ctrl("c"))) {
+        this.finish(null);
+        return;
+      }
+      if (matchesKey(data, Key.tab)) {
+        this.nextStep();
+        return;
+      }
+      if (matchesKey(data, Key.shift("tab"))) {
+        this.prevStep();
+        return;
+      }
+
+      if (step === "objective") {
         if (matchesKey(data, Key.enter) && !matchesKey(data, Key.shift("enter"))) {
-          this.moveFocus(1);
+          this.nextStep();
           return;
         }
         this.editor.handleInput(data);
+        this.error = "";
         this.invalidate();
         this.tui.requestRender();
         return;
       }
 
-      if (this.focus === "budget") {
+      if (step === "budget" && this.budgetEditingCustom) {
         if (matchesKey(data, Key.enter)) {
-          this.moveFocus(1);
+          this.nextStep();
           return;
         }
         this.budgetInput.handleInput(data);
@@ -218,31 +368,39 @@ async function showLoopForm(
         return;
       }
 
-      if (this.focus === "fork") {
-        if ((matchesKey(data, Key.enter) || matchesKey(data, Key.space)) && this.canFork) {
-          this.forkChecked = !this.forkChecked;
-          this.error = "";
-        } else if (matchesKey(data, Key.up)) {
-          this.moveFocus(-1);
-          return;
+      if (step === "budget") {
+        if (matchesKey(data, Key.up)) {
+          this.budgetChoice = (this.budgetChoice - 1 + BUDGET_OPTION_COUNT) % BUDGET_OPTION_COUNT;
         } else if (matchesKey(data, Key.down)) {
-          this.moveFocus(1);
+          this.budgetChoice = (this.budgetChoice + 1) % BUDGET_OPTION_COUNT;
+        } else if (matchesKey(data, Key.enter)) {
+          this.nextStep();
+          return;
+        } else {
           return;
         }
+        this.error = "";
         this.invalidate();
         this.tui.requestRender();
         return;
       }
 
-      if (this.focus === "start") {
-        if (matchesKey(data, Key.enter) || matchesKey(data, Key.space)) {
-          this.submit();
-        } else if (matchesKey(data, Key.up)) {
-          this.moveFocus(-1);
-        } else if (matchesKey(data, Key.down)) {
-          this.moveFocus(1);
-        }
+      if (matchesKey(data, Key.enter)) {
+        this.nextStep();
+        return;
       }
+      if (matchesKey(data, Key.space)) {
+        this.forkChecked = !this.forkChecked;
+      } else if (data.toLowerCase() === "y") {
+        this.forkChecked = true;
+      } else if (data.toLowerCase() === "n") {
+        this.forkChecked = false;
+      } else {
+        return;
+      }
+      this.error = "";
+      this.invalidate();
+      this.tui.requestRender();
     }
 
     render(width: number): string[] {
@@ -251,7 +409,7 @@ async function showLoopForm(
       const boxWidth = Math.max(1, Math.min(Math.max(30, width - 4), 120, width));
       const contentWidth = Math.max(1, boxWidth - 4);
       const border = (left: string, right: string) =>
-        this.theme.fg("border", left + "─".repeat(boxWidth - 2) + right);
+        this.theme.fg("border", left + "─".repeat(Math.max(0, boxWidth - 2)) + right);
 
       const boxLine = (content: string, indent = 0): string => {
         const leftPad = 2 + indent;
@@ -266,43 +424,112 @@ async function showLoopForm(
         line + " ".repeat(Math.max(0, width - visibleWidth(line)));
 
       const addWrapped = (content: string, indent = 0): void => {
-        const wrapWidth = Math.max(8, contentWidth - indent);
+        const wrapWidth = Math.max(1, contentWidth - indent);
         for (const line of wrapTextWithAnsi(content, wrapWidth)) {
           lines.push(padToWidth(boxLine(line, indent)));
         }
       };
 
+      const summarize = (text: string): string => truncateToWidth(text.replace(/\s+/g, " ").trim(), 140);
+
       const lines: string[] = [];
       lines.push(padToWidth(border("╭", "╮")));
-      const heading = this.theme.bold ? this.theme.bold("Start a loop") : "Start a loop";
-      lines.push(padToWidth(boxLine(this.theme.fg("accent", heading))));
-      if (this.current && isUnfinishedLoop(this.current)) {
-        const objective =
-          this.current.objective.length > 140 ? `${this.current.objective.slice(0, 137)}...` : this.current.objective;
-        const existing = `${statusLabel(this.current.status)} loop: ${objective}`;
-        addWrapped(
-          this.forkChecked && this.canFork
-            ? this.theme.fg("dim", `Starts in a fork; this branch keeps its existing ${existing}`)
-            : this.theme.fg("warning", `Replaces the existing ${existing}`),
-        );
-      }
+      const titleText = this.theme.fg("accent", "Start a loop");
+      const title = this.theme.bold ? this.theme.bold(titleText) : titleText;
+      lines.push(
+        padToWidth(boxLine(`${title} ${this.theme.fg("dim", `(${this.stepIndex + 1}/${this.steps.length})`)}`)),
+      );
+      const progress = this.steps
+        .map((_, index) =>
+          index === this.stepIndex
+            ? this.theme.fg("accent", "●")
+            : index < this.stepIndex
+              ? this.theme.fg("success", "●")
+              : this.theme.fg("dim", "○"),
+        )
+        .join(" ");
+      lines.push(padToWidth(boxLine(progress)));
       lines.push(padToWidth(border("├", "┤")));
 
-      const objectiveLabel = this.focus === "objective" ? "accent" : "dim";
-      lines.push(padToWidth(boxLine(this.theme.fg(objectiveLabel, "Objective") + this.theme.fg("dim", " (required; Shift+Enter for newline)"))));
-      const editorLines = this.editor.render(contentWidth);
-      for (let i = 1; i < editorLines.length - 1; i++) {
-        lines.push(padToWidth(boxLine(editorLines[i] ?? "")));
-      }
+      const existingWarning = (): string | null => {
+        if (!this.current || !isUnfinishedLoop(this.current)) return null;
+        const existing = `${statusLabel(this.current.status)} loop: ${summarize(this.current.objective)}`;
+        return this.forkChecked && this.canFork
+          ? this.theme.fg("dim", `Starts in a fork; this branch keeps its existing ${existing}`)
+          : this.theme.fg("warning", `Replaces the existing ${existing}`);
+      };
 
-      const budgetLabel = this.focus === "budget" ? "accent" : "dim";
-      lines.push(padToWidth(boxLine(this.theme.fg(budgetLabel, "Token budget") + this.theme.fg("dim", " (optional; blank = unbounded)"))));
-      const budgetLines = this.budgetInput.render(contentWidth);
-      lines.push(padToWidth(boxLine(budgetLines[0] ?? "")));
+      const emptyLine = (): void => {
+        lines.push(padToWidth(boxLine("")));
+      };
 
-      if (this.canFork) {
+      if (this.showingConfirmation) {
+        lines.push(padToWidth(boxLine(this.theme.fg("accent", "Confirm loop"))));
+        emptyLine();
+        addWrapped(`${this.theme.fg("dim", "Objective:")} ${summarize(this.objectiveText)}`);
+        addWrapped(`${this.theme.fg("dim", "Token budget:")} ${this.budgetSummary()}`);
+        const forkSummary = this.canFork ? (this.forkChecked ? "Yes" : "No") : "No (no session history)";
+        addWrapped(`${this.theme.fg("dim", "Start in a fork:")} ${forkSummary}`);
+        const warning = existingWarning();
+        if (warning) addWrapped(warning);
+      } else if (this.currentStep() === "objective") {
+        lines.push(
+          padToWidth(
+            boxLine(
+              this.theme.fg("accent", "Objective") +
+                this.theme.fg("dim", " (required; Shift+Enter for newline)"),
+            ),
+          ),
+        );
+        emptyLine();
+        const editorLines = this.editor.render(contentWidth);
+        for (let i = 1; i < editorLines.length - 1; i++) {
+          lines.push(padToWidth(boxLine(editorLines[i] ?? "")));
+        }
+      } else if (this.currentStep() === "budget") {
+        if (this.budgetEditingCustom) {
+          lines.push(
+            padToWidth(
+              boxLine(
+                this.theme.fg("accent", "Custom token budget") +
+                  this.theme.fg("dim", " (positive integer)"),
+              ),
+            ),
+          );
+          emptyLine();
+          const budgetLines = this.budgetInput.render(contentWidth);
+          lines.push(padToWidth(boxLine(budgetLines[0] ?? "")));
+        } else {
+          lines.push(
+            padToWidth(
+              boxLine(this.theme.fg("accent", "Token budget") + this.theme.fg("dim", " (optional)")),
+            ),
+          );
+          emptyLine();
+          addWrapped(
+            this.theme.fg(
+              "dim",
+              "Cap total tokens across the loop. Pick a preset or enter a custom amount. No limit relies on the completion audit.",
+            ),
+          );
+          emptyLine();
+          for (let i = 0; i < BUDGET_OPTIONS.length; i++) {
+            const selected = i === this.budgetChoice;
+            const option = BUDGET_OPTIONS[i]!;
+            const text = `${selected ? "▶ " : "  "}${option.label}`;
+            lines.push(padToWidth(boxLine(selected ? this.theme.fg("accent", text) : text)));
+          }
+          const customSelected = this.budgetChoice === CUSTOM_BUDGET_INDEX;
+          const customText = `${customSelected ? "▶ " : "  "}Custom amount…`;
+          lines.push(
+            padToWidth(boxLine(customSelected ? this.theme.fg("accent", customText) : customText)),
+          );
+        }
+      } else {
+        lines.push(padToWidth(boxLine(this.theme.fg("accent", "Start in a fork?"))));
+        emptyLine();
         const checkbox = `[${this.forkChecked ? "x" : " "}] Start in a fork`;
-        lines.push(padToWidth(boxLine(this.focus === "fork" ? this.theme.fg("accent", checkbox) : checkbox)));
+        lines.push(padToWidth(boxLine(this.theme.fg(this.forkChecked ? "accent" : "dim", checkbox))));
         addWrapped(
           this.theme.fg(
             "dim",
@@ -310,19 +537,25 @@ async function showLoopForm(
           ),
           1,
         );
-      } else {
-        lines.push(padToWidth(boxLine(this.theme.fg("dim", "[ ] Start in a fork (unavailable: no session history yet)"))));
+        const warning = existingWarning();
+        if (warning) addWrapped(warning);
       }
 
-      lines.push(padToWidth(boxLine(this.focus === "start" ? this.theme.fg("accent", "▶ Start loop") : "  Start loop")));
       if (this.error) {
         addWrapped(this.theme.fg("error", `Error: ${this.error}`));
       }
 
       lines.push(padToWidth(border("├", "┤")));
-      addWrapped(
-        this.theme.fg("dim", "Tab/Shift+Tab move · Enter next/toggle/start · Shift+Enter newline · Esc cancel"),
-      );
+      const hint = this.showingConfirmation
+        ? "Enter/y confirm · Esc/n back"
+        : this.currentStep() === "objective"
+          ? "Enter/Tab next · Shift+Enter newline · Shift+Tab prev · Esc cancel"
+          : this.currentStep() === "fork"
+            ? "Space/y/n toggle · Enter next · Shift+Tab prev · Esc cancel"
+            : this.budgetEditingCustom
+              ? "Enter/Tab next · Esc presets · Shift+Tab prev · Ctrl+C cancel"
+              : "↑/↓ choose · Enter next · Shift+Tab prev · Esc cancel";
+      addWrapped(this.theme.fg("dim", hint));
       lines.push(padToWidth(border("╰", "╯")));
 
       this.cachedWidth = width;
