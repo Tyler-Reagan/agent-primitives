@@ -9,7 +9,9 @@ Absorbs the skills formerly in `claude-components`. The earlier multi-harness wo
 As a pi package (loads root `skills/`, `commands/`, and `extensions/`):
 
 ```sh
-pi install git:github.com/Tyler-Reagan/agent-primitives
+pi-bolt install npm:@tyler-reagan/agent-primitives
+# or from git
+pi-bolt install git:github.com/Tyler-Reagan/agent-primitives
 ```
 
 Or install individual skills on any harness:

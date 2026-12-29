@@ -1,5 +1,5 @@
 {
-  "name": "agent-primitives",
+  "name": "@tyler-reagan/agent-primitives",
   "version": "0.9.0",
   "description": "Tyler Reagan's reusable agent skills, prompts, and workflow primitives, packaged for pi.",
   "keywords": ["pi-package", "skills", "agents", "workflow"],
@@ -12,5 +12,10 @@
   "author": "Tyler Reagan (https://github.com/Tyler-Reagan)",
   "homepage": "https://github.com/Tyler-Reagan/agent-primitives",
   "repository": "github:Tyler-Reagan/agent-primitives",
-  "license": "MIT"
+  "license": "MIT",
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  }
 }
