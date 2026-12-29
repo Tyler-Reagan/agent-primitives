@@ -1,6 +1,6 @@
 {
   "name": "@tyler-reagan/agent-primitives",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Tyler Reagan's reusable agent skills, prompts, and workflow primitives, packaged for pi.",
   "keywords": ["pi-package", "skills", "agents", "workflow"],
   "files": ["extensions", "skills", "commands", "!**/__pycache__", "!**/*.pyc"],
