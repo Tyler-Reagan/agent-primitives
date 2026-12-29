@@ -40,6 +40,7 @@ Lightweight Pi extensions live under [`extensions/`](extensions/):
 | [`test-hygiene.ts`](extensions/test-hygiene.ts) | Injects a 3-line behavioral test rule via `before_agent_start` (public interface, two-edit check, distinct boundaries) |
 | [`answer.ts`](extensions/answer.ts) | `/answer` and `ctrl+.` extract the questions from the last assistant message into one fill-in `Q:`/`A:` editor, using the current model, and forward the completed answers as a user message |
 | [`goal.ts`](extensions/goal.ts) | `/goal` long-running objective mode: one active goal per thread with pause/resume/edit/clear, auto-continuation, token budget, and a strict completion/blocked audit |
+| [`caffeinate.ts`](extensions/caffeinate.ts) | `/caffeinate` toggles macOS `caffeinate -i` to keep the machine awake for the session; stops on session shutdown |
 
 ## Skills
 
