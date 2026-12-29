@@ -101,7 +101,7 @@ export const CLARIFY_ANSWER = "Needs clarification: please explain the options a
 
 /** Show upstream-style one-question-at-a-time Q&A editor. */
 async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Promise<string | null> {
-  const { Editor, Key, matchesKey, truncateToWidth, visibleWidth, wrapTextWithAnsi } = await import(
+  const { Editor, Key, matchesKey, visibleWidth, wrapTextWithAnsi } = await import(
     "@earendil-works/pi-tui"
   );
   /** Interactive one-question-at-a-time Q&A component. */
@@ -299,13 +299,10 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
       lines.push(padToWidth(emptyBoxLine()));
       lines.push(padToWidth(this.dim("├" + horizontalLine(boxWidth - 2) + "┤")));
 
-      if (this.showingConfirmation) {
-        const confirmMsg = `${this.yellow("Submit all answers?")} ${this.dim("(Enter/y to confirm, Esc/n to cancel)")}`;
-        lines.push(padToWidth(boxLine(truncateToWidth(confirmMsg, contentWidth))));
-      } else {
-        const controls = `${this.dim("←/→")} nav · ${this.dim("Enter")} submit · ${this.dim("Ctrl+R")} recommend · ${this.dim("Ctrl+C")} clarify · ${this.dim("Esc")} cancel`;
-        lines.push(padToWidth(boxLine(truncateToWidth(controls, contentWidth))));
-      }
+      const footer = this.showingConfirmation
+        ? `${this.yellow("Submit all answers?")} ${this.dim("(Enter/y to confirm, Esc/n to cancel)")}`
+        : `${this.dim("←/→")} nav · ${this.dim("Enter")} submit · ${this.dim("Ctrl+R")} recommend · ${this.dim("Ctrl+C")} clarify · ${this.dim("Esc")} cancel`;
+      lines.push(...wrapTextWithAnsi(footer, contentWidth).map((line) => padToWidth(boxLine(line))));
       lines.push(padToWidth(this.dim("╰" + horizontalLine(boxWidth - 2) + "╯")));
 
       this.cachedWidth = width;
