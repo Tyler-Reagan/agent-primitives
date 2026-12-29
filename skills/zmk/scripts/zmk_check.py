@@ -8,7 +8,8 @@ ZMK main; per-layer binding count against the key count of the shield's
 matrix transform / physical layout.
 
 Output lines start with ERROR, WARN, OK, INFO or SKIP.
-Exit status: 0 no errors, 1 at least one ERROR, 2 not a ZMK config repo.
+Exit status: 0 no errors, 1 at least one ERROR, 2 not a ZMK config repo or
+unreadable YAML.
 """
 
 import argparse
@@ -355,7 +356,11 @@ def main(argv=None):
         print("ERROR no config/west.yml under %s: not a ZMK user config repo" % repo)
         return 2
     rep = Report()
-    info = check_version(repo, rep)
+    try:
+        info = check_version(repo, rep)  # first read of every YAML file
+    except zmkconfig.YamlError as err:
+        print("ERROR %s" % err)
+        return 2
     check_boards(info, rep)
     check_west(repo, info, rep)
     check_workflow(repo, info, rep)

@@ -172,7 +172,13 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     repo = os.path.abspath(os.path.expanduser(args.repo))
-    targets = zmkconfig.read_build_targets(repo, args.matrix)
+    try:
+        targets = zmkconfig.read_build_targets(repo, args.matrix)
+        if not args.list:
+            zmkconfig.read_west(repo)  # reject bad YAML before touching the workspace
+    except zmkconfig.YamlError as err:
+        print("ERROR %s" % err)
+        return 2
     if not targets:
         print("no targets found in %s" % os.path.join(repo, args.matrix))
         return 2

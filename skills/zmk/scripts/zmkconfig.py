@@ -28,6 +28,13 @@ def workspace_for(west_path, cache_root=CACHE_ROOT):
 
 # ---------------------------------------------------------------- YAML subset
 
+class YamlError(ValueError):
+    """A YAML file that parse_yaml_subset cannot read faithfully."""
+
+
+# A plain YAML scalar cannot start with these, so quoted and mid-string uses are unaffected.
+UNSUPPORTED = {"{": "flow mapping", "&": "anchor", "*": "alias", "|": "block scalar", ">": "block scalar"}
+
 def _strip_comment(line):
     out, quote = [], None
     for i, ch in enumerate(line):
@@ -46,6 +53,9 @@ def _scalar(text):
     text = text.strip()
     if text == "" or text in ("~", "null"):
         return None
+    if text[0] in UNSUPPORTED:
+        raise ValueError("unsupported YAML %s (use block style, or quote a literal value): %s"
+                         % (UNSUPPORTED[text[0]], text))
     if text[0] in "'\"" and text[-1] == text[0] and len(text) >= 2:
         return text[1:-1]
     if text.startswith("[") and text.endswith("]"):
@@ -71,7 +81,7 @@ def parse_yaml_subset(text):
 
     Supports nested mappings, sequences of scalars or mappings, quoted
     scalars, flow lists of scalars, comments and a leading '---'.
-    Anchors, multi-line strings and flow mappings are not supported.
+    Anchors, aliases, block scalars and flow mappings raise ValueError.
     """
     lines = []
     for raw in text.splitlines():
@@ -102,6 +112,7 @@ def _parse_map(lines, i, indent, into=None):
             raise ValueError("unexpected indent at: %s" % text)
         kv = _split_key(text)
         if kv is None:
+            _scalar(text)  # names the unsupported syntax, if that is the cause
             raise ValueError("expected 'key: value' at: %s" % text)
         key, rest = kv
         i += 1
@@ -149,7 +160,10 @@ def _parse_seq(lines, i, indent):
 
 def load_yaml(path):
     with open(path, encoding="utf-8") as fh:
-        return parse_yaml_subset(fh.read())
+        try:
+            return parse_yaml_subset(fh.read())
+        except ValueError as err:
+            raise YamlError("%s: %s" % (path, err)) from err
 
 
 # ---------------------------------------------------------------- repo model

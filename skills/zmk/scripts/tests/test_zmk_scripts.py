@@ -57,6 +57,21 @@ class YamlSubset(unittest.TestCase):
             importlib.reload(zmkconfig)
 
 
+    def test_unsupported_syntax_exits_2_instead_of_dropping_targets(self):
+        for line in ("  - {board: x, shield: y}\n", "  - &a\n    board: x\n", "  - *a\n",
+                     "  - board: x\n    cmake-args: >-\n"):
+            for main in (zmk_check.main, zmk_build.main):
+                with self.subTest(line=line, main=main.__module__), tempfile.TemporaryDirectory() as tmp:
+                    repo = shutil.copytree(os.path.join(FIX, "main_ok"), os.path.join(tmp, "r"))
+                    with open(os.path.join(repo, "build.yaml"), "w") as fh:
+                        fh.write("include:\n" + line)
+                    with contextlib.redirect_stdout(io.StringIO()) as out:
+                        self.assertEqual(main([repo]), 2)
+                    self.assertIn("unsupported YAML", out.getvalue())
+        data = zmkconfig.parse_yaml_subset("a: '{x}'\nb: \"*y\"\nc: -DX=&{*|>\nd: https://x/?a=1&b=*\n")
+        self.assertEqual(data, {"a": "{x}", "b": "*y", "c": "-DX=&{*|>", "d": "https://x/?a=1&b=*"})
+
+
 class Targets(unittest.TestCase):
     def test_artifact_names_mirror_ci(self):
         self.assertEqual(zmkconfig.artifact_name({"board": "nice_nano//zmk", "shield": "tiny_left"}),
