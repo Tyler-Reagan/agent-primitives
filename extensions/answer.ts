@@ -91,9 +91,17 @@ export function formatAnswers(questions: string[], answers: string[]): string {
     .join("\n\n");
 }
 
+/** Fill answer with the recommendation embedded in the question, if present. */
+export function recommendationAnswer(question: string): string {
+  const match = question.match(/Recommendation:\s*(.+?)(?=\s*(?:Reason:|\n|$))/is);
+  return match?.[1].trim() || "Go with your recommendation.";
+}
+
+export const CLARIFY_ANSWER = "Needs clarification: please explain the options and tradeoffs before I decide.";
+
 /** Show upstream-style one-question-at-a-time Q&A editor. */
 async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Promise<string | null> {
-  const { Editor, Key, matchesKey, truncateToWidth, visibleWidth, wrapTextWithAnsi } = await import(
+  const { Editor, Key, matchesKey, visibleWidth, wrapTextWithAnsi } = await import(
     "@earendil-works/pi-tui"
   );
   /** Interactive one-question-at-a-time Q&A component. */
@@ -172,7 +180,7 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
           this.submit();
           return;
         }
-        if (matchesKey(data, Key.escape) || matchesKey(data, Key.ctrl("c")) || data.toLowerCase() === "n") {
+        if (matchesKey(data, Key.escape) || data.toLowerCase() === "n") {
           this.showingConfirmation = false;
           this.invalidate();
           this.tui.requestRender();
@@ -181,19 +189,19 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
         return;
       }
 
-      if (matchesKey(data, Key.escape) || matchesKey(data, Key.ctrl("c"))) {
+      if (matchesKey(data, Key.escape)) {
         this.cancel();
         return;
       }
 
-      if (matchesKey(data, Key.tab)) {
+      if (matchesKey(data, Key.right)) {
         if (this.currentIndex < this.questions.length - 1) {
           this.navigateTo(this.currentIndex + 1);
           this.tui.requestRender();
         }
         return;
       }
-      if (matchesKey(data, Key.shift("tab"))) {
+      if (matchesKey(data, Key.left)) {
         if (this.currentIndex > 0) {
           this.navigateTo(this.currentIndex - 1);
           this.tui.requestRender();
@@ -201,28 +209,24 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
         return;
       }
 
-      if (matchesKey(data, Key.up) && this.editor.getText() === "") {
-        if (this.currentIndex > 0) {
-          this.navigateTo(this.currentIndex - 1);
-          this.tui.requestRender();
-          return;
-        }
-      }
-      if (matchesKey(data, Key.down) && this.editor.getText() === "") {
+      if (matchesKey(data, Key.ctrl("r")) || matchesKey(data, Key.ctrl("c"))) {
+        this.editor.setText(
+          matchesKey(data, Key.ctrl("r"))
+            ? recommendationAnswer(this.questions[this.currentIndex])
+            : CLARIFY_ANSWER,
+        );
+        this.saveCurrentAnswer();
         if (this.currentIndex < this.questions.length - 1) {
           this.navigateTo(this.currentIndex + 1);
-          this.tui.requestRender();
-          return;
         }
+        this.invalidate();
+        this.tui.requestRender();
+        return;
       }
 
       if (matchesKey(data, Key.enter) && !matchesKey(data, Key.shift("enter"))) {
         this.saveCurrentAnswer();
-        if (this.currentIndex < this.questions.length - 1) {
-          this.navigateTo(this.currentIndex + 1);
-        } else {
-          this.showingConfirmation = true;
-        }
+        this.showingConfirmation = true;
         this.invalidate();
         this.tui.requestRender();
         return;
@@ -295,13 +299,10 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
       lines.push(padToWidth(emptyBoxLine()));
       lines.push(padToWidth(this.dim("├" + horizontalLine(boxWidth - 2) + "┤")));
 
-      if (this.showingConfirmation) {
-        const confirmMsg = `${this.yellow("Submit all answers?")} ${this.dim("(Enter/y to confirm, Esc/n to cancel)")}`;
-        lines.push(padToWidth(boxLine(truncateToWidth(confirmMsg, contentWidth))));
-      } else {
-        const controls = `${this.dim("Tab/Enter")} next · ${this.dim("Shift+Tab")} prev · ${this.dim("Shift+Enter")} newline · ${this.dim("Esc")} cancel`;
-        lines.push(padToWidth(boxLine(truncateToWidth(controls, contentWidth))));
-      }
+      const footer = this.showingConfirmation
+        ? `${this.yellow("Submit all answers?")} ${this.dim("(Enter/y to confirm, Esc/n to cancel)")}`
+        : `${this.dim("←/→")} nav · ${this.dim("Enter")} submit · ${this.dim("Ctrl+R")} recommend · ${this.dim("Ctrl+C")} clarify · ${this.dim("Esc")} cancel`;
+      lines.push(...wrapTextWithAnsi(footer, contentWidth).map((line) => padToWidth(boxLine(line))));
       lines.push(padToWidth(this.dim("╰" + horizontalLine(boxWidth - 2) + "╯")));
 
       this.cachedWidth = width;

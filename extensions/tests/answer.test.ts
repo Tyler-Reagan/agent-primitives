@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatAnswers, parseQuestions } from "../answer.ts";
+import { formatAnswers, parseQuestions, recommendationAnswer } from "../answer.ts";
 
 test("parseQuestions accepts plain and fenced JSON arrays of strings", () => {
   assert.deepEqual(parseQuestions('{"questions":["Keep /handoff?","Which model?"]}'), [
@@ -34,4 +34,12 @@ test("formatAnswers pairs each question with its answer and marks blanks", () =>
     formatAnswers(["Which model?", "Keep /handoff?"], ["deepseek", "  "]),
     "Q: Which model?\nA: deepseek\n\nQ: Keep /handoff?\nA: (no answer)",
   );
+});
+
+test("recommendationAnswer extracts the question's recommendation and falls back when absent", () => {
+  assert.equal(
+    recommendationAnswer("Keep /handoff? Recommendation: keep it. Reason: it is used daily."),
+    "keep it.",
+  );
+  assert.equal(recommendationAnswer("Which model?"), "Go with your recommendation.");
 });
