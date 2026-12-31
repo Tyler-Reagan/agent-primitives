@@ -1,16 +1,47 @@
 {
-  "name": "agent-primitives",
-  "version": "0.9.0",
+  "name": "@tyler-reagan/agent-primitives",
+  "version": "0.9.1",
+  "packageManager": "pnpm@12.31.0",
   "description": "Tyler Reagan's reusable agent skills, prompts, and workflow primitives, packaged for pi.",
-  "keywords": ["pi-package", "skills", "agents", "workflow"],
-  "files": ["extensions", "skills", "commands", "!**/__pycache__", "!**/*.pyc"],
+  "keywords": [
+    "pi-package",
+    "skills",
+    "agents",
+    "workflow"
+  ],
+  "files": [
+    "extensions",
+    "skills",
+    "commands",
+    "!**/__pycache__",
+    "!**/*.pyc"
+  ],
   "pi": {
-    "extensions": ["./extensions/*.ts"],
-    "skills": ["./skills"],
-    "prompts": ["./commands"]
+    "extensions": [
+      "./extensions/*.ts"
+    ],
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./commands"
+    ]
   },
   "author": "Tyler Reagan (https://github.com/Tyler-Reagan)",
   "homepage": "https://github.com/Tyler-Reagan/agent-primitives",
   "repository": "github:Tyler-Reagan/agent-primitives",
-  "license": "MIT"
+  "license": "MIT",
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.12.0",
+    "@earendil-works/pi-tui": "1.12.0",
+    "@earendil-works/pi-ai": "1.12.0",
+    "@types/node": "26.6.12",
+    "typebox": "1.3.27",
+    "typescript": "5.9.3"
+  }
 }

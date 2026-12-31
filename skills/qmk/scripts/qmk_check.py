@@ -9,7 +9,8 @@ placed at the wrong level; Vial placeholders. With --qmk-home it also runs
 nothing into it.
 
 Output lines start with ERROR, WARN, OK, INFO or SKIP.
-Exit status: 0 no errors, 1 at least one ERROR, 2 not a keyboard folder.
+Exit status: 0 no errors, 1 at least one ERROR, 2 not a keyboard folder
+or invalid JSON.
 """
 
 import argparse
@@ -69,9 +70,25 @@ def strip_c_comments(text):
     return re.sub(r"//[^\n]*", "", text)
 
 
+class InvalidJSON(ValueError):
+    pass
+
+
 def load_json(path):
     # QMK json files are strict JSON; tolerate // comments some keymaps carry
-    return json.loads(re.sub(r"^\s*//[^\n]*$", "", read_text(path), flags=re.M))
+    try:
+        # [ \t] not \s: keep newlines so the error's line number is right
+        return json.loads(re.sub(r"^[ \t]*//[^\n]*$", "", read_text(path), flags=re.M))
+    except ValueError as e:
+        raise InvalidJSON("%s: invalid JSON: %s" % (path, e))
+
+
+def kb_and_parent_dirs(kb_dir):
+    """kb_dir, then 3 parents: QMK merges info.json and rules.mk from parent folders."""
+    dirs = [kb_dir]
+    for _ in range(3):
+        dirs.append(os.path.dirname(dirs[-1]))
+    return dirs
 
 
 # ---------------------------------------------------------------- layouts
@@ -79,11 +96,8 @@ def load_json(path):
 def layout_lengths(kb_dir):
     """{layout_name: key_count} from keyboard.json (plus parent info.json files) and layout_aliases."""
     lengths, aliases = {}, {}
-    candidates = [os.path.join(kb_dir, "keyboard.json"), os.path.join(kb_dir, "info.json")]
-    parent = os.path.dirname(kb_dir)
-    for _ in range(3):  # info.json may sit in parent folders and is merged
-        candidates.append(os.path.join(parent, "info.json"))
-        parent = os.path.dirname(parent)
+    candidates = [os.path.join(kb_dir, "keyboard.json")]
+    candidates += [os.path.join(d, "info.json") for d in kb_and_parent_dirs(kb_dir)]
     for path in candidates:
         if not os.path.isfile(path):
             continue
@@ -230,21 +244,26 @@ def check_removed_apis(kb_dir, rep):
 
 
 def features_enabled(kb_dir, km_dir):
-    """Lower-cased feature names enabled via keyboard.json features or rules.mk at either level."""
-    enabled = set()
-    kj = os.path.join(kb_dir, "keyboard.json")
-    if os.path.isfile(kj):
-        enabled |= {k for k, v in (load_json(kj).get("features") or {}).items() if v}
-    for rules in (os.path.join(kb_dir, "rules.mk"), os.path.join(km_dir, "rules.mk")):
+    """Lower-cased feature names enabled via info/keyboard.json features or rules.mk at any level."""
+    features = {}
+    dirs = kb_and_parent_dirs(kb_dir)[::-1]  # farthest first, so nearer settings win
+    jsons = [os.path.join(d, "info.json") for d in dirs] + [os.path.join(kb_dir, "keyboard.json")]
+    for path in jsons:
+        if os.path.isfile(path):
+            features.update(load_json(path).get("features") or {})
+    for d in dirs + [km_dir]:
+        rules = os.path.join(d, "rules.mk")
         if os.path.isfile(rules):
-            for m in re.finditer(r"^\s*(\w+)_ENABLE\s*[:+]?=\s*yes", read_text(rules), flags=re.M):
-                enabled.add(m.group(1).lower())
+            for m in re.finditer(r"^\s*(\w+)_ENABLE\s*[:+]?=\s*(yes|no)\b", read_text(rules), flags=re.M):
+                features[m.group(1).lower()] = m.group(2) == "yes"
     kmj = os.path.join(km_dir, "keymap.json")
     if os.path.isfile(kmj):
-        enabled |= {k for k, v in ((load_json(kmj).get("config") or {}).get("features") or {}).items() if v}
+        features.update((load_json(kmj).get("config") or {}).get("features") or {})
+    enabled = {k for k, v in features.items() if v}
     if "vial" in enabled:
         # vial-qmk builddefs/build_vial.mk turns these on unless the keymap says `= no`
-        enabled |= {"tap_dance", "combo", "caps_word", "key_override", "repeat_key", "layer_lock", "qmk_settings"}
+        defaults = {"tap_dance", "combo", "caps_word", "key_override", "repeat_key", "layer_lock", "qmk_settings"}
+        enabled |= {f for f in defaults if features.get(f) is not False}
     return enabled
 
 
@@ -306,6 +325,8 @@ def git_status(path):
 
 def _diff_tree(cmp, prefix=""):
     differs = [os.path.join(prefix, f) for f in cmp.diff_files]
+    differs += [os.path.join(prefix, f) + " (only here)" for f in cmp.left_only]
+    differs += [os.path.join(prefix, f) + " (only in QMK home)" for f in cmp.right_only]
     for d, sub in cmp.subdirs.items():
         differs.extend(_diff_tree(sub, os.path.join(prefix, d)))
     return differs
@@ -320,6 +341,9 @@ def check_qmk_home(kb_dir, qmk_home, kb, rep, run_doctor):
         rep.add("SKIP", "no keyboard in %s matches this keyboard.json (pass --kb vendor/name)" % qmk_home)
         return
     home_kb = os.path.join(qmk_home, "keyboards", kb)
+    if not os.path.isdir(home_kb):
+        rep.add("ERROR", "%s does not exist; check --kb vendor/name" % home_kb)
+        return
     differs = sorted(_diff_tree(filecmp.dircmp(kb_dir, home_kb)))
     if differs:
         rep.add("INFO", "%s differs from this folder in: %s; lint below reads the QMK-home copy" % (
@@ -357,15 +381,23 @@ def main(argv=None):
         print("ERROR %s has neither keymaps/ nor keyboard.json: not a QMK keyboard folder" % kb_dir)
         return 2
     rep = Report()
+    try:
+        run_checks(kb_dir, args, rep)
+    except InvalidJSON as e:
+        print("ERROR %s" % e)
+        return 2
+    print("\n".join(rep.lines))
+    print("%d error(s)" % rep.errors)
+    return 1 if rep.errors else 0
+
+
+def run_checks(kb_dir, args, rep):
     check_json_placement(kb_dir, rep)
     check_layouts(kb_dir, rep)
     check_removed_apis(kb_dir, rep)
     check_features(kb_dir, rep)
     if args.qmk_home:
         check_qmk_home(kb_dir, os.path.abspath(os.path.expanduser(args.qmk_home)), args.kb, rep, not args.no_doctor)
-    print("\n".join(rep.lines))
-    print("%d error(s)" % rep.errors)
-    return 1 if rep.errors else 0
 
 
 if __name__ == "__main__":

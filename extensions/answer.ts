@@ -2,13 +2,16 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import type { Component, EditorTheme, TUI } from "@earendil-works/pi-tui";
 
 /**
- * Repair the common JSON mistakes small models make: raw control characters
- * inside strings and trailing commas. Keeps the extension free of runtime
- * pi-ai imports so its pure helpers stay testable without pi installed.
+ * Parse JSON, repairing trailing commas (a common small-model mistake) only when
+ * the text is not already valid, so strings in valid JSON stay intact. Keeps the
+ * extension free of runtime pi-ai imports so its pure helpers stay testable without pi.
  */
 function parseJson<T>(json: string): T {
-  const stripped = json.replace(/,\s*([}\]])/g, "$1");
-  return JSON.parse(stripped) as T;
+  try {
+    return JSON.parse(json) as T;
+  } catch {
+    return JSON.parse(json.replace(/,\s*([}\]])/g, "$1")) as T;
+  }
 }
 
 const EXTRACTION_PROMPT = `Extract every question the assistant is asking the user, from the assistant message below.
@@ -88,9 +91,17 @@ export function formatAnswers(questions: string[], answers: string[]): string {
     .join("\n\n");
 }
 
+/** Fill answer with the recommendation embedded in the question, if present. */
+export function recommendationAnswer(question: string): string {
+  const match = question.match(/Recommendation:\s*(.+?)(?=\s*(?:Reason:|\n|$))/is);
+  return match?.[1].trim() || "Go with your recommendation.";
+}
+
+export const CLARIFY_ANSWER = "Needs clarification: please explain the options and tradeoffs before I decide.";
+
 /** Show upstream-style one-question-at-a-time Q&A editor. */
 async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Promise<string | null> {
-  const { Editor, Key, matchesKey, truncateToWidth, visibleWidth, wrapTextWithAnsi } = await import(
+  const { Editor, Key, matchesKey, visibleWidth, wrapTextWithAnsi } = await import(
     "@earendil-works/pi-tui"
   );
   /** Interactive one-question-at-a-time Q&A component. */
@@ -169,7 +180,7 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
           this.submit();
           return;
         }
-        if (matchesKey(data, Key.escape) || matchesKey(data, Key.ctrl("c")) || data.toLowerCase() === "n") {
+        if (matchesKey(data, Key.escape) || data.toLowerCase() === "n") {
           this.showingConfirmation = false;
           this.invalidate();
           this.tui.requestRender();
@@ -178,19 +189,19 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
         return;
       }
 
-      if (matchesKey(data, Key.escape) || matchesKey(data, Key.ctrl("c"))) {
+      if (matchesKey(data, Key.escape)) {
         this.cancel();
         return;
       }
 
-      if (matchesKey(data, Key.tab)) {
+      if (matchesKey(data, Key.right)) {
         if (this.currentIndex < this.questions.length - 1) {
           this.navigateTo(this.currentIndex + 1);
           this.tui.requestRender();
         }
         return;
       }
-      if (matchesKey(data, Key.shift("tab"))) {
+      if (matchesKey(data, Key.left)) {
         if (this.currentIndex > 0) {
           this.navigateTo(this.currentIndex - 1);
           this.tui.requestRender();
@@ -198,28 +209,24 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
         return;
       }
 
-      if (matchesKey(data, Key.up) && this.editor.getText() === "") {
-        if (this.currentIndex > 0) {
-          this.navigateTo(this.currentIndex - 1);
-          this.tui.requestRender();
-          return;
-        }
-      }
-      if (matchesKey(data, Key.down) && this.editor.getText() === "") {
+      if (matchesKey(data, Key.ctrl("r")) || matchesKey(data, Key.ctrl("c"))) {
+        this.editor.setText(
+          matchesKey(data, Key.ctrl("r"))
+            ? recommendationAnswer(this.questions[this.currentIndex])
+            : CLARIFY_ANSWER,
+        );
+        this.saveCurrentAnswer();
         if (this.currentIndex < this.questions.length - 1) {
           this.navigateTo(this.currentIndex + 1);
-          this.tui.requestRender();
-          return;
         }
+        this.invalidate();
+        this.tui.requestRender();
+        return;
       }
 
       if (matchesKey(data, Key.enter) && !matchesKey(data, Key.shift("enter"))) {
         this.saveCurrentAnswer();
-        if (this.currentIndex < this.questions.length - 1) {
-          this.navigateTo(this.currentIndex + 1);
-        } else {
-          this.showingConfirmation = true;
-        }
+        this.showingConfirmation = true;
         this.invalidate();
         this.tui.requestRender();
         return;
@@ -292,13 +299,10 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
       lines.push(padToWidth(emptyBoxLine()));
       lines.push(padToWidth(this.dim("├" + horizontalLine(boxWidth - 2) + "┤")));
 
-      if (this.showingConfirmation) {
-        const confirmMsg = `${this.yellow("Submit all answers?")} ${this.dim("(Enter/y to confirm, Esc/n to cancel)")}`;
-        lines.push(padToWidth(boxLine(truncateToWidth(confirmMsg, contentWidth))));
-      } else {
-        const controls = `${this.dim("Tab/Enter")} next · ${this.dim("Shift+Tab")} prev · ${this.dim("Shift+Enter")} newline · ${this.dim("Esc")} cancel`;
-        lines.push(padToWidth(boxLine(truncateToWidth(controls, contentWidth))));
-      }
+      const footer = this.showingConfirmation
+        ? `${this.yellow("Submit all answers?")} ${this.dim("(Enter/y to confirm, Esc/n to cancel)")}`
+        : `${this.dim("←/→")} nav · ${this.dim("Enter")} submit · ${this.dim("Ctrl+R")} recommend · ${this.dim("Ctrl+C")} clarify · ${this.dim("Esc")} cancel`;
+      lines.push(...wrapTextWithAnsi(footer, contentWidth).map((line) => padToWidth(boxLine(line))));
       lines.push(padToWidth(this.dim("╰" + horizontalLine(boxWidth - 2) + "╯")));
 
       this.cachedWidth = width;
@@ -307,9 +311,12 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
     }
   }
 
-  return ctx.ui.custom<string | null>((tui, _theme, _kb, done) => {
-    return new QnAComponent(questions, tui, done);
-  });
+  return ctx.ui.custom<string | null>(
+    (tui, _theme, _kb, done) => {
+      return new QnAComponent(questions, tui, done);
+    },
+    { blocked: { kind: "question", message: "Answer questions" } },
+  );
 }
 
 export default function answerExtension(pi: ExtensionAPI) {

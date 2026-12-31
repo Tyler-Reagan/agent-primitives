@@ -56,7 +56,7 @@ Inputs (as of 2026-12): `build_matrix_path` (default `build.yaml`), `config_path
 
 ## Kconfig (.conf)
 
-`config/corne.conf` (and `corne.keymap`) apply to both `corne_left` and `corne_right`. **If the shared file exists, `corne_left.conf`/`corne_right.conf` are ignored**, so per-half settings need per-half files only. Symbols below were checked against the docs at the pinned main SHA:
+`config/corne.conf` (and `corne.keymap`) apply to both `corne_left` and `corne_right`. **If the shared file exists, `corne_left.conf`/`corne_right.conf` are ignored**, so per-half settings need per-half files only. **`config/<shield>.conf` also overrides the shield's own `boards/shields/<s>/<s>.conf`**: `app/boards/post_boards_shields.cmake` ~L68-73 appends `ZMK_CONFIG/<shield>.conf` after the shield-dir conf, and kconfig merges BOARD_DEFCONFIG -> CONF_FILE -> shield_conf_files -> EXTRA_CONF_FILE (`zephyr/cmake/modules/kconfig.cmake:300-308`); proven live (a shield-dir `CONFIG_...=y` was silently overridden; check the final `.config`). Symbols below were checked against the docs at the pinned main SHA:
 
 ```conf
 CONFIG_ZMK_KEYBOARD_NAME="Urchin"        # docs: max 16 chars; a change needs a settings reset to show

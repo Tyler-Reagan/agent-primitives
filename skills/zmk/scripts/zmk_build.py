@@ -11,7 +11,9 @@ Mirrors zmkfirmware/zmk .github/workflows/build-user-config.yml:
 
 The repo is mounted read-only. The west workspace (Zephyr, modules) is cached
 under ~/.cache/keyboard-doctor/zmk/<hash of west.yml>/ and reused; the first
-run downloads Zephyr and takes several minutes.
+run downloads Zephyr and takes several minutes. `west update` runs before
+every build so branches (including ones ZMK's own manifest imports) stay current;
+if it fails in a workspace that updated before, the build uses the cached source.
 
 Exit status: 0 all selected targets built, 1 a target failed, 2 usage/setup error.
 """
@@ -83,8 +85,7 @@ def docker(image, ws, repo, script, log_path=None, stream=False):
 
 def setup_workspace(image, ws, repo, digest, verbose):
     marker = os.path.join(ws, ".kd-west-updated")
-    if os.path.isfile(marker) and zmkconfig.read_text(marker).strip() == digest:
-        return 0
+    updated_before = os.path.isfile(marker) and zmkconfig.read_text(marker).strip() == digest
     print("west: initialising/updating workspace %s (first run downloads Zephyr; this takes a while)" % ws,
           flush=True)
     script = ("set -e; [ -d .west ] || west init -l config; "
@@ -94,6 +95,9 @@ def setup_workspace(image, ws, repo, digest, verbose):
     if rc == 0:
         with open(marker, "w") as fh:
             fh.write(digest)
+    elif updated_before:
+        print("WARNING: west update failed (log: %s); building with cached source, which may be stale" % log_path)
+        return 0
     else:
         lines = zmkconfig.read_text(log_path).splitlines()
         print("west update FAILED (log: %s)\n%s" % (log_path, "\n".join(lines[-20:])))
@@ -146,7 +150,8 @@ def select(targets, wanted):
             continue
         hits = [(i, t) for i, t in enumerate(targets, 1) if w in (t["artifact"], t.get("shield"))]
         if not hits:
-            raise SystemExit("no target matches %r (use --list)" % w)
+            print("no target matches %r (use --list)" % w, file=sys.stderr)
+            raise SystemExit(2)
         chosen.extend(hits)
     return chosen
 
@@ -165,7 +170,13 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     repo = os.path.abspath(os.path.expanduser(args.repo))
-    targets = zmkconfig.read_build_targets(repo, args.matrix)
+    try:
+        targets = zmkconfig.read_build_targets(repo, args.matrix)
+        if not args.list:
+            zmkconfig.read_west(repo)  # reject bad YAML before touching the workspace
+    except zmkconfig.YamlError as err:
+        print("ERROR %s" % err)
+        return 2
     if not targets:
         print("no targets found in %s" % os.path.join(repo, args.matrix))
         return 2

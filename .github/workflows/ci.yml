@@ -9,12 +9,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26"
+          cache: pnpm
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc -p .
       - run: node --test extensions/tests/*.test.ts
       - run: python3 -m unittest discover -s skills/zmk/scripts/tests
       - run: python3 -m unittest discover -s skills/qmk/scripts/tests
