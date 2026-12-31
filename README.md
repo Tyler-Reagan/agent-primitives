@@ -43,6 +43,7 @@ Lightweight Pi extensions live under [`extensions/`](extensions/):
 | [`answer.ts`](extensions/answer.ts) | `/answer` and `ctrl+.` extract the questions from the last assistant message into one fill-in `Q:`/`A:` editor, using the current model, and forward the completed answers as a user message |
 | [`loop.ts`](extensions/loop.ts) | `/loop` long-running objective mode: interactive setup dialog with objective, token budget, optional start-in-fork, pause/resume/edit/clear, auto-continuation, and a strict completion/blocked audit |
 | [`caffeinate.ts`](extensions/caffeinate.ts) | `/caffeinate` toggles macOS `caffeinate -i` to keep the machine awake for the session; stops on session shutdown |
+| [`bff-flow.ts`](extensions/bff-flow.ts) | `bff_flow` tool and `/bff-flow` command: renders an interactive bisecting timeline (Frontend left, gRPC proto seam center, Backend/Temporal/K8s right) to self-contained HTML |
 
 `/answer` and `/loop` setup use inline dialogs (no overlay; they replace the
 composer area) rather than popups. The inline-vs-popup convention lives in
