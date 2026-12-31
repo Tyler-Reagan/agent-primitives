@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { chmodSync, lstatSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { createInterface } from "node:readline";
 import type { AgentToolResult, ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
   renderBffFlowHtml,
@@ -42,7 +43,12 @@ const frontendSchema = {
   type: "object",
   properties: {
     view: { type: "string", description: "Screen, route, or UI component (e.g. VariantDetectionStep)." },
-    trigger: { type: "string", description: "User action or timer starting this step (e.g. Click Start Job, Poll 5s)." },
+    trigger: { type: "string", description: "What starts this step (e.g. Click Start Job, After PUT resolves, Check status every 5s)." },
+    triggerKind: {
+      type: "string",
+      enum: ["user", "auto", "poll", "event"],
+      description: "Actor/source starting this step: user (human click/submit), auto (code continuation with no new user action, e.g. callback/await/effect), poll (timer re-fetch), or event (server push/stream).",
+    },
     forms: { type: "string", description: "Form fields, inputs, or selections owned by this step." },
     state: { type: "string", description: "Client state transition or UI lock (e.g. design: DRAFT -> PROCESSING)." },
     clientWork: { type: "string", description: "Work handled in the browser without backend handoff (e.g. local validation, direct S3 PUT)." },
@@ -55,7 +61,7 @@ const backendSchema = {
   type: "object",
   properties: {
     service: { type: "string", description: "gRPC server, handler, or Temporal workflow (e.g. runs-server · PrimerJobs)." },
-    pipeline: { type: "array", items: { type: "string" }, description: "Ordered activity or handler steps rendered as an inline flow." },
+    pipeline: { type: "array", items: { type: "string" }, description: "Ordered activity or handler steps rendered as a vertical numbered stepper rail." },
     mutations: { type: "string", description: "Explicit DB, lock, or S3 writes (e.g. Mongo designs: status -> PROCESSING)." },
     compute: { type: "string", description: "Queue and compute target (e.g. Temporal primer-tt · EKS 8 CPU / 16Gi)." },
     summary: { type: "string", description: "Optional short note if needed beyond the structured slots." },
@@ -184,9 +190,24 @@ function writeAtomically(targetPath: string, content: string): void {
   }
 }
 
-function runOpener(command: string, args: string[], openTarget: OpenTarget): Promise<OpenResult> {
+type WindowListener = { onMessage: (data: unknown) => void; closed: AbortSignal };
+
+function runOpener(command: string, args: string[], openTarget: OpenTarget, listener?: WindowListener): Promise<OpenResult> {
   return new Promise((resolveResult) => {
-    const child = spawn(command, args, { detached: true, stdio: "ignore", windowsHide: true });
+    const child = spawn(command, args, { detached: true, stdio: listener ? ["ignore", "pipe", "ignore"] : "ignore", windowsHide: true });
+    if (listener && child.stdout) {
+      // glimpseui prints each window.glimpse.send(...) payload as one JSON line
+      const lines = createInterface({ input: child.stdout });
+      lines.on("line", (line) => {
+        let data: unknown;
+        try { data = JSON.parse(line); } catch { return; }
+        listener.onMessage(data);
+      });
+      const closeWindow = () => { lines.close(); child.kill(); };
+      listener.closed.addEventListener("abort", closeWindow, { once: true });
+      child.once("close", () => listener.closed.removeEventListener("abort", closeWindow));
+      (child.stdout as unknown as { unref(): void }).unref();
+    }
     let settled = false;
     const settle = (result: OpenResult) => {
       if (settled) return;
@@ -216,7 +237,7 @@ function runOpener(command: string, args: string[], openTarget: OpenTarget): Pro
   });
 }
 
-async function openFile(filePath: string, viewer: Viewer): Promise<OpenResult> {
+async function openFile(filePath: string, viewer: Viewer, listener?: WindowListener): Promise<OpenResult> {
   const openBrowser = async (): Promise<OpenResult> => {
     if (process.platform === "darwin") return runOpener("open", [filePath], "browser");
     if (process.platform === "linux") return runOpener("xdg-open", [filePath], "browser");
@@ -224,7 +245,7 @@ async function openFile(filePath: string, viewer: Viewer): Promise<OpenResult> {
     return { openAttempted: false, openStatus: "unsupported", openTarget: "browser" };
   };
   const openGlimpse = () =>
-    runOpener("glimpseui", ["--width", "1280", "--height", "900", "--title", "BFF Split Timeline", filePath], "glimpse");
+    runOpener("glimpseui", ["--width", "1280", "--height", "900", "--title", "BFF Split Timeline", filePath], "glimpse", listener);
 
   if (viewer === "browser") return openBrowser();
   if (viewer === "glimpse") return openGlimpse();
@@ -235,7 +256,15 @@ async function openFile(filePath: string, viewer: Viewer): Promise<OpenResult> {
   return { ...browserResult, fallbackFrom: "glimpse", fallbackError: glimpseResult.openError ?? "glimpseui failed" };
 }
 
-async function renderAndWrite(params: BffFlowParams): Promise<{ path: string; stepCount: number; grpcCount: number; openResult: OpenResult }> {
+type ResponseHost = {
+  onResponse: (markdown: string, page: string) => void;
+  closed: AbortSignal;
+};
+
+async function renderAndWrite(
+  params: BffFlowParams,
+  host?: ResponseHost,
+): Promise<{ path: string; stepCount: number; grpcCount: number; openResult: OpenResult }> {
   if (params.open !== undefined && typeof params.open !== "boolean") {
     throw new Error("open must be a boolean when provided");
   }
@@ -252,12 +281,25 @@ async function renderAndWrite(params: BffFlowParams): Promise<{ path: string; st
   }
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, filename);
-  writeAtomically(outPath, renderBffFlowHtml(spec));
+  // Only a page opened in Glimpse can send responses back into this session; browsers fall back to Copy reply.
+  const sendBack = Boolean(host) && params.open !== false && viewer !== "browser";
+  writeAtomically(outPath, renderBffFlowHtml(spec, { sendBack }));
+
+  const listener: WindowListener | undefined =
+    sendBack && host
+      ? {
+          onMessage: (data) => {
+            const d = data as { type?: unknown; markdown?: unknown } | null;
+            if (d?.type === "bff-flow:response" && typeof d.markdown === "string") host.onResponse(d.markdown, outPath);
+          },
+          closed: host.closed,
+        }
+      : undefined;
 
   const openResult: OpenResult =
     params.open === false
       ? { openAttempted: false, openStatus: "disabled" }
-      : await openFile(outPath, viewer);
+      : await openFile(outPath, viewer, listener);
 
   return {
     path: outPath,
@@ -268,26 +310,49 @@ async function renderAndWrite(params: BffFlowParams): Promise<{ path: string; st
 }
 
 export default function bffFlowExtension(pi: ExtensionAPI) {
+  // Close Glimpse windows on session shutdown so a late Send to agent never hits a stale pi handle.
+  const session = new AbortController();
+  pi.on("session_shutdown", () => session.abort());
+  const host: ResponseHost = {
+    onResponse: (markdown, page) =>
+      pi.sendMessage(
+        {
+          customType: "bff_flow_response",
+          content: `The reader replied on ${page}:\n\n${markdown}`,
+          display: true,
+          details: { page },
+        },
+        { triggerTurn: true, deliverAs: "followUp" },
+      ),
+    closed: session.signal,
+  };
+
   pi.registerTool<typeof bffFlowParameters, BffFlowDetails>({
     name: "bff_flow",
     label: "BFF Split Timeline",
     description:
-      "Render an interactive split-screen timeline (Frontend left, gRPC seam center, Backend right) to self-contained HTML in ~/.agent/diagrams/.",
+      "Render an interactive split-screen timeline (Frontend left, gRPC seam center, Backend right) to self-contained HTML in ~/.agent/diagrams/ with inline reader feedback (Send to agent in Glimpse, Copy reply in browser).",
     promptSnippet: "Visualize a frontend <-> gRPC <-> backend product flow as an interactive bisecting timeline.",
     promptGuidelines: [
       "Use bff_flow when the user wants to visualize how a UI flow handles client state locally and hands off over gRPC protos to a BFF, Temporal workflows, K8s jobs, or other backend services.",
-      "Inspect the actual UI components, .proto definitions, and backend handlers first so RPC names, JSON message shapes, and state fields match the code.",
-      "Populate the explicit Frontend slots (view, trigger, forms, state, clientWork) and Backend slots (service, pipeline, mutations, compute) plus JSON objects for grpc request/response instead of prose.",
+      "Before rendering, investigate the actual UI components, .proto definitions, and backend handlers/workflows so every RPC name, JSON payload shape, trigger, and state field matches the code.",
+      "Normalize the diagram across all steps: use consistent Service.Method names for every gRPC RPC (never mix bare Method names with Service.Method), and set triggerKind (user, auto, poll, or event) on every frontend trigger when verified.",
+      "Never fabricate or silently drop missing information. Leave unverified protoFile, request, response, triggerKind, or Service prefixes unset so the renderer flags them visibly as gaps to verify, and summarize those gaps in your reply.",
+      "Populate the explicit Frontend slots (view, trigger, triggerKind, forms, state, clientWork) and Backend slots (service, pipeline, mutations, compute) plus JSON objects for grpc request/response instead of prose.",
+      "Use viewer='glimpse' when the user wants feedback sent directly back into this chat; browser mode copies the formatted reply to clipboard.",
     ],
     parameters: bffFlowParameters,
     executionMode: "sequential",
     async execute(_toolCallId: string, params: BffFlowParams, signal?: AbortSignal): Promise<AgentToolResult<BffFlowDetails>> {
       signal?.throwIfAborted();
       const viewer: Viewer = params.viewer ?? "browser";
-      const { path, stepCount, grpcCount, openResult } = await renderAndWrite({ ...params, viewer });
+      const { path, stepCount, grpcCount, openResult } = await renderAndWrite({ ...params, viewer }, host);
       let text = `Wrote ${path} (${stepCount} steps, ${grpcCount} gRPC handoffs).`;
       if (openResult.openStatus === "dispatched") {
         text += ` Opened in ${openResult.openTarget}.`;
+        if (openResult.openTarget === "glimpse") {
+          text += " When the reader presses Send to agent, their feedback arrives here as a message.";
+        }
       } else if (openResult.openStatus === "failed") {
         text += ` Open failed (${openResult.openTarget}): ${openResult.openError ?? "unknown error"}.`;
       }
@@ -303,12 +368,15 @@ export default function bffFlowExtension(pi: ExtensionAPI) {
     handler: async (args, ctx) => {
       const target = args.trim();
       if (target === "demo") {
-        const { path, openResult } = await renderAndWrite({
-          filename: "bff-flow-demo.html",
-          flow: sampleBffFlowSpec(),
-          open: true,
-          viewer: "browser",
-        });
+        const { path, openResult } = await renderAndWrite(
+          {
+            filename: "bff-flow-demo.html",
+            flow: sampleBffFlowSpec(),
+            open: true,
+            viewer: "browser",
+          },
+          host,
+        );
         const status =
           openResult.openStatus === "dispatched"
             ? `Opened demo timeline: ${path}`

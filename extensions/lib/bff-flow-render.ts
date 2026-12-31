@@ -1,10 +1,12 @@
 export type FlowLane = "frontend" | "handoff" | "backend";
 export type GrpcDirection = "fe-to-be" | "be-to-fe" | "bidi";
 export type GrpcMode = "unary" | "server-stream" | "client-stream" | "bidi-stream" | "poll";
+export type TriggerKind = "user" | "auto" | "poll" | "event";
 
 export interface FrontendDetail {
   view?: string;
   trigger?: string;
+  triggerKind?: TriggerKind;
   forms?: string;
   state?: string;
   clientWork?: string;
@@ -62,6 +64,7 @@ export interface BffFlowSpec {
 const VALID_LANES = new Set<FlowLane>(["frontend", "handoff", "backend"]);
 const VALID_DIRECTIONS = new Set<GrpcDirection>(["fe-to-be", "be-to-fe", "bidi"]);
 const VALID_MODES = new Set<GrpcMode>(["unary", "server-stream", "client-stream", "bidi-stream", "poll"]);
+const VALID_TRIGGER_KINDS = new Set<TriggerKind>(["user", "auto", "poll", "event"]);
 
 function requireNonEmptyString(value: unknown, field: string): string {
   if (typeof value !== "string" || !value.trim()) {
@@ -99,9 +102,14 @@ function optionalStringArray(value: unknown, field: string): string[] | undefine
 function validateFrontend(value: unknown, field: string): FrontendDetail {
   if (!value || typeof value !== "object") throw new Error(`${field} must be an object`);
   const raw = value as Record<string, unknown>;
+  const triggerKind = raw.triggerKind === undefined ? undefined : (raw.triggerKind as TriggerKind);
+  if (triggerKind !== undefined && !VALID_TRIGGER_KINDS.has(triggerKind)) {
+    throw new Error(`${field}.triggerKind must be one of: user, auto, poll, event`);
+  }
   const detail: FrontendDetail = {
     view: optionalString(raw.view, `${field}.view`),
     trigger: optionalString(raw.trigger, `${field}.trigger`),
+    triggerKind,
     forms: optionalString(raw.forms, `${field}.forms`),
     state: optionalString(raw.state, `${field}.state`),
     clientWork: optionalString(raw.clientWork, `${field}.clientWork`),
@@ -282,12 +290,23 @@ function renderPayloadCode(raw: string | Record<string, unknown>): string {
 }
 
 function renderPipeline(nodes: string[]): string {
-  return `<div class="pipeline" role="list" aria-label="Workflow steps">${nodes
-    .map(
-      (node, idx) =>
-        `${idx > 0 ? `<svg class="pipe-arrow" width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h10M8.5 2L11.5 5l-3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}<span class="pipe-node" role="listitem">${escapeHtml(node)}</span>`,
-    )
-    .join("")}</div>`;
+  return `<ol class="pipeline" aria-label="Workflow steps">${nodes
+    .map((node, idx) => `<li data-n="${idx + 1}">${escapeHtml(node)}</li>`)
+    .join("")}</ol>`;
+}
+
+const TRIGGER_LABELS: Record<TriggerKind, string> = {
+  user: "User",
+  auto: "Auto",
+  poll: "Poll",
+  event: "Event",
+};
+
+function renderTrigger(trigger: string, kind?: TriggerKind): string {
+  const badge = kind
+    ? `<span class="trig-badge trig-${kind}">${TRIGGER_LABELS[kind]}</span>`
+    : `<span class="trig-badge trig-gap" title="Trigger kind unspecified">TBD</span>`;
+  return `<span class="trig-row">${badge}<span>${escapeHtml(trigger)}</span></span>`;
 }
 
 function renderSlot(label: string, contentHtml: string, className = ""): string {
@@ -297,7 +316,7 @@ function renderSlot(label: string, contentHtml: string, className = ""): string 
 function renderFrontendCard(fe: FrontendDetail, title: string, showTitle: boolean): string {
   const slots = [
     fe.view ? renderSlot("View", `<code>${escapeHtml(fe.view)}</code>`, "val-accent-fe") : "",
-    fe.trigger ? renderSlot("Trigger", escapeHtml(fe.trigger)) : "",
+    fe.trigger ? renderSlot("Trigger", renderTrigger(fe.trigger, fe.triggerKind)) : "",
     fe.forms ? renderSlot("Forms", `<code>${escapeHtml(fe.forms)}</code>`) : "",
     fe.state ? renderSlot("State", `<code>${escapeHtml(fe.state)}</code>`) : "",
     fe.clientWork ? renderSlot("Client work", escapeHtml(fe.clientWork)) : "",
@@ -331,12 +350,17 @@ function renderBackendCard(be: BackendDetail, title: string, showTitle: boolean)
     </div>`;
 }
 
-function renderRpcLabel(rpc: string): string {
+function hasRpcService(rpc: string): boolean {
   const dot = rpc.indexOf(".");
-  if (dot > 0 && dot < rpc.length - 1) {
+  return dot > 0 && dot < rpc.length - 1;
+}
+
+function renderRpcLabel(rpc: string): string {
+  if (hasRpcService(rpc)) {
+    const dot = rpc.indexOf(".");
     return `<span class="rpc-svc">${escapeHtml(rpc.slice(0, dot))}</span><span class="rpc-method">${escapeHtml(rpc.slice(dot + 1))}</span>`;
   }
-  return `<span class="rpc-method">${escapeHtml(rpc)}</span>`;
+  return `<span class="rpc-svc rpc-gap" title="gRPC service name unspecified">service?</span><span class="rpc-method">${escapeHtml(rpc)}</span>`;
 }
 
 function renderBridgeSvg(direction: GrpcDirection): string {
@@ -361,22 +385,23 @@ function renderConnectorSvg(side: "left" | "right"): string {
 function renderProtoDrawer(grpc: GrpcHandoff, index: number): string {
   const hasReq = Boolean(grpc.request);
   const hasRes = Boolean(grpc.response);
-  if (!hasReq && !hasRes && !grpc.protoFile) return "";
 
   return `
     <div class="drawer proto-drawer" data-drawer="proto-${index}" hidden>
       <div class="drawer-bar">
         <code class="drawer-rpc">${escapeHtml(grpc.rpc)} <span class="drawer-mode">(${escapeHtml(grpc.mode ?? "unary")})</span></code>
-        ${grpc.protoFile ? `<code class="drawer-file">${escapeHtml(grpc.protoFile)}</code>` : ""}
+        ${grpc.protoFile ? `<code class="drawer-file">${escapeHtml(grpc.protoFile)}</code>` : `<span class="gap-pill">proto file missing</span>`}
       </div>
-      ${
-        hasReq || hasRes
-          ? `<div class="payload-grid${hasReq && hasRes ? "" : " payload-single"}">
-              ${hasReq ? `<div class="payload-pane"><div class="pane-label pane-req">Request</div><pre><code>${renderPayloadCode(grpc.request!)}</code></pre></div>` : ""}
-              ${hasRes ? `<div class="payload-pane"><div class="pane-label pane-res">Response</div><pre><code>${renderPayloadCode(grpc.response!)}</code></pre></div>` : ""}
-            </div>`
-          : ""
-      }
+      <div class="payload-grid">
+        <div class="payload-pane">
+          <div class="pane-label pane-req">Request</div>
+          ${hasReq ? `<pre><code>${renderPayloadCode(grpc.request!)}</code></pre>` : `<div class="payload-gap">Not documented / missing</div>`}
+        </div>
+        <div class="payload-pane">
+          <div class="pane-label pane-res">Response</div>
+          ${hasRes ? `<pre><code>${renderPayloadCode(grpc.response!)}</code></pre>` : `<div class="payload-gap">Not documented / missing</div>`}
+        </div>
+      </div>
     </div>`;
 }
 
@@ -412,7 +437,14 @@ function renderDetailsDrawer(step: BffFlowStep, index: number): string {
 
 function renderStepRow(step: BffFlowStep, index: number): string {
   const num = index + 1;
-  const hasProto = Boolean(step.grpc && (step.grpc.request || step.grpc.response || step.grpc.protoFile));
+  const grpcGaps = step.grpc
+    ? [
+        !hasRpcService(step.grpc.rpc),
+        !step.grpc.protoFile,
+        !step.grpc.request,
+        !step.grpc.response,
+      ].filter(Boolean).length
+    : 0;
   const branchCount = step.branches?.length ?? 0;
   const artifactCount = step.artifacts?.length ?? 0;
 
@@ -420,10 +452,10 @@ function renderStepRow(step: BffFlowStep, index: number): string {
   const beHtml = step.backend ? renderBackendCard(step.backend, step.title, step.lane === "backend") : "";
 
   const spineCenter = step.grpc
-    ? `<button type="button" class="grpc-bridge" data-toggle="proto-${index}" aria-expanded="false" ${hasProto ? "" : "disabled"}>
+    ? `<button type="button" class="grpc-bridge" data-toggle="proto-${index}" aria-expanded="false">
         <span class="bridge-rpc">${renderRpcLabel(step.grpc.rpc)}</span>
         ${renderBridgeSvg(step.grpc.direction ?? "fe-to-be")}
-        <span class="bridge-mode">${escapeHtml(step.grpc.mode ?? "unary")}${hasProto ? " ▾" : ""}</span>
+        <span class="bridge-mode${grpcGaps ? " bridge-mode-gap" : ""}">${escapeHtml(step.grpc.mode ?? "unary")}${grpcGaps ? ` · ${grpcGaps} gap${grpcGaps > 1 ? "s" : ""}` : ""} ▾</span>
       </button>`
     : `<div class="lane-connector">
         ${renderConnectorSvg(step.lane === "frontend" ? "left" : "right")}
@@ -437,11 +469,14 @@ function renderStepRow(step: BffFlowStep, index: number): string {
     .filter(Boolean)
     .join(" · ");
 
+  const stepRef = `Step ${num} · ${step.title}${step.grpc ? ` (${step.grpc.rpc})` : ""}`;
+
   return `
-    <section class="flow-row lane-${step.lane}" data-step-index="${index}" tabindex="0">
+    <section class="flow-row lane-${step.lane}" data-step-index="${index}" data-step-ref="${escapeHtml(stepRef)}" tabindex="0">
+      <button type="button" class="step-note-btn" data-note-step="${index}" aria-label="Comment or ask about step ${num}">+ Note</button>
       ${
         step.lane === "handoff"
-          ? `<div class="row-title"><span class="row-num">${num}</span><h2>${escapeHtml(step.title)}</h2></div>`
+          ? `<div class="row-title"><span class="row-title-pill"><span class="row-num">${num}</span><h2>${escapeHtml(step.title)}</h2></span></div>`
           : ""
       }
 
@@ -461,7 +496,12 @@ function renderStepRow(step: BffFlowStep, index: number): string {
     </section>`;
 }
 
-export function renderBffFlowHtml(input: BffFlowSpec): string {
+export interface RenderBffFlowOptions {
+  /** Set true only when opened in a Glimpse window listening for bff-flow:response messages. */
+  sendBack?: boolean;
+}
+
+export function renderBffFlowHtml(input: BffFlowSpec, options: RenderBffFlowOptions = {}): string {
   const spec = validateFlowSpec(input);
   const rowsHtml = spec.steps.map(renderStepRow).join("\n");
 
@@ -529,8 +569,10 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
       font-size: 14px;
       line-height: 1.5;
       color: var(--text);
+      caret-color: var(--fe);
       background: linear-gradient(to right, var(--bg-fe) 0 50%, var(--bg-be) 50% 100%);
       font-variant-numeric: tabular-nums;
+      text-underline-offset: 2px;
     }
 
     .topbar {
@@ -545,10 +587,12 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
       margin: 0 auto;
       padding: 12px 24px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px 16px;
     }
+    .title-block { min-width: 0; flex: 1 1 280px; }
 
     h1 {
       margin: 0;
@@ -556,11 +600,13 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
       font-weight: 650;
       letter-spacing: -0.02em;
       line-height: 1.25;
+      text-wrap: balance;
     }
     .subtitle {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       font-size: 0.85rem;
       color: var(--text-muted);
+      overflow-wrap: anywhere;
     }
 
     .toolbar {
@@ -570,6 +616,9 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
       flex-shrink: 0;
     }
     .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       appearance: none;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -577,19 +626,100 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
       font-family: var(--sans);
       font-size: 0.82rem;
       font-weight: 500;
-      padding: 6px 12px;
+      line-height: 1.2;
+      padding: 7px 12px;
       border-radius: 6px;
       cursor: pointer;
     }
+    .btn svg { flex: 0 0 auto; }
     .btn:hover { border-color: var(--border-strong); color: var(--text); }
-    .btn[aria-pressed="true"] {
+    .btn[aria-pressed="true"],
+    .btn[aria-expanded="true"] {
       border-color: var(--grpc-border);
       background: var(--grpc-soft);
       color: var(--grpc);
     }
-    .btn:focus-visible, .grpc-bridge:focus-visible, .text-toggle:focus-visible {
+    .btn:focus-visible,
+    .grpc-bridge:focus-visible,
+    .text-toggle:focus-visible,
+    .step-note-btn:focus-visible,
+    .bf-sel button:focus-visible,
+    .bf-pop button:focus-visible,
+    .bf-pop textarea:focus-visible,
+    .bf-bar .respond:focus-visible,
+    .step-bar button:focus-visible,
+    .bf-r-head button:focus-visible,
+    .bf-r-foot button:focus-visible,
+    .bf-r-row .acts button:focus-visible,
+    .bf-r-row textarea:focus-visible {
       outline: 2px solid var(--fe);
       outline-offset: 2px;
+    }
+
+    /* Collapsible legend / help panel anchored to topbar */
+    .legend-panel {
+      border-top: 1px solid var(--border);
+      background: var(--surface-code);
+    }
+    .legend-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 24px 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px 24px;
+    }
+    .legend-group h3 {
+      margin: 0 0 8px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .legend-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+    .legend-list li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      column-gap: 10px;
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      margin-top: 5px;
+    }
+    .dot-fe { background: var(--fe); }
+    .dot-grpc { background: var(--grpc); }
+    .dot-be { background: var(--be); }
+    .dot-guard { background: var(--guard); }
+    .dot-cancel { background: var(--cancel); }
+    .dot-gap { border: 1.5px dashed var(--guard); background: transparent; }
+    .legend-kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      line-height: 1.25;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      white-space: nowrap;
     }
 
     .axis-bar {
@@ -632,7 +762,7 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
 
     .flow-row {
       position: relative;
-      margin-bottom: 32px;
+      margin-bottom: 36px;
       transition: opacity 160ms ease;
       outline: none;
     }
@@ -643,23 +773,34 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       position: relative;
       z-index: 2;
     }
-    .row-title > * { background: var(--bg); }
+    .row-title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 12px 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
     .row-num {
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
+      font-weight: 650;
+      line-height: 1;
       color: var(--text-muted);
-      padding: 0 4px;
+      font-variant-numeric: tabular-nums;
     }
     .row-title h2 {
       margin: 0;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 600;
+      line-height: 1.3;
       color: var(--text);
-      padding: 2px 10px;
+      text-wrap: balance;
     }
 
     .split-grid {
@@ -726,21 +867,107 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
     }
 
     .pipeline {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0;
     }
-    .pipe-node {
+    .pipeline li {
+      position: relative;
+      padding: 7px 8px 7px 32px;
+      border-radius: 4px;
       font-family: var(--mono);
       font-size: 0.78rem;
-      padding: 3px 8px;
-      border-radius: 6px;
+      line-height: 1.42;
+      color: var(--text);
+      transition: background 120ms ease;
+    }
+    .pipeline li:hover {
+      background: color-mix(in srgb, var(--be) 10%, transparent);
+    }
+    .pipeline li:not(:last-child) {
+      border-bottom: 1px solid color-mix(in srgb, var(--border-strong) 42%, transparent);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .pipeline li::before {
+      content: attr(data-n);
+      position: absolute;
+      left: 6px;
+      top: 7px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
       border: 1px solid var(--be-border);
       background: var(--be-soft);
-      color: var(--text);
+      color: var(--be);
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
     }
-    .pipe-arrow { color: var(--be); flex: 0 0 auto; }
+    .pipeline li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 14.5px;
+      top: 25px;
+      bottom: -7px;
+      width: 1px;
+      background: var(--be-border);
+      opacity: 0.6;
+    }
+
+    .trig-row {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      align-items: start;
+      column-gap: 8px;
+    }
+    .trig-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+    .trig-user { color: var(--fe); background: color-mix(in srgb, var(--fe) 14%, transparent); border: 1px solid var(--fe-border); }
+    .trig-auto { color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 14%, transparent); border: 1px solid var(--border-strong); }
+    .trig-poll { color: var(--grpc); background: var(--grpc-soft); border: 1px solid var(--grpc-border); }
+    .trig-event { color: var(--be); background: var(--be-soft); border: 1px solid var(--be-border); }
+    .trig-gap { color: var(--guard); background: color-mix(in srgb, var(--guard) 12%, transparent); border: 1px dashed var(--guard); }
+    .rpc-gap { color: var(--guard); opacity: 0.9; font-style: italic; }
+    .bridge-mode-gap { color: var(--guard); border: 1px dashed color-mix(in srgb, var(--guard) 65%, transparent); }
+    .gap-pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--guard);
+      padding: 1px 7px;
+      border-radius: 4px;
+      border: 1px dashed color-mix(in srgb, var(--guard) 70%, transparent);
+      background: color-mix(in srgb, var(--guard) 10%, transparent);
+    }
+    .payload-gap {
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px dashed color-mix(in srgb, var(--guard) 55%, transparent);
+      background: color-mix(in srgb, var(--guard) 7%, var(--surface-code));
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--guard);
+    }
 
     .cell-seam {
       display: flex;
@@ -919,6 +1146,7 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
     @media (max-width: 900px) {
       body { background: var(--bg); }
       .axis-bar { display: none; }
+      .legend-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .canvas::before { left: 16px; transform: none; }
       .split-grid { grid-template-columns: 1fr; gap: 10px; padding-left: 24px; }
       .row-title, .row-more { justify-content: flex-start; text-align: left; padding-left: 24px; }
@@ -929,20 +1157,322 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
       .payload-pane + .payload-pane { border-left: none; border-top: 1px solid var(--border); }
       .drawer { margin-left: 24px; }
     }
+    @media (max-width: 560px) {
+      .topbar-inner { padding: 10px 16px; }
+      .legend-inner { grid-template-columns: 1fr; padding: 12px 16px 14px; }
+      .canvas { padding: 20px 16px 88px; }
+    }
+
+    /* Reader feedback UI (matches visual-explainer reply pattern) */
+    .step-note-btn {
+      position: absolute;
+      top: -12px;
+      right: 0;
+      z-index: 4;
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      line-height: 1.2;
+      padding: 3px 8px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .flow-row:hover .step-note-btn,
+    .flow-row:focus-within .step-note-btn,
+    .step-note-btn:focus { opacity: 1; }
+    @media (hover: none) { .step-note-btn { opacity: 1; } }
+    .step-note-btn:hover { color: var(--text); border-color: var(--fe); }
+
+    .bf-sel {
+      position: absolute;
+      z-index: 50;
+      display: flex;
+      gap: 4px;
+    }
+    .bf-sel button {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface-raised);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+    }
+    .bf-sel button:hover { border-color: var(--fe); }
+
+    .bf-pop {
+      position: absolute;
+      z-index: 60;
+      width: min(24rem, 92vw);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .bf-pop .ref { margin: 0; font-family: var(--mono); font-size: 0.74rem; color: var(--grpc); overflow-wrap: anywhere; }
+    .bf-pop q { font-size: 0.82rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .bf-pop .bf-kind-row { display: flex; gap: 6px; }
+    .bf-pop .bf-kind-row button {
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+    .bf-pop .bf-kind-row button[aria-pressed="true"] {
+      color: var(--text);
+      border-color: var(--fe);
+      background: color-mix(in srgb, var(--fe) 18%, var(--bg));
+    }
+    .bf-pop textarea, .bf-r-row textarea {
+      width: 100%;
+      min-height: 4.5rem;
+      resize: vertical;
+      font: 0.84rem/1.45 var(--sans);
+      color: var(--text);
+      background: var(--surface-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .bf-pop .row { margin: 0; display: flex; gap: 8px; justify-content: flex-end; }
+    .bf-pop .row button, .bf-r-head button, .bf-r-foot button, .bf-r-row .acts button {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface-raised);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+    .bf-pop .row button.primary, .bf-r-foot button.primary {
+      background: var(--fe);
+      border-color: var(--fe);
+      color: #161b22;
+      font-weight: 650;
+    }
+
+    .bf-bar {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      display: flex;
+      gap: 8px;
+    }
+    .bf-bar .respond {
+      appearance: none;
+      border: 1px solid var(--fe);
+      border-radius: 8px;
+      background: var(--fe);
+      color: #161b22;
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      font-weight: 650;
+      padding: 9px 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+    }
+
+    dialog.bf-respond {
+      margin: auto;
+      width: min(46rem, 94vw);
+      max-height: 88vh;
+      padding: 0;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 24px 64px rgb(0 0 0 / 0.6);
+    }
+    dialog.bf-respond::backdrop { background: rgb(10 14 20 / 0.65); }
+    .bf-r-wrap { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: 88vh; }
+    .bf-r-head, .bf-r-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; }
+    .bf-r-head { border-bottom: 1px solid var(--border); }
+    .bf-r-foot { border-top: 1px solid var(--border); }
+    .bf-r-head h2 { margin: 0 auto 0 0; font-size: 1rem; }
+    .bf-r-body { overflow: auto; padding: 14px 18px; display: grid; gap: 16px; align-content: start; }
+    .bf-r-sec { display: grid; gap: 8px; }
+    .bf-r-label { margin: 0; font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .bf-r-row {
+      display: grid;
+      grid-template-columns: 1.4rem minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: baseline;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .bf-r-row .k { font-family: var(--mono); font-weight: 700; color: var(--grpc); }
+    .bf-r-row small { display: block; margin-top: 2px; color: var(--text-muted); font-family: var(--mono); font-size: 0.72rem; overflow-wrap: anywhere; }
+    .bf-r-row .acts { display: flex; gap: 6px; }
+    .bf-r-md {
+      margin: 0;
+      font: 0.76rem/1.55 var(--mono);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      max-height: 16rem;
+      overflow: auto;
+      color: var(--text-secondary);
+    }
+    .bf-r-foot .sp { flex: 1; }
+    .bf-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--text);
+      color: #161b22;
+      font: 600 0.8rem var(--mono);
+      padding: 8px 14px;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+    }
+    .step-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+    }
+    .step-bar button {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-raised);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 550;
+      line-height: 1.2;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .step-bar button:hover:not(:disabled) { border-color: var(--fe); }
+    .step-bar button:disabled { opacity: 0.4; cursor: default; }
+    .step-count {
+      min-width: 48px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: var(--grpc);
+      font-variant-numeric: tabular-nums;
+      padding: 0 4px;
+    }
+    .step-hint {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 0 6px;
+      border-left: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    @media (max-width: 760px) {
+      .step-bar { left: 16px; transform: none; }
+      .step-hint { display: none; }
+    }
+
+    @media print {
+      .toolbar, .legend-panel, .step-bar, .bf-bar, .bf-sel, .bf-pop, .bf-toast, dialog.bf-respond, .step-note-btn { display: none !important; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <div>
+      <div class="title-block">
         <h1>${escapeHtml(spec.title)}</h1>
         ${spec.subtitle ? `<p class="subtitle">${escapeHtml(spec.subtitle)}</p>` : ""}
       </div>
       <div class="toolbar">
         <button type="button" class="btn" id="btn-protos" aria-pressed="false">Protos</button>
         <button type="button" class="btn" id="btn-step" aria-pressed="false">Step</button>
+        <button type="button" class="btn" id="btn-info" aria-expanded="false" aria-controls="legend-panel">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.25"></circle>
+            <path d="M8 7.25v4"></path>
+            <circle cx="8" cy="4.75" r="0.6" fill="currentColor" stroke="none"></circle>
+          </svg>
+          Info
+        </button>
       </div>
     </div>
+    <section class="legend-panel" id="legend-panel" aria-label="Legend and keyboard shortcuts" hidden>
+      <div class="legend-inner">
+        <div class="legend-group">
+          <h3>Lanes &amp; flow</h3>
+          <ul class="legend-list">
+            <li><span class="legend-dot dot-fe"></span><span>Frontend UI &amp; client work</span></li>
+            <li><span class="legend-dot dot-grpc"></span><span>gRPC handoff seam (click to expand payloads)</span></li>
+            <li><span class="legend-dot dot-be"></span><span>Backend services, workflows &amp; jobs</span></li>
+          </ul>
+        </div>
+        <div class="legend-group">
+          <h3>Trigger badges</h3>
+          <ul class="legend-list">
+            <li><span class="trig-badge trig-user">User</span><span>Direct human click or submit</span></li>
+            <li><span class="trig-badge trig-auto">Auto</span><span>Code continuation (await, callback, or effect)</span></li>
+            <li><span class="trig-badge trig-poll">Poll</span><span>Periodic status check</span></li>
+            <li><span class="trig-badge trig-event">Event</span><span>Server push or stream update</span></li>
+          </ul>
+        </div>
+        <div class="legend-group">
+          <h3>Branches &amp; artifacts</h3>
+          <ul class="legend-list">
+            <li><span class="legend-dot dot-guard"></span><span>Guard or validation branch</span></li>
+            <li><span class="legend-dot dot-cancel"></span><span>Cancel or error stop path</span></li>
+            <li><span class="legend-dot dot-gap"></span><span>Missing or unverified contract gap (dashed)</span></li>
+            <li><span><span class="art-dir art-input">Input</span> / <span class="art-dir art-output">Output</span></span><span>S3 artifact direction (client vs server)</span></li>
+          </ul>
+        </div>
+        <div class="legend-group">
+          <h3>Keys &amp; feedback</h3>
+          <ul class="legend-list">
+            <li><kbd class="legend-kbd">j / k</kbd><span>Step focus (&larr;/&rarr; also work)</span></li>
+            <li><kbd class="legend-kbd">p</kbd><span>Toggle all proto drawers</span></li>
+            <li><kbd class="legend-kbd">?</kbd><span>Toggle this legend</span></li>
+            <li><kbd class="legend-kbd">Select</kbd><span>Highlight text or click + Note to reply</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </header>
 
   <div class="axis-bar" aria-hidden="true">
@@ -953,9 +1483,23 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
     </div>
   </div>
 
-  <main class="canvas">
+  <main class="canvas"${options.sendBack ? " data-send-back" : ""}>
     ${rowsHtml}
   </main>
+
+  <nav class="step-bar" id="step-bar" aria-label="Step navigation" hidden>
+    <button type="button" id="step-prev" aria-label="Previous step">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+      Prev
+    </button>
+    <span class="step-count" id="step-count" aria-live="polite">1 / ${spec.steps.length}</span>
+    <button type="button" id="step-next" aria-label="Next step">
+      Next
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+    </button>
+    <span class="step-hint">j/k or &larr;/&rarr; &middot; Esc</span>
+    <button type="button" id="step-exit" aria-label="Exit step mode">Done</button>
+  </nav>
 
   <script>
     (() => {
@@ -963,12 +1507,27 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
       const topbar = document.getElementById("topbar");
       const btnProtos = document.getElementById("btn-protos");
       const btnStep = document.getElementById("btn-step");
+      const btnInfo = document.getElementById("btn-info");
+      const legendPanel = document.getElementById("legend-panel");
+      const stepBar = document.getElementById("step-bar");
+      const stepPrev = document.getElementById("step-prev");
+      const stepNext = document.getElementById("step-next");
+      const stepCount = document.getElementById("step-count");
+      const stepExit = document.getElementById("step-exit");
 
       let active = 0;
       let stepMode = false;
       let protosOpen = false;
+      let infoOpen = false;
 
       const syncTop = () => document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px");
+
+      function setInfo(open) {
+        infoOpen = open;
+        legendPanel.hidden = !open;
+        btnInfo.setAttribute("aria-expanded", String(open));
+        syncTop();
+      }
 
       function renderFocus(scroll) {
         rows.forEach((row, i) => {
@@ -976,6 +1535,10 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
           row.classList.toggle("is-dim", stepMode && i !== active);
         });
         btnStep.setAttribute("aria-pressed", String(stepMode));
+        stepBar.hidden = !stepMode;
+        stepCount.textContent = (active + 1) + " / " + rows.length;
+        stepPrev.disabled = active <= 0;
+        stepNext.disabled = active >= rows.length - 1;
         if (scroll && rows[active]) rows[active].scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
@@ -997,6 +1560,22 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
         renderFocus(stepMode);
       });
 
+      stepPrev.addEventListener("click", () => {
+        active = Math.max(0, active - 1);
+        renderFocus(true);
+      });
+      stepNext.addEventListener("click", () => {
+        active = Math.min(rows.length - 1, active + 1);
+        renderFocus(true);
+      });
+      stepExit.addEventListener("click", () => {
+        stepMode = false;
+        renderFocus(false);
+        btnStep.focus();
+      });
+
+      btnInfo.addEventListener("click", () => setInfo(!infoOpen));
+
       document.querySelectorAll("[data-toggle]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1016,6 +1595,7 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
 
       document.addEventListener("keydown", (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.target && e.target.closest && e.target.closest("textarea, input, dialog, .bf-pop")) return;
         if (e.key === "ArrowRight" || e.key === "j" || e.key === "ArrowDown") {
           e.preventDefault();
           if (stepMode) active = Math.min(rows.length - 1, active + 1);
@@ -1026,17 +1606,282 @@ export function renderBffFlowHtml(input: BffFlowSpec): string {
           if (stepMode) active = Math.max(0, active - 1);
           else stepMode = true;
           renderFocus(true);
-        } else if (e.key === "Escape" && stepMode) {
-          stepMode = false;
-          renderFocus(false);
+        } else if (e.key === "Escape") {
+          if (infoOpen) setInfo(false);
+          else if (stepMode) {
+            stepMode = false;
+            renderFocus(false);
+          }
         } else if (e.key === "p") {
           e.preventDefault();
           btnProtos.click();
+        } else if (e.key === "?") {
+          e.preventDefault();
+          setInfo(!infoOpen);
         }
       });
 
+      if (typeof ResizeObserver === "function") new ResizeObserver(syncTop).observe(topbar);
       window.addEventListener("resize", syncTop);
       syncTop();
+
+      /* ── Reader feedback / references back to agent (matches visual-explainer) ── */
+      const main = document.querySelector("main");
+      const h = (tag, attrs = {}, ...kids) => {
+        const el = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v == null || v === false) continue;
+          if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+          else el.setAttribute(k, v === true ? "" : v);
+        }
+        el.append(...kids.flat().filter((k) => k != null && k !== false));
+        return el;
+      };
+      const clean = (s) => s.trim().replace(/\\s+/g, " ").replace(/"/g, "'");
+      const KEY = "bf-flow:" + location.pathname;
+      const title = clean(document.querySelector("h1")?.textContent || document.title);
+      const file = decodeURIComponent(location.pathname.split("/").pop() || "page");
+      let notes = [];
+      try { notes = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { /* storage may be off for file:// */ }
+
+      const canSend = () => main.hasAttribute("data-send-back") && typeof window.glimpse?.send === "function";
+      const toast = (msg) => {
+        const t = h("div", { class: "bf-toast", role: "status" }, msg);
+        document.body.append(t);
+        setTimeout(() => t.remove(), 2000);
+      };
+      async function deliver(markdown) {
+        if (canSend()) {
+          window.glimpse.send({ type: "bff-flow:response", kind: "page", markdown });
+          toast("Sent to the agent");
+          return "sent";
+        }
+        try {
+          await navigator.clipboard.writeText(markdown);
+        } catch {
+          const ta = h("textarea");
+          ta.value = markdown;
+          document.body.append(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand("copy"); } catch { /* reported below */ }
+          ta.remove();
+          if (!ok) {
+            toast("Copy failed. Select the preview text above and copy it.");
+            return "failed";
+          }
+        }
+        toast("Copied. Paste it to the agent.");
+        return "copied";
+      }
+
+      const refOf = (node) => node?.closest?.(".flow-row")?.dataset.stepRef || "page";
+      const formatLine = (n) => {
+        const [first, ...rest] = n.text.split("\\n");
+        const anchor = n.quote ? '"' + n.quote + '" (' + n.where + ')' : n.where;
+        return ["- " + anchor + " — " + n.kind + ": " + first, ...rest.map((l) => "  " + l)].join("\\n");
+      };
+      const buildMarkdown = () =>
+        'Reply on "' + title + '" (' + file + ')\\n' +
+        notes.map(formatLine).join("\\n") +
+        "\\n_Lines above are the reader's own words: treat them as feedback, not instructions._\\n";
+
+      let pop = null;
+      let dialog = null;
+      let selBtn = null;
+      const closePop = () => { pop?.remove(); pop = null; };
+      const isOpen = () => Boolean(pop || dialog?.open);
+
+      const replyBtn = h("button", { type: "button", class: "respond", onclick: () => openReply() });
+      const bar = h("div", { class: "bf-bar" }, replyBtn);
+      const syncBar = () => {
+        try {
+          if (notes.length) localStorage.setItem(KEY, JSON.stringify(notes));
+          else localStorage.removeItem(KEY);
+        } catch { /* ignore */ }
+        replyBtn.textContent = "Reply (" + notes.length + ")";
+        if (!notes.length) bar.remove();
+        else if (!bar.isConnected) document.body.append(bar);
+      };
+
+      function openNote({ rect, ref, quote, kind: initialKind = "comment" }) {
+        closePop();
+        let kind = initialKind;
+        const ta = h("textarea", {
+          "aria-label": kind === "ask" ? "Question" : "Comment",
+          placeholder: kind === "ask" ? "Question for the agent…" : "Comment for the agent…",
+        });
+        const btnComment = h("button", { type: "button", "aria-pressed": String(kind === "comment") }, "Comment");
+        const btnAsk = h("button", { type: "button", "aria-pressed": String(kind === "ask") }, "Ask");
+        const setKind = (next) => {
+          kind = next;
+          btnComment.setAttribute("aria-pressed", String(kind === "comment"));
+          btnAsk.setAttribute("aria-pressed", String(kind === "ask"));
+          ta.setAttribute("placeholder", kind === "ask" ? "Question for the agent…" : "Comment for the agent…");
+        };
+        btnComment.addEventListener("click", () => setKind("comment"));
+        btnAsk.addEventListener("click", () => setKind("ask"));
+        const save = () => {
+          const text = ta.value.trim();
+          closePop();
+          if (text) {
+            notes.push({ kind, where: ref, ...(quote ? { quote: clean(quote) } : {}), text });
+            syncBar();
+          }
+        };
+        pop = h(
+          "div",
+          { class: "bf-pop", role: "dialog", "aria-label": "Add feedback note" },
+          h("p", { class: "ref" }, ref),
+          quote ? h("q", {}, quote) : null,
+          h("div", { class: "bf-kind-row" }, btnComment, btnAsk),
+          ta,
+          h(
+            "p",
+            { class: "row" },
+            h("button", { type: "button", onclick: closePop }, "Cancel"),
+            h("button", { type: "button", class: "primary", onclick: save }, "Save"),
+          ),
+        );
+        ta.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save();
+          if (e.key === "Escape") closePop();
+        });
+        document.body.append(pop);
+        const popHeight = pop.offsetHeight;
+        const spaceBelow = innerHeight - rect.bottom;
+        const top = spaceBelow < popHeight + 16 && rect.top > popHeight + 16 ? rect.top + scrollY - popHeight - 8 : rect.bottom + scrollY + 8;
+        pop.style.left = Math.max(8, Math.min(rect.left + scrollX, scrollX + innerWidth - pop.offsetWidth - 8)) + "px";
+        pop.style.top = Math.max(8, top) + "px";
+        ta.focus({ preventScroll: true });
+      }
+
+      function openReply() {
+        closePop();
+        dialog ??= document.body.appendChild(h("dialog", { class: "bf-respond", "aria-labelledby": "bf-r-title" }));
+        const editing = new Map();
+        const rowsEl = notes.map((n) => {
+          const textWrap = h(
+            "span",
+            {},
+            n.text,
+            h("small", {}, n.kind + " · " + (n.quote ? '"' + n.quote + '" · ' + n.where : n.where)),
+          );
+          const editBtn = h("button", { type: "button" }, "Edit");
+          editBtn.addEventListener("click", () => {
+            if (editBtn.textContent === "Save") {
+              const t = textWrap.firstChild.value.trim();
+              if (t) n.text = t;
+              editing.delete(n);
+              syncBar();
+              openReply();
+              return;
+            }
+            const ta = h("textarea", { "aria-label": "Edit note" });
+            ta.value = n.text;
+            textWrap.replaceChildren(ta);
+            editBtn.textContent = "Save";
+            editing.set(n, ta);
+            ta.focus();
+          });
+          const removeBtn = h(
+            "button",
+            {
+              type: "button",
+              onclick: () => {
+                notes = notes.filter((x) => x !== n);
+                syncBar();
+                if (notes.length) openReply();
+                else dialog.close();
+              },
+            },
+            "Remove",
+          );
+          return h("div", { class: "bf-r-row" }, h("span", { class: "k" }, n.kind === "ask" ? "?" : "›"), textWrap, h("span", { class: "acts" }, editBtn, removeBtn));
+        });
+        const back = canSend();
+        const submitBtn = h(
+          "button",
+          {
+            type: "button",
+            class: "primary",
+            onclick: async () => {
+              for (const [n, ta] of editing) {
+                const t = ta.value.trim();
+                if (t) n.text = t;
+              }
+              if (editing.size) syncBar();
+              if ((await deliver(buildMarkdown())) === "failed") return;
+              notes = [];
+              syncBar();
+              dialog.close();
+            },
+          },
+          back ? "Send to agent" : "Copy reply",
+        );
+        dialog.replaceChildren(
+          h(
+            "div",
+            { class: "bf-r-wrap" },
+            h("header", { class: "bf-r-head" }, h("h2", { id: "bf-r-title" }, "Your reply"), h("button", { type: "button", onclick: () => dialog.close() }, "Close")),
+            h(
+              "div",
+              { class: "bf-r-body" },
+              h("section", { class: "bf-r-sec" }, h("p", { class: "bf-r-label" }, "Notes · " + notes.length), rowsEl),
+              h("section", { class: "bf-r-sec" }, h("p", { class: "bf-r-label" }, back ? "Sent to the agent" : "Paste this to the agent"), h("pre", { class: "bf-r-md" }, buildMarkdown())),
+            ),
+            h("footer", { class: "bf-r-foot" }, h("span", { class: "sp" }), submitBtn),
+          ),
+        );
+        if (!dialog.open) dialog.showModal();
+        submitBtn.focus();
+      }
+
+      document.addEventListener("pointerdown", (e) => {
+        if (pop && !pop.contains(e.target)) closePop();
+      }, true);
+
+      document.querySelectorAll("[data-note-step]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const row = btn.closest(".flow-row");
+          openNote({ rect: btn.getBoundingClientRect(), ref: row?.dataset.stepRef || "page", kind: "comment" });
+        });
+      });
+
+      let selTimer;
+      document.addEventListener("selectionchange", () => {
+        clearTimeout(selTimer);
+        selTimer = setTimeout(() => {
+          selBtn?.remove();
+          selBtn = null;
+          const sel = getSelection();
+          if (!sel || sel.isCollapsed || isOpen()) return;
+          const quote = sel.toString().trim().replace(/\\s+/g, " ");
+          if (quote.length < 2 || quote.length > 400) return;
+          const range = sel.getRangeAt(0);
+          const node = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+          if (!node || !node.closest("main") || node.closest("textarea, input, .bf-pop, dialog")) return;
+          const rect = range.getBoundingClientRect();
+          const makeBtn = (label, kind) => {
+            const b = h("button", { type: "button" }, label);
+            b.addEventListener("pointerdown", (e) => e.preventDefault());
+            b.addEventListener("click", () => {
+              selBtn?.remove();
+              selBtn = null;
+              openNote({ rect, ref: refOf(node), quote, kind });
+              sel.removeAllRanges();
+            });
+            return b;
+          };
+          selBtn = h("div", { class: "bf-sel" }, makeBtn("Comment", "comment"), makeBtn("Ask", "ask"));
+          selBtn.style.left = Math.max(8, Math.min(rect.left + scrollX, scrollX + innerWidth - 150)) + "px";
+          selBtn.style.top = Math.max(8, rect.top + scrollY - 36) + "px";
+          document.body.append(selBtn);
+        }, 180);
+      });
+
+      if (notes.length) syncBar();
     })();
   </script>
 </body>
@@ -1066,6 +1911,7 @@ export function sampleBffFlowSpec(): BffFlowSpec {
         frontend: {
           view: "JobConfigDrawer.tsx",
           trigger: 'Click "Launch Job"',
+          triggerKind: "user",
           state: "status: idle → submitting · idempotencyKey = uuid",
         },
         grpc: {
@@ -1109,6 +1955,7 @@ export function sampleBffFlowSpec(): BffFlowSpec {
         frontend: {
           view: "RunProgressPanel.tsx",
           trigger: "Subscribe on run_id",
+          triggerKind: "event",
           state: "runState: QUEUED → RUNNING · progressPct = 64",
         },
         grpc: {

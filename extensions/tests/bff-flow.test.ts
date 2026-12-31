@@ -130,11 +130,52 @@ test("renderBffFlowHtml renders workflow pipelines, conditional branches, and S3
     ],
   });
 
-  assert.match(html, /pipe-node" role="listitem">StartJob</);
+  assert.match(html, /<ol class="pipeline" aria-label="Workflow steps"><li data-n="1">StartJob<\/li>/);
   assert.match(html, /branch-cancel/);
   assert.match(html, /If DesignStatus is Processing/);
   assert.match(html, /run-artifacts/);
   assert.match(html, /panel\.json/);
+
+  assert.throws(
+    () =>
+      validateFlowSpec({
+        title: "Bad triggerKind",
+        steps: [{ title: "S", lane: "frontend", frontend: { trigger: "go", triggerKind: "cron" as "poll" } }],
+      }),
+    /triggerKind must be one of/,
+  );
+
+  const trigHtml = renderBffFlowHtml({
+    title: "Triggers",
+    steps: [
+      { title: "Click", lane: "frontend", frontend: { trigger: "Launch", triggerKind: "user" } },
+      { title: "Chain", lane: "frontend", frontend: { trigger: "After upload", triggerKind: "auto" } },
+      { title: "Check", lane: "frontend", frontend: { trigger: "Every 5s", triggerKind: "poll" } },
+      { title: "Stream", lane: "frontend", frontend: { trigger: "On update", triggerKind: "event" } },
+    ],
+  });
+  assert.match(trigHtml, /class="trig-badge trig-user">User</);
+  assert.match(trigHtml, /class="trig-badge trig-auto">Auto</);
+  assert.match(trigHtml, /class="trig-badge trig-poll">Poll</);
+  assert.match(trigHtml, /class="trig-badge trig-event">Event</);
+
+  const gapHtml = renderBffFlowHtml({
+    title: "Gaps visible",
+    steps: [
+      {
+        title: "Incomplete RPC",
+        lane: "handoff",
+        frontend: { trigger: "Run check" },
+        grpc: { rpc: "BareMethod", mode: "unary" },
+      },
+    ],
+  });
+  assert.match(gapHtml, /class="trig-badge trig-gap"/);
+  assert.match(gapHtml, /class="rpc-svc rpc-gap"[^>]*>service\?</);
+  assert.match(gapHtml, /unary · 4 gaps ▾/);
+  assert.match(gapHtml, /proto file missing/);
+  assert.match(gapHtml, /Not documented \/ missing/);
+  assert.doesNotMatch(gapHtml, /class="grpc-bridge"[^>]*disabled/);
 
   assert.throws(
     () =>
@@ -153,9 +194,40 @@ test("renderBffFlowHtml renders workflow pipelines, conditional branches, and S3
   );
 });
 
+test("renderBffFlowHtml includes reader feedback UI and toggles data-send-back", () => {
+  const browserHtml = renderBffFlowHtml(sampleBffFlowSpec());
+  assert.doesNotMatch(browserHtml, /<main class="canvas" data-send-back>/);
+  assert.match(browserHtml, /<main class="canvas">/);
+  assert.match(browserHtml, /data-step-ref="Step 2 · Submit job spec over gRPC \(JobService\.StartJob\)"/);
+  assert.match(browserHtml, /data-note-step="0"/);
+  assert.match(browserHtml, /id="btn-info" aria-expanded="false" aria-controls="legend-panel"/);
+  assert.match(browserHtml, /id="legend-panel" aria-label="Legend and keyboard shortcuts" hidden/);
+  assert.match(browserHtml, /id="step-bar" aria-label="Step navigation" hidden/);
+  assert.match(browserHtml, /id="step-prev"/);
+  assert.match(browserHtml, /id="step-next"/);
+  assert.match(browserHtml, /id="step-count" aria-live="polite">1 \/ 5</);
+  assert.match(browserHtml, /bff-flow:response/);
+  assert.match(browserHtml, /Copy reply/);
+
+  const glimpseHtml = renderBffFlowHtml(sampleBffFlowSpec(), { sendBack: true });
+  assert.match(glimpseHtml, /<main class="canvas" data-send-back>/);
+  assert.match(glimpseHtml, /Send to agent/);
+
+  const escapedHtml = renderBffFlowHtml({
+    title: "Escape check",
+    steps: [{ title: 'Quote " <tag>', lane: "frontend", frontend: { view: "V" } }],
+  });
+  assert.match(escapedHtml, /data-step-ref="Step 1 · Quote &quot; &lt;tag&gt;"/);
+});
+
 test("bff_flow tool writes HTML atomically, refuses symlinks, and validates viewer/open", async () => {
   let registeredTool: { execute: (id: string, params: Record<string, unknown>) => Promise<{ content: { text: string }[]; details: Record<string, unknown> }> } | undefined;
+  let shutdownHandler: (() => void) | undefined;
   const fakePi = {
+    on(event: string, handler: () => void) {
+      if (event === "session_shutdown") shutdownHandler = handler;
+    },
+    sendMessage() {},
     registerTool(tool: typeof registeredTool) {
       registeredTool = tool;
     },
@@ -163,6 +235,7 @@ test("bff_flow tool writes HTML atomically, refuses symlinks, and validates view
   };
   bffFlowExtension(fakePi as never);
   assert.ok(registeredTool, "expected bff_flow tool to register");
+  assert.ok(shutdownHandler, "expected session_shutdown listener");
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "bff-flow-test-"));
   const prevDir = process.env.BFF_FLOW_OUTPUT_DIR;
@@ -177,7 +250,10 @@ test("bff_flow tool writes HTML atomically, refuses symlinks, and validates view
     assert.equal(result.details.path, outPath);
     assert.equal(result.details.stepCount, 5);
     assert.equal(result.details.grpcCount, 2);
-    assert.match(fs.readFileSync(outPath, "utf8"), /Batch Job Launch/);
+    const written = fs.readFileSync(outPath, "utf8");
+    assert.match(written, /Batch Job Launch/);
+    assert.doesNotMatch(written, /<main class="canvas" data-send-back>/);
+    assert.match(written, /<main class="canvas">/);
 
     const linkPath = path.join(tmpDir, "linked.html");
     fs.symlinkSync(outPath, linkPath);
