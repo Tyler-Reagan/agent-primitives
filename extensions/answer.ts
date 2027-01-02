@@ -226,8 +226,12 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
 
       if (matchesKey(data, Key.enter) && !matchesKey(data, Key.shift("enter"))) {
         this.saveCurrentAnswer();
-        this.showingConfirmation = true;
-        this.invalidate();
+        if (this.currentIndex < this.questions.length - 1) {
+          this.navigateTo(this.currentIndex + 1);
+        } else {
+          this.showingConfirmation = true;
+          this.invalidate();
+        }
         this.tui.requestRender();
         return;
       }
@@ -301,7 +305,7 @@ async function showAnswerEditor(questions: string[], ctx: ExtensionContext): Pro
 
       const footer = this.showingConfirmation
         ? `${this.yellow("Submit all answers?")} ${this.dim("(Enter/y to confirm, Esc/n to cancel)")}`
-        : `${this.dim("←/→")} nav · ${this.dim("Enter")} submit · ${this.dim("Ctrl+R")} recommend · ${this.dim("Ctrl+C")} clarify · ${this.dim("Esc")} cancel`;
+        : `${this.dim("←/→")} nav · ${this.dim("Enter")} ${this.currentIndex < this.questions.length - 1 ? "next" : "submit"} · ${this.dim("Ctrl+R")} recommend · ${this.dim("Ctrl+C")} clarify · ${this.dim("Esc")} cancel`;
       lines.push(...wrapTextWithAnsi(footer, contentWidth).map((line) => padToWidth(boxLine(line))));
       lines.push(padToWidth(this.dim("╰" + horizontalLine(boxWidth - 2) + "╯")));
 
